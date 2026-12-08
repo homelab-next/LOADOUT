@@ -3,9 +3,8 @@ LOADOUT: Loops, Operating instructions, Actions, Domain knowledge, Objectives, U
 Date: 2026-12-07. Status: design for stages A and B. Package `loadoutlib`, command `loadout`, token `loadout`.
 Python 3.11+, standard library only. Apache-2.0.
 
-Sources: the shared contract (contract.md), the family conventions (family.md), the settled decisions
-(owner-decisions.md), the sibling design of GOALS (sibling-design-example.md), and the outline (outline.md).
-This design overrides the outline.
+Sources: the family's shared contract, the decisions in `docs/decisions.md` and the outline. This design overrides the
+outline; the decisions override this design.
 
 ## Intent
 
