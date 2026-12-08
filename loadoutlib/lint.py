@@ -7,7 +7,7 @@ text, the IDs, the derived states and the caution tables are all stated again he
     check_folder(path, catalogues=(), as_of=None) -> (problems, notes)
     derive_states(path)                          -> {"<id>@<version>": state}
     derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None) -> dict
-    check_answer(document, path, as_of=None)     -> problems
+    check_answer(document, path, as_of=None, catalogues=()) -> problems
     check_kit(document, path, catalogues=(), overlay_gates=None) -> problems
     python3 -m loadoutlib.lint --data DIR [--catalogue FILE]... [--as-of D] [--json]
 
@@ -58,10 +58,10 @@ STATED_NOTE = "stated: this decision is a claim written in a file, not an authen
 STALE_NOTE = "stale: the decision was written against a different version of the record"
 
 SLUG = r"[a-z0-9][a-z0-9-]{0,59}"
-ID_RE = re.compile(r"(loop|sop|action|role|persona|skill|know|obj|util|tool|mem)\.(" + SLUG + r")\Z")
-REC_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem)\." + SLUG +
+ID_RE = re.compile(r"(loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\.(" + SLUG + r")\Z")
+REC_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\." + SLUG +
                       r")@(0|[1-9][0-9]*)\.json\Z")
-BODY_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem)\." + SLUG +
+BODY_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\." + SLUG +
                        r")@(0|[1-9][0-9]*)-body\.md\Z")
 DEC_FILE = re.compile(r"DEC-(\d{4})\.json\Z")
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
@@ -71,12 +71,12 @@ ITEM_PIECES = re.compile(r"[^A-Za-z0-9._:@-]+")
 SAFE_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._@-]*\Z")
 
 COMMON = ("schema", "id", "kind", "title", "version", "replaces", "tags", "defaults", "gap_notes", "created",
-          "content_hash")
-REFKEYS = ("references_checked", "catalogue", "item_sha256")
+          "review_date", "reference_checks", "content_hash")
+REFKEYS = ()
 KIND_FIELDS = {
     "loop": ("trigger", "automation_mode", "steps"),
     "sop": ("steps",),
-    "action": ("action_effect", "reversible", "gate", "authority", "prerequisites"),
+    "action": ("action_effect", "reversible", "gate", "authority", "prerequisites", "valid_until"),
     "role": ("purpose", "actions", "loops", "skills", "tools", "knowledge", "memories", "framework_ref"),
     "persona": ("text", "role"),
     "skill": ("needs", "tools", "knowledge"),
@@ -117,8 +117,13 @@ DEFAULT_ROW = {
     ("loop", "automation_mode"): ("automation_mode: manual (default)", "manual"),
     ("action", "action_effect"): ("action_effect: destructive (default, unknown)", "destructive"),
     ("action", "gate"): ("gate: two-person (default, unknown)", "two-person"),
+    ("action", "reversible"): ("reversible: unknown (default)", "unknown"),
+    ("tool", "action_effect"): ("action_effect: destructive (default, unknown)", "destructive"),
+    ("*", "version"): ("version: 1 (default)", 1),
 }
-REFERENCES_ROW = re.compile(r"references: not checked \(no catalogue for [a-z][a-z0-9]*\)\Z")
+CREATED_ROW = re.compile(r"created: (\d{4}-\d{2}-\d{2}) \(default, the date of the add\)\Z")
+REFERENCES_ROW = re.compile(r"references: not checked \((no catalogue for [a-z][a-z0-9]*|an entry is not of the form "
+                            r"<token>:<id>)\)\Z")
 REF_GAP = re.compile(r"names (no item|\d+ items) of the [a-z][a-z0-9]* catalogue(: a person must choose)?\Z")
 GRANT_KEYS = ("gate", "authority", "action", "actions", "grants", "grant", "allows", "permits", "permission",
               "permissions", "approves", "approval")
@@ -371,13 +376,29 @@ def _number(did):
     return int(m.group(1)) if m else -1
 
 
-def _replaced_ids(fold):
-    """IDs another record's `replaces` names (a record naming its own ID is a version chain, not a replacement)."""
+REPLACES_RE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\." + SLUG +
+                         r")(?:@([1-9][0-9]*))?\Z")
+
+
+def _replace_targets(fold, key, text):
+    """The stored (id, version) keys the record `key` names in `replaces` (ruling R4 of the reconciliation): `<id>@<n>` names
+    that version, `<id>` every stored version of that ID except this record and the later ones of its own ID."""
+    m = REPLACES_RE.match(text) if _isstr(text) else None
+    if not m:
+        return []
+    rid, ver = m.group(1), m.group(2)
+    if ver is not None:
+        return [(rid, int(ver))] if (rid, int(ver)) in fold.recs else []
+    return [(rid, v) for v in fold.versions(rid) if not (rid == key[0] and v >= key[1])]
+
+
+def _replaced_keys(fold):
+    """The (id, version) keys another record's `replaces` names."""
     out = set()
-    for (rid, _), (_, rec) in fold.recs.items():
-        t = rec.get("replaces")
-        if _isstr(t) and t != rid:
-            out.add(t)
+    for key, (_, rec) in fold.recs.items():
+        for target in _replace_targets(fold, key, rec.get("replaces")):
+            if target != key:
+                out.add(target)
     return out
 
 
@@ -401,7 +422,7 @@ def _dec_key(fold, did):
 
 def _state_of(fold, key, replaced):
     rid, ver = key
-    if ver < max(fold.versions(rid)) or rid in replaced:
+    if ver < max(fold.versions(rid)) or key in replaced:
         return "superseded"
     valid = _valid_decisions(fold, key)
     if not valid:
@@ -411,7 +432,7 @@ def _state_of(fold, key, replaced):
 
 
 def _states(fold):
-    replaced = _replaced_ids(fold)
+    replaced = _replaced_keys(fold)
     return {key: _state_of(fold, key, replaced) for key in sorted(fold.recs)}
 
 
@@ -485,6 +506,19 @@ def _ok_datn(x):
     return x is None or _date(x)
 
 
+def _ok_catalogue(x):
+    return x is None or (isinstance(x, dict) and set(x) == {"library", "version", "content_sha256"}
+                         and _isstr(x["library"]) and _isstr(x["version"]) and _ok_hex(x["content_sha256"]))
+
+
+def _ok_checks(x):
+    """`reference_checks`: a list of rows {ref, checked, catalogue, item_sha256, reason} (ruling R2 of the reconciliation)."""
+    return isinstance(x, list) and len(x) <= 1000 and all(
+        isinstance(r, dict) and set(r) == {"ref", "checked", "catalogue", "item_sha256", "reason"} and _isstr(r["ref"])
+        and isinstance(r["checked"], bool) and _ok_catalogue(r["catalogue"]) and _ok_hexn(r["item_sha256"])
+        and _ok_strn(r["reason"]) for r in x)
+
+
 def _ok_reversible(x):
     return isinstance(x, bool) or _isstr(x)
 
@@ -513,12 +547,7 @@ COMMON_SPEC = {"schema": _isstr, "id": _isstr, "kind": _isstr,
                "title": _isstr, "version": lambda x: _isint(x), "replaces": _ok_strn,
                "tags": _ok_liststr(TAGS_MAX), "defaults": _ok_liststr(10 ** 6), "gap_notes": _ok_liststr(GAP_CAP),
                "created": _date, "content_hash": _ok_hex,
-               "references_checked": lambda x: isinstance(x, bool),
-               "catalogue": lambda x: x is None or (isinstance(x, dict) and set(x) == {"library", "version",
-                                                                                   "content_sha256"}
-                                                     and _isstr(x["library"]) and _isstr(x["version"])
-                                                     and _ok_hex(x["content_sha256"])),
-               "item_sha256": _ok_hexn}
+               "review_date": _ok_datn, "reference_checks": lambda x: _ok_checks(x)}
 REQUIRED_COMMON = ("schema", "id", "kind", "version", "created", "content_hash")
 
 
@@ -652,17 +681,23 @@ def _check_common(rep, file, rec, key):
     defaults = [d for d in _list(rec.get("defaults")) if _isstr(d)]
     for row in defaults:
         known = [(k, v) for k, v in DEFAULT_ROW.items() if v[0] == row]
+        made = CREATED_ROW.match(row)
         if known:
-            (kd, field), (_, val) = known[0]
-            if kk != kd:
+            belongs = [(k, v) for k, v in known if k[0] in ("*", kk)]
+            if not belongs:
                 rep.soft(file, f"defaults row `{row}` does not belong to this kind", "K26")
-            elif field in rec and rec[field] != val:
+            else:
+                (kd, field), (_, val) = belongs[0]
+                if field in rec and rec[field] != val:
+                    rep.soft(file, f"defaults row `{row}` but the record holds another value", "K26")
+        elif made:
+            if rec.get("created") != made.group(1):
                 rep.soft(file, f"defaults row `{row}` but the record holds another value", "K26")
         elif not REFERENCES_ROW.match(row):
             rep.soft(file, "a defaults row in a wording the design does not give", "K26")
     if kk:
         for (kd, field), (row, val) in DEFAULT_ROW.items():
-            if kd == kk and field not in rec and row not in defaults:
+            if kd in ("*", kk) and field not in rec and row not in defaults:
                 rep.soft(file, f"`{field}` is absent and the defaults row `{row}` is not there", "K26")
 
 
@@ -864,38 +899,38 @@ def _check_references(fold, rep, file, kind, rec, snaps, live_ids):
             rep.soft(file, f"names no item of the {sp[0]} catalogue", "GAP")
         elif len(found) > 1:
             rep.soft(file, f"names {len(found)} items of the {sp[0]} catalogue: a person must choose", "GAP")
-    checked, cat, isha = rec.get("references_checked"), rec.get("catalogue"), rec.get("item_sha256")
-    if checked is True:
-        if not isinstance(cat, dict) or not _ok_hex(isha):
-            rep.hard("K33", file, "checked, but no catalogue object or no item_sha256")
-        elif _isstr(cat.get("library")):
+    explained = any(_list(rec.get(k)) for k in ("defaults", "gap_notes"))
+    rows = rec.get("reference_checks")
+    for row in rows if _ok_checks(rows) else []:
+        cat, isha = row["catalogue"], row["item_sha256"]
+        if row["ref"] not in refs and row["ref"].split("@", 1)[0] not in refs:
+            rep.soft(file, f"a reference check for `{_short(row['ref'])}`, which the record does not hold", "K33")
+        if row["checked"]:
+            if cat is None or isha is None:
+                rep.hard("K33", file, "checked, but no catalogue object or no item_sha256")
+                continue
             snap = snaps.get(cat["library"])
-            mine = [sp[1] for sp in (_split_ref(r) for r in refs) if sp and sp[0] == cat["library"]]
-            if not mine:
-                rep.soft(file, "checked against a catalogue the record has no reference to", "K33")
-            if snap:
-                same = cat.get("content_sha256") == snap["content_sha256"]
-                gone = [i for i in mine if not _matches(snap, i)]
-                if gone:
+            sp = _split_ref(row["ref"])
+            if sp and sp[0] != cat["library"]:
+                rep.soft(file, "checked against a catalogue the reference does not name", "K33")
+            if snap and sp:
+                same = cat["content_sha256"] == snap["content_sha256"]
+                found = _matches(snap, sp[1])
+                if not found:
                     rep.soft(file, f"stale: the item is no longer in the {cat['library']} catalogue", "K35")
-                elif len(mine) == 1:
-                    cur = snap["items"][_matches(snap, mine[0])[0]]
-                    if cur != isha:
+                else:
+                    if len(found) == 1 and snap["items"][found[0]] != isha:
                         if same:
                             rep.hard("K33", file, "item_sha256 is not the item's sha256 in the snapshot it names")
                         else:
-                            rep.soft(file, "stale: the target content has changed since this record was written",
-                                     "K35")
-                if not gone and (not same or cat.get("version") != snap["version"]):
-                    rep.soft(file, "the snapshot supplied is another one than the record was written against", "K35")
-    elif checked is False:
-        explained = any(_list(rec.get(k)) for k in ("defaults", "gap_notes"))
-        if cat is not None and not explained:
-            rep.hard("K34", file, "unchecked, with a catalogue object and no row that says why")
-        if isha is not None:
-            rep.hard("K33", file, "unchecked, but item_sha256 is not null")
-    if checked is not None and checked is not True and checked is not False:
-        pass
+                            rep.soft(file, "stale: the target content has changed since this record was written", "K35")
+                    if not same or cat["version"] != snap["version"]:
+                        rep.soft(file, "the snapshot supplied is another one than the record was written against", "K35")
+        else:
+            if cat is not None and not (explained or row["reason"]):
+                rep.hard("K34", file, "unchecked, with a catalogue object and no row that says why")
+            if isha is not None:
+                rep.hard("K33", file, "unchecked, but item_sha256 is not null")
 
 
 def _graph_cycles(edges):
@@ -941,14 +976,13 @@ def _check_graphs(fold, rep):
                     if sp and sp[0] == "loadout":
                         out.append(sp[1])
             loop_edges[rid] = [o for o in out if o in fold.ids()]
-    for (rid, ver), (_, rec) in fold.recs.items():
-        t = rec.get("replaces")
-        if _isstr(t) and t != rid and t in fold.ids():
-            rep_edges.setdefault(rid, []).append(t)
+    for key, (_, rec) in fold.recs.items():
+        for target in _replace_targets(fold, key, rec.get("replaces")):
+            rep_edges.setdefault(key, []).append(target)
     for n in sorted(_graph_cycles(loop_edges)):
         rep.hard("CYCLE", fold.recs[(n, fold.live(n)[0])][0], "a loop or SOP that names itself through its steps")
     for n in sorted(_graph_cycles(rep_edges)):
-        rep.hard("K29", fold.recs[(n, fold.live(n)[0])][0], "replaces makes a cycle")
+        rep.hard("K29", fold.recs[n][0], "replaces makes a cycle")
 
 
 def _check_decisions(fold, rep, as_of):
@@ -1010,7 +1044,6 @@ def check_folder(path, catalogues=(), as_of=None):
     snaps = _snapshots(list(catalogues), rep)
     live_ids = set(fold.ids())
     named_bodies = set()
-    replaced = _replaced_ids(fold)
     for key in sorted(fold.recs):
         file, rec = fold.recs[key]
         rid, ver = key
@@ -1050,14 +1083,12 @@ def check_folder(path, catalogues=(), as_of=None):
                         rep.soft(file, f"scope names {i}, but no record of that ID is stored", "GAP")
         t = rec.get("replaces")
         if _isstr(t):
-            if t == rid:
-                if ver == 1:
-                    rep.soft(file, "version 1 replaces its own ID", "NOTE")
-            elif not ID_RE.match(t):
-                rep.soft(file, "replaces is not an ID", "NOTE")
-            elif t not in live_ids:
-                rep.soft(file, f"replaces {t}, but no record of that ID is stored", "GAP")
-            elif _isstr(kind) and fold.live(t)[1].get("kind") != kind:
+            m = REPLACES_RE.match(t)
+            if not m:
+                rep.soft(file, "replaces is not an <id> or an <id>@<version>", "NOTE")
+            elif not [v for v in fold.versions(m.group(1))] or (m.group(2) and (m.group(1), int(m.group(2))) not in fold.recs):
+                rep.soft(file, f"replaces {t}, but no record of that is stored", "GAP")
+            elif m.group(1) != rid and fold.live(m.group(1))[1].get("kind") != kind:
                 rep.soft(file, "replaces a record of another kind", "NOTE")
         if as_of and _date(rec.get("created")) and rec["created"] > as_of:
             rep.soft(file, "created is after --as-of", "NOTE")
@@ -1070,7 +1101,6 @@ def check_folder(path, catalogues=(), as_of=None):
             rep.soft(f"records/{name}", "a body file that no stored knowledge record names", "NOTE")
     _check_graphs(fold, rep)
     _check_decisions(fold, rep, as_of)
-    _ = replaced
     return sorted(rep.problems), sorted(rep.notes)
 
 
@@ -1326,7 +1356,7 @@ def _text_problems(document, folder, add, skip_notes=False):
                 add("K13 a withheld placeholder names no class of the design")
 
 
-def check_answer(document, path, as_of=None):
+def check_answer(document, path, as_of=None, catalogues=()):
     """Problems in one `library-answer/1` document (a parsed object or its JSON text) against the folder it was made from.
     A folder that cannot be read raises FolderUnreadable."""
     problems = []
@@ -1371,7 +1401,7 @@ def check_answer(document, path, as_of=None):
         add("K30 a note says something was cut but cut is false")
     fold = _Folder(path)
     states = _states(fold)
-    stated = False
+    stated = checked_shown = fresh_shown = False
     shown = document.get("data") if document.get("ok") is True else None
     for d in _dicts(shown):
         did = d.get("id")
@@ -1407,13 +1437,17 @@ def check_answer(document, path, as_of=None):
             if tgt and d.get("target_sha256") != _safe(binding_hash, tgt[1]):
                 if not any("stale" in n.lower() for n in notes):
                     add("K05 a decision that does not match its record is shown without a stale note")
-        if d.get("references_checked") is True and (d.get("stale") is False
-                                                    or not any("stale" in n.lower() or "not known" in n.lower()
-                                                               for n in notes)):
-            add("K35 a checked record is shown without saying its staleness is not known")
+        rows = d.get("reference_checks")
+        if isinstance(rows, list) and any(isinstance(r, dict) and r.get("checked") is True for r in rows):
+            checked_shown = True
+        if d.get("staleness") == "fresh":
+            fresh_shown = True
         for k in ("date", "created", "as_of", "generated"):
             if k in d and _isstr(d[k]) and not _date(d[k]):
                 add(f"K16 `{k}` is not YYYY-MM-DD")
+    if not catalogues and (fresh_shown or (checked_shown and not any(
+            "stale" in n.lower() or "not known" in n.lower() for n in notes))):
+        add("K35 a checked record is shown without saying its staleness is not known (no snapshot was supplied)")
     if as_of is None and any(t in ("review-due", "lapsed") for _, t in _strings(shown)):
         add("K04 a review-due or lapsed flag is shown without --as-of")
     if stated:

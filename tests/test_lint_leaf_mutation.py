@@ -81,10 +81,10 @@ def allowed_raw(section, path, how, rec):
 FREE_TEXT = {"title", "trigger", "purpose", "text", "needs", "source", "statement", "description", "interface",
              "prerequisites", "inputs", "outputs", "waits_for", "stop_condition", "name", "format", "check_routine",
              "steps.*.name", "steps.*.text", "steps.*.inputs", "steps.*.outputs", "steps.*.waits_for",
-             "steps.*.stop_condition", "tags.*", "gap_notes.*", "defaults.*", "framework_ref"}
+             "steps.*.stop_condition", "tags.*", "gap_notes.*", "defaults.*", "framework_ref", "reference_checks.*.reason"}
 OPTIONAL_KEYS = {"tags", "defaults", "gap_notes", "replaces", "reversible", "authority", "framework_ref", "format",
                  "check_routine", "date", "body_file", "body_sha256", "goals_ref", "role", "tools", "knowledge", "skills",
-                 "loops", "memories", "actions", "scope", "references_checked", "catalogue", "item_sha256", "points_at"}
+                 "loops", "memories", "actions", "scope", "reference_checks", "review_date", "points_at"}
 
 
 def allowed_rehashed(section, path, how, rec):

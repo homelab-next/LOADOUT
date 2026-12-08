@@ -49,6 +49,11 @@ def rec(kind, slug, fields, version=1, title=None, replaces=None, tags=(), defau
     return r
 
 
+def refrow(ref, checked=False, catalogue=None, item=None, reason=None):
+    """One row of reference_checks (ruling R2 of the reconciliation)."""
+    return {"ref": ref, "checked": checked, "catalogue": catalogue, "item_sha256": item, "reason": reason}
+
+
 def rehash(r):
     r = copy.deepcopy(r)
     r.pop("content_hash", None)
@@ -135,7 +140,8 @@ def records():
             step("triage", sop="sop.exfil-triage", item="clear:PROC-0001"),
             step("unrated", action="action.unrated"),
             step("plain")]},
-        references_checked=False, catalogue=None, item_sha256=None,
+        reference_checks=[refrow("hunt:T1003.001", reason="no catalogue for hunt"),
+                          refrow("clear:PROC-0001", reason="no catalogue for clear")],
         defaults=["references: not checked (no catalogue for hunt)", "references: not checked (no catalogue for clear)"]))
     sweep = add(rec("loop", "sweep", {"trigger": "The week turns.", "automation_mode": "semi", "steps": [
         step("scan", action="action.query-lake", gate="approve"),
@@ -193,9 +199,9 @@ def records():
     sop_checked = copy.deepcopy(sop)
     sop_checked["steps"] = [sop["steps"][0]]
     sop_checked["defaults"] = []
-    sop_checked["references_checked"] = True
-    sop_checked["catalogue"] = {"library": "hunt", "version": "0.1.0", "content_sha256": SNAP_HUNT_CONTENT}
-    sop_checked["item_sha256"] = sha("item hunt T1003.001")
+    sop_checked["reference_checks"] = [refrow("hunt:T1003.001", True, {"library": "hunt", "version": "0.1.0",
+                                                                       "content_sha256": SNAP_HUNT_CONTENT},
+                                              sha("item hunt T1003.001"))]
     R[key(sop)] = rehash(sop_checked)
     sop = R[key(sop)]
     # ---- decisions
@@ -277,7 +283,7 @@ def gappy():
 
     add(rec("loop", "ghosty", {"trigger": "A ghost knocks.", "automation_mode": "auto", "steps": [
         step("haunt", action="action.ghost-act", sop="sop.ghost-sop", item="hunt:T9999", stop="")]},
-        references_checked=False, catalogue=None, item_sha256=None,
+        reference_checks=[refrow("hunt:T9999", reason="no catalogue for hunt")],
         defaults=["references: not checked (no catalogue for hunt)"]))
     add(rec("role", "gappy", {
         "purpose": "A role that names what is not there.", "actions": ["action.ghost", "action.look-up"],

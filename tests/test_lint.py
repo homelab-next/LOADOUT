@@ -195,11 +195,14 @@ def _cases():
     add("K31 version is not an integer", mut(R, ql, setkey("version", "1")), "K31")
     add("K31 version is a boolean", mut(R, ql, setkey("version", True)), "K31")
     add("versions with a gap", lambda r: _renamed(r, "action.look-up@1", "action.look-up@3", 3), "NOTE", "note")
-    add("K33 checked without a catalogue", mut(R, "sop.exfil-triage@1", setkey("catalogue", None)), "K33")
-    add("K33 checked without an item hash", mut(R, "sop.exfil-triage@1", setkey("item_sha256", None)), "K33")
-    add("K34 unchecked with a catalogue and no why", mut(R, "loop.intel-cycle@1", lambda r: r.update(
-        catalogue={"library": "hunt", "version": "1", "content_sha256": "a" * 64}, defaults=[])), "K34")
-    add("K33 unchecked with an item hash", mut(R, "loop.intel-cycle@1", setkey("item_sha256", "a" * 64)), "K33")
+    def row(i, **kw):
+        return lambda r: r["reference_checks"][i].update(kw)
+
+    add("K33 checked without a catalogue", mut(R, "sop.exfil-triage@1", row(0, catalogue=None)), "K33")
+    add("K33 checked without an item hash", mut(R, "sop.exfil-triage@1", row(0, item_sha256=None)), "K33")
+    add("K34 unchecked with a catalogue and no why", mut(R, "loop.intel-cycle@1", lambda r: (r["reference_checks"][0].update(
+        catalogue={"library": "hunt", "version": "1", "content_sha256": "a" * 64}, reason=None), r.update(defaults=[]))), "K34")
+    add("K33 unchecked with an item hash", mut(R, "loop.intel-cycle@1", row(0, item_sha256="a" * 64)), "K33")
     add("K41 a memory that grants a gate", mut(R, "mem.prefers-short@1", setkey("gate", "none")), "K41")
     add("K41 a memory that grants an action", mut(R, "mem.prefers-short@1", setkey("actions", ["action.wipe-scratch"])),
         "K41")
@@ -854,9 +857,9 @@ class Answer(Base):
                                            self.path), [])
 
     def test_a_checked_record_is_not_shown_fresh_without_a_snapshot(self):
-        doc = answer(data={"id": "sop.exfil-triage", "references_checked": True, "stale": False})
+        doc = answer(data={"id": "sop.exfil-triage", "staleness": "fresh", "reference_checks": [{"checked": True}]})
         self.assertIn("K35", codes(lint.check_answer(doc, self.path)))
-        doc = answer(data={"id": "sop.exfil-triage", "references_checked": True},
+        doc = answer(data={"id": "sop.exfil-triage", "reference_checks": [{"checked": True}]},
                      notes=["staleness is not known: no catalogue snapshot was supplied"])
         self.assertEqual([p for p in lint.check_answer(doc, self.path) if p.startswith("K35")], [])
 
