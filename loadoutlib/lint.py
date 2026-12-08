@@ -1731,7 +1731,7 @@ def check_kit(document, path, catalogues=(), overlay_gates=None, loop=None):
             if not isinstance(s, dict):
                 add(f"KIT {where} is not a table")
                 continue
-            if _isstr(s.get("name")) and s["name"] != ds["name"]:
+            if _isstr(s.get("name")) and s["name"] != ds["name"] and not re.fullmatch(r"\[withheld: [a-z-]+\]", s["name"]):
                 add(f"KIT {where} is named {_short(s['name'])}, the record's is {_short(ds['name'])}")
             gk, gv = _pick(s, ("effective_gate",))
             if gk is None:

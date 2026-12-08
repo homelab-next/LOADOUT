@@ -46,6 +46,18 @@ class Examples(unittest.TestCase):
                         self.assertEqual([e["id"] for e in found[key]], [e["id"] for e in want[key]], key)
                     self.assertLessEqual(set(want["gaps"]), set(found["gaps"]))
 
+    def test_every_state_the_library_shows_equals_the_checker_s_derived_state(self):
+        derived = lint.derive_states(EXAMPLES)
+        _, found, _ = inproc(["list", "--kind", "action"])
+        shown = {r["id"]: r["state"] for r in found["data"]["items"]}
+        self.assertTrue(shown)
+        for ident, state in shown.items():
+            self.assertEqual(derived[ident], state, ident)
+        _, listed, _ = inproc(["list"])
+        for row in listed["data"]["items"]:
+            if row.get("state"):
+                self.assertEqual(derived[row["id"]], row["state"], row["id"])
+
     def test_every_json_answer_of_the_examples_goes_through_check_answer(self):
         for argv in (["list"], ["gaps", "--as-of", "2026-12-01"], ["get", "loop.triage-cycle"], ["get", "DEC-0001"],
                      ["hash", "action.collect-evidence"], ["action_effect", "action.mystery-step"], ["get", "action.nope"]):
