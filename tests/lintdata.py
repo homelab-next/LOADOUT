@@ -67,7 +67,7 @@ def step(name, action=None, sop=None, item=None, gate=None, stop="Stop when the 
 
 
 def act(slug, effect, gate, version=1, **kw):
-    fields = {"action_effect": effect, "reversible": kw.pop("reversible", "yes"), "gate": gate,
+    fields = {"action_effect": effect, "reversible": kw.pop("reversible", "true"), "gate": gate,
               "authority": kw.pop("authority", "goals:AUT-0001"), "prerequisites": "the plan is read"}
     return rec("action", slug, fields, version=version, **kw)
 
@@ -114,7 +114,7 @@ def records():
                   authority="the approving lead"))
     edit = add(act("edit-config", "changes", "approve"))
     denied = add(act("denied", "changes", "approve"))
-    wipe = add(act("wipe-scratch", "destructive", "two-person", reversible="no"))
+    wipe = add(act("wipe-scratch", "destructive", "two-person", reversible="false"))
     drop = add(act("drop-draft", "destructive", "two-person"))
     flop = add(act("flip-flop", "changes", "approve"))
     flip = add(act("flip-back", "changes", "approve"))
@@ -187,7 +187,9 @@ def records():
     # ---- roles
     analyst = add(rec("role", "analyst", {
         "purpose": "Reads reports and decides what to hunt.",
-        "actions": ["action.query-lake", "action.look-up", "action.apply-measure", "action.gate-approve"],
+        "actions": ["action.query-lake", "action.look-up", "action.apply-measure", "action.gate-approve",
+                    "action.edit-config", "action.wipe-scratch", "action.unrated", "action.denied", "action.legacy-query",
+                    "action.drop-draft", "action.flip-back"],
         "loops": ["loop.intel-cycle", "loop.sweep", "loop.hand-run"], "skills": ["skill.triage"],
         "tools": ["tool.lake-reader", "tool.nopoint"], "knowledge": ["know.attack-notes", "know.bare"],
         "memories": ["mem.prefers-short", "mem.loop-correction", "mem.nowhere", "mem.other-role"],

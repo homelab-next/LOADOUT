@@ -1,7 +1,7 @@
 {
  "action_effect": "changes",
  "authority": "role.duty-lead",
- "content_hash": "9d7545c7d5e626c9e11c66e70069240c18d710de22d287fafccb53f26302948c",
+ "content_hash": "93fc34689d75631da341b9a37398823ba722c64d6bfeac2fed69e0ac46b6c82a",
  "created": "2026-01-02",
  "defaults": [
   "created: 2026-01-02 (default, the date of the add)"
@@ -13,7 +13,7 @@
  "prerequisites": "The owner is named in the case.",
  "reference_checks": [],
  "replaces": null,
- "reversible": "no",
+ "reversible": "false",
  "review_date": null,
  "schema": "loadout-record/1",
  "tags": [],

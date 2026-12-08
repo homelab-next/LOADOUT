@@ -1,7 +1,7 @@
 {
  "action_effect": "changes",
  "authority": "role.duty-lead",
- "content_hash": "c6b4c03cdc192f1e2235ba78413e7e38be9cb60a6e56ee0ceadc05719365177d",
+ "content_hash": "0ff7aded8e65ad45ac12e0f28cd2764449a7fe8af044e3f39833db6b113bb07f",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -14,7 +14,7 @@
  "prerequisites": "None stated.",
  "reference_checks": [],
  "replaces": null,
- "reversible": "partly",
+ "reversible": "unknown",
  "review_date": null,
  "schema": "loadout-record/1",
  "tags": [],

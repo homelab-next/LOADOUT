@@ -6,6 +6,6 @@
  "reason": "The gate is too weak for the effect.",
  "schema": "loadout-decision/1",
  "target": "action.bulk-close-tickets",
- "target_sha256": "9f5527acc8b3822b90e49661d2b54d2c7416d7fc2cf4e8362ec7b89797597559",
+ "target_sha256": "797b62e9c36d2d62b84585bb956ea3c0fd9719cfdec2a52c70b53d49d6cfd759",
  "target_version": 1
 }

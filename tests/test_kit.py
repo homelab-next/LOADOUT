@@ -193,9 +193,9 @@ class Carries(unittest.TestCase):
         found = kit(self.build())[1]
         tool = found["tools"][0]
         self.assertEqual(tool["points_at"], "scripts:t@1")
-        self.assertEqual(set(tool), {"id", "version", "title", "state", "label", "private", "action_effect", "points_at"})
+        self.assertEqual(set(tool), {"id", "version", "title", "state", "label", "private", "action_effect", "points_at", "via_skills"})
         k = found["knowledge"][0]
-        self.assertEqual(set(k), {"id", "version", "title", "state", "label", "private", "body_sha256"})
+        self.assertEqual(set(k), {"id", "version", "title", "state", "label", "private", "body_sha256", "via_skills"})
 
     def test_unapproved_records_are_served_and_labelled_draft(self):
         found = kit(self.build())[1]

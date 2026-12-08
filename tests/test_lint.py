@@ -495,10 +495,12 @@ class CautionTables(Base):
         k = self.kit("manual", "read-only", "approved-stated", "two-person", "two-person", overlay={"*": "none"})
         self.assertEqual(step_of(k)["effective_gate"], "two-person")
 
-    def test_a_step_with_no_action_takes_the_loop_mode_and_its_own_gate(self):
+    def test_a_step_with_no_action_is_destructive_two_person_and_manual(self):
         k = lint.derive_kit(self.folder(L.records()), "role.analyst")
         s = step_of(k, "loop.intel-cycle", 5)
-        self.assertEqual((s["name"], s["effective_gate"], s["effective_mode"]), ("triage", "none", "auto"))
+        self.assertEqual((s["name"], s["effective_gate"], s["effective_mode"]), ("triage", "two-person", "manual"))
+        self.assertEqual((s["action_effect"], s["action_found"]), ("destructive", False))
+        self.assertIn("step triage names no action", k["gaps"])
 
     def test_the_overlay_keys_are_action_loop_and_loop_step(self):
         path = self.folder(L.records())
@@ -523,8 +525,8 @@ class Kit(Base):
     def test_the_effective_values_of_every_step_of_the_clean_folder(self):
         self.assertEqual(self.steps("loop.intel-cycle"), [
             ("gather", "none", "auto"), ("look", "approve", "auto"), ("harden", "approve", "semi"),
-            ("edit", "approve", "manual"), ("wipe", "two-person", "manual"), ("triage", "none", "auto"),
-            ("unrated", "two-person", "manual"), ("plain", "none", "auto")])
+            ("edit", "approve", "manual"), ("wipe", "two-person", "manual"), ("triage", "two-person", "manual"),
+            ("unrated", "two-person", "manual"), ("plain", "two-person", "manual")])
         self.assertEqual(self.steps("loop.sweep"), [
             ("scan", "approve", "semi"), ("tune", "approve", "manual"), ("ack", "approve", "manual"),
             ("legacy", "approve", "manual"), ("drop", "two-person", "manual"), ("flip", "approve", "semi"),
@@ -552,10 +554,17 @@ class Kit(Base):
             "action action.legacy-query is not approved-stated (state: superseded)",
             "action action.look-up is not approved-stated (state: draft)",
             "action action.unrated is not approved-stated (state: draft)",
+            "knowledge know.bare is not approved-stated (state: draft)",
+            "memory mem.loop-correction is not approved-stated (state: draft)",
             "memory mem.nowhere names no scope",
-            "tool tool.nopoint has no points_at"]))
+            "persona persona.analyst-voice is not approved-stated (state: draft)",
+            "role role.analyst names memory mem.other-role but its scope does not include the role or a loop of the kit",
+            "step plain names no action",
+            "step triage names no action",
+            "tool tool.nopoint has no points_at",
+            "tool tool.nopoint is not approved-stated (state: draft)"]))
 
-    def test_the_gaps_of_a_role_that_names_what_is_not_there_all_fourteen(self):
+    def test_the_gaps_of_a_role_that_names_what_is_not_there(self):
         path = self.folder(L.gappy())
         k = lint.derive_kit(path, "role.gappy", catalogues=self.snaps_for(path))
         self.assertEqual(k["gaps"], sorted([
@@ -572,7 +581,9 @@ class Kit(Base):
             "action action.look-up is not approved-stated (state: draft)",
             "role role.gappy uses action action.ghost-act but no action record defines it",
             "names no item of the hunt catalogue",
-            "memory mem.nowhere names no scope"]))
+            "memory mem.nowhere names no scope",
+            "loop loop.ghosty is not approved-stated (state: draft)", "memory mem.hunch is not approved-stated (state: draft)",
+            "role role.gappy is not approved-stated (state: draft)", "tool tool.nopoint is not approved-stated (state: draft)"]))
         self.assertEqual(sorted(k["unchecked"]), [])
 
     def snaps_for(self, path):
@@ -643,7 +654,7 @@ class CheckKit(Base):
         self.assertIn("K46", codes(p))
 
     def test_a_missing_gate_or_mode_is_refused(self):
-        p = self.bad(lambda k: [k["loops"][1]["steps"][0].pop(x) for x in ("effective_gate", "gate")])
+        p = self.bad(lambda k: [k["loops"][1]["steps"][0].pop(x) for x in ("effective_gate",)])
         self.assertIn("K38", codes(p))
         p = self.bad(lambda k: [k["loops"][1]["steps"][0].pop(x) for x in ("effective_mode",)])
         self.assertIn("K39", codes(p))

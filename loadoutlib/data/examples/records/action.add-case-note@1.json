@@ -1,7 +1,7 @@
 {
  "action_effect": "changes",
  "authority": "role.duty-lead",
- "content_hash": "9366b8e01c15fb1630e09245a6de44b4cf47fedc480e71eebff577319b0548b4",
+ "content_hash": "25037e9364cc6e493eab5cca64e30103de5affe101f3e7b4442bd2c844dc1e30",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -14,7 +14,7 @@
  "prerequisites": "A case is open.",
  "reference_checks": [],
  "replaces": null,
- "reversible": "yes",
+ "reversible": "true",
  "review_date": null,
  "schema": "loadout-record/1",
  "tags": [],

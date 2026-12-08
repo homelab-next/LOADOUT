@@ -34,8 +34,11 @@ class Hook(unittest.TestCase):
     def hand(self):
         return put_file(tmp(self), "a.json", {"schema": "loadout-record/1", "kind": "action", "id": "action.h", "title": "H"})
 
-    def test_it_says_nothing_until_the_checker_is_wired_in(self):
-        self.assertEqual(checkhook.check_before_write({"records/action.h@1.json": "{}"}), [])
+    def test_it_is_the_independent_checker_over_the_folder_as_it_would_be(self):
+        found = checkhook.check_before_write({"records/action.h@1.json": "{}"})
+        self.assertTrue(found and all(isinstance(line, str) for line in found))
+        self.assertTrue(any("missing key" in line for line in found))
+        self.assertEqual(checkhook.check_before_write({}), [])
 
     def test_it_is_called_once_with_the_folder_as_it_would_be_before_the_write(self):
         root = tmp(self)

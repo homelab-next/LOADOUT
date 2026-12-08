@@ -190,7 +190,7 @@ class Reading:
             if default_row and not self.stored:
                 self.defaults.append(DEFAULT_ROWS[default_row])
             return default
-        said = text.fold(value) if isinstance(value, str) else None
+        said = text.fold(value) if isinstance(value, str) else ("true" if value is True else "false" if value is False else None)
         if said in vocab:
             return said
         self.bad.append(field)

@@ -135,7 +135,7 @@ class Others(unittest.TestCase):
         d = inproc(["action_effect", "action.mystery-step"])[1]["data"]
         self.assertEqual((d["action_effect"], d["gate"]), ("destructive", "two-person"))
         d = inproc(["action_effect", "action.add-case-note"])[1]["data"]
-        self.assertEqual((d["action_effect"], d["gate"], d["reversible"], d["state"]), ("changes", "none", "yes", "approved-stated"))
+        self.assertEqual((d["action_effect"], d["gate"], d["reversible"], d["state"]), ("changes", "none", "true", "approved-stated"))
         code, found, _ = inproc(["action_effect", "persona.calm-triager"])
         self.assertEqual((found["data"]["action_effect"], code), ("destructive", 0))
         self.assertTrue(any("has no action_effect" in n for n in found["notes"]))

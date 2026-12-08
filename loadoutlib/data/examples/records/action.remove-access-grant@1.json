@@ -1,7 +1,7 @@
 {
  "action_effect": "destructive",
  "authority": "goals:AUT-0007",
- "content_hash": "07c51ba070355d701bb9c1e44324d2c863a5f4708be53901d3664a46ae422273",
+ "content_hash": "0548fd20e5f0d699fbeaf93b3ce18e833b363e3b102e21e61a715b1e5d32e14c",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -23,7 +23,7 @@
   }
  ],
  "replaces": null,
- "reversible": "no",
+ "reversible": "false",
  "review_date": "2026-06-01",
  "schema": "loadout-record/1",
  "tags": [],

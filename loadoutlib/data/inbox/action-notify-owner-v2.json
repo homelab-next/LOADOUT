@@ -1,3 +1,3 @@
 {"schema": "loadout-record/1", "kind": "action", "id": "action.notify-owner", "version": 2, "replaces": "action.notify-owner@1",
- "title": "Tell the owner of a system about a finding", "action_effect": "changes", "reversible": "no", "gate": "approve",
+ "title": "Tell the owner of a system about a finding", "action_effect": "changes", "reversible": "false", "gate": "approve",
  "authority": "role.duty-lead", "prerequisites": "The owner is named in the case and a lead has read the message."}

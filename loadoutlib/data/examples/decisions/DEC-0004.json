@@ -6,6 +6,6 @@
  "reason": null,
  "schema": "loadout-decision/1",
  "target": "action.collect-evidence",
- "target_sha256": "7966283905a2ea1a3ea1a48fb832af86b7f70c6cfdf4cc0d8e420c359d5f6e36",
+ "target_sha256": "24ac659590c8a3a59dcb044786783df2fddfff6c283ca7144f164ebc906f034a",
  "target_version": 1
 }

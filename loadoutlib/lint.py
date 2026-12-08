@@ -40,7 +40,7 @@ MODES = ("manual", "semi", "auto")
 MODE_RANK = {"manual": 0, "semi": 1, "auto": 2}
 EFFECTS = ("read-only", "changes", "destructive")
 EFFECT_RANK = {"read-only": 0, "changes": 1, "destructive": 2}
-REVERSIBLE = ("yes", "partly", "no", "unknown", "true", "false")
+REVERSIBLE = ("true", "false", "unknown")
 MEMORY_KINDS = ("fact", "preference", "correction", "pointer")
 DECISION_WORDS = ("approve", "reject")
 TRUST_WORDS = ("skeleton", "drafted", "reviewed", "tested")
@@ -267,20 +267,30 @@ class _Folder:
     """The records and decisions of a data folder, read as data. `recs` maps (id, version) to (file, record); `decs` maps a
     DEC id to (file, record). The key of a record is the one its file name gives."""
 
-    def __init__(self, path, rep=None):
+    def __init__(self, path, rep=None, view=None):
         self.path = path
+        self.view = view          # None, or {"records/<name>": text, "decisions/<name>": text}: the folder as it would be
         self.rep = rep or _Report()
         self.recs = {}
         self.decs = {}
         self.bodies = {}
         try:
-            if not os.path.isdir(path):
+            if view is None and not os.path.isdir(path):
                 raise FolderUnreadable("not a folder")
-            os.listdir(path)
+            if view is None:
+                os.listdir(path)
         except OSError as e:
             raise FolderUnreadable(e.__class__.__name__)
         found = False
         for sub in ("records", "decisions"):
+            if view is not None:
+                names = sorted(n.split("/", 1)[1] for n in view if n.startswith(sub + "/") and "/" not in n[len(sub) + 1:])
+                if not names:
+                    continue
+                found = True
+                for name in names:
+                    (self._record if sub == "records" else self._decision)(os.path.join(path, sub), sub, name)
+                continue
             base = os.path.join(path, sub)
             if os.path.islink(base) or (os.path.exists(base) and not os.path.isdir(base)):
                 self.rep.hard("FILE", sub, "not a folder")
@@ -307,6 +317,20 @@ class _Folder:
     def _read(self, base, sub, name):
         file = f"{sub}/{name}"
         full = os.path.join(base, name)
+        if self.view is not None:
+            raw = self.view[file].encode("utf-8")
+            if not raw.strip():
+                self.rep.hard("FILE", file, "unreadable: an empty or unreadable file")
+                return None
+            try:
+                rec = _load_json(raw)
+            except (OSError, ValueError, RecursionError) as e:
+                self.rep.hard("FILE", file, "unreadable: " + fold_line(e.__class__.__name__ + " " + str(e))[:120])
+                return None
+            if not isinstance(rec, dict):
+                self.rep.hard("FILE", file, "not a JSON object")
+                return None
+            return file, rec
         if os.path.islink(full) or not os.path.isfile(full):
             self.rep.hard("FILE", file, "not a regular file")
             return None
@@ -520,7 +544,7 @@ def _ok_checks(x):
 
 
 def _ok_reversible(x):
-    return isinstance(x, bool) or _isstr(x)
+    return _isstr(x)
 
 
 def _ok_steps(x):
@@ -821,6 +845,22 @@ def _check_knowledge_body(fold, rep, file, rid, ver, rec, named):
         rep.soft(file, f"body_file is not {rid}@{ver}-body.md as the storage table says", "NOTE")
     named.add(bf)
     full = os.path.join(fold.path, "records", bf)
+    if fold.view is not None:
+        if bf not in fold.bodies:
+            rep.hard("K32", file, "body_file is named but the file is not stored")
+            return
+        raw = fold.view["records/" + bf].encode("utf-8")
+        if len(raw) > BODY_BYTES:
+            rep.hard("K12", f"records/{bf}", f"body file is larger than {BODY_BYTES} bytes")
+            return
+        text = raw.decode("utf-8")
+        if _hidden(text, allow_newline=True):
+            rep.hard("K27", f"records/{bf}", "body file holds a control or format character other than newline")
+        if bs is None:
+            rep.soft(file, "body_file is set but body_sha256 is null", "K32")
+        elif _ok_hex(bs) and hashlib.sha256(raw).hexdigest() != bs:
+            rep.hard("K32", file, "body_sha256 is not the SHA-256 of the body file's bytes")
+        return
     if bf not in fold.bodies and not os.path.isfile(full):
         rep.hard("K32", file, "body_file is named but the file is not stored")
         return
@@ -1033,14 +1073,16 @@ def _check_decisions(fold, rep, as_of):
             break
 
 
-def check_folder(path, catalogues=(), as_of=None):
+def check_folder(path, catalogues=(), as_of=None, view=None):
     """Check a data folder: returns (problems, notes), each a sorted list of one-line texts. `catalogues` are
     library-catalogue/1 files (or parsed documents). `as_of` (YYYY-MM-DD) is used only to note a date after it; without it
-    nothing is judged against a date. A folder that cannot be read raises FolderUnreadable."""
+    nothing is judged against a date. `view`, when given, is {"records/<name>": text, "decisions/<name>": text}: the
+    folder as it WOULD be, read instead of the disk (path is then only a label). A folder that cannot be read raises
+    FolderUnreadable."""
     if as_of is not None and not _date(as_of):
         raise ValueError("as_of is not YYYY-MM-DD")
     rep = _Report()
-    fold = _Folder(path, rep)
+    fold = _Folder(path, rep, view)
     snaps = _snapshots(list(catalogues), rep)
     live_ids = set(fold.ids())
     named_bodies = set()
@@ -1171,8 +1213,9 @@ def _ref_gaps(refs, snaps):
 
 
 def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
-    """What a role carries, re-derived from the records alone: a dict shaped like loadout-kit/1, with for every loop step
-    its `effective_gate` and `effective_mode`, and `gaps`, every gap with the design's exact wording. Raises FolderUnreadable
+    """What a role carries, re-derived from the records alone (design 7): a dict shaped like loadout-kit/1, with for every
+    loop step its `own_gate`, `action_gate`, `action_effect`, `action_state`, `action_found`, `requested_mode`,
+    `effective_gate` and `effective_mode`, and `gaps`, every gap with the design's exact wording. Raises FolderUnreadable
     (the folder) or UnknownId (no such role, or a loop the role does not name)."""
     fold = _Folder(path)
     states = _states(fold)
@@ -1191,8 +1234,10 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
         for i in _named(rrec, field):
             if _lookup(fold, states, i, what) is None:
                 gaps.add(f"role {role} names {what} {i} but no {what} record is stored")
-    loops, sop_ids, step_actions, unchecked = [], set(), set(), set()
-    for lid in ([loop] if loop is not None else role_loops):
+    shown_loops = [loop] if loop is not None else role_loops
+    named_actions = set(_named(rrec, "actions"))
+    loops, sop_ids, unchecked = [], set(), set()
+    for lid in shown_loops:
         lh = _lookup(fold, states, lid, "loop")
         if lh is None:
             continue
@@ -1206,21 +1251,27 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
             aid = s.get("action") if _isstr(s.get("action")) else None
             own = s.get("gate")
             own_gate = "none" if own is None or own == "" else read_gate(own)
-            gates, effect, astate = [own_gate], None, None
-            mode = lmode
-            if aid is not None:
-                step_actions.add(aid)
+            gates, effect, astate, agate, found = [own_gate], "destructive", None, "two-person", False
+            mode = "manual"
+            if aid is None:
+                # nothing says what the step does: read as destructive, two-person, manual (ruling R6)
+                gaps.add(f"step {name} names no action")
+                gates.append("two-person")
+            else:
                 ah = _lookup(fold, states, aid, "action")
                 if ah is None:
                     gaps.add(f"step {name} names action {aid} but no action record is stored")
                     gaps.add(f"role {role} uses action {aid} but no action record defines it")
                     gates.append("two-person")
-                    mode = "manual"
                 else:
+                    found = True
                     effect = read_effect(ah[1].get("action_effect"))
                     astate = ah[2]
-                    gates.append(read_gate(ah[1].get("gate")))
+                    agate = read_gate(ah[1].get("gate"))
+                    gates.append(agate)
                     mode = effective_mode(lmode, effect, astate)
+                    if aid not in named_actions:
+                        gaps.add(f"role {role} does not name action {aid} used by step {name} of loop {lid}")
             gates += _step_overlay(ov, lid, name, aid)
             sid = s.get("sop") if _isstr(s.get("sop")) else None
             if sid is not None:
@@ -1236,15 +1287,25 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
                     unchecked.add(sp[0])
             if _empty(s.get("stop_condition")):
                 gaps.add(f"step {name} has no stop condition")
-            steps.append({"name": name, "action": aid, "sop": sid, "item": item, "gate": own,
-                          "stop_condition": s.get("stop_condition"), "action_effect": effect, "action_state": astate,
+            steps.append({"name": name, "action": aid, "sop": sid, "item": item, "own_gate": own,
+                          "stop_condition": s.get("stop_condition"), "action_effect": effect, "action_gate": agate,
+                          "action_state": astate, "action_found": found, "requested_mode": lmode,
                           "effective_gate": strictest_gate(*gates), "effective_mode": mode})
         loops.append({"id": lid, "title": lrec.get("title"), "trigger": lrec.get("trigger"),
                       "automation_mode": lmode, "steps": steps, "state": lstate})
+
+    def unapproved(kind, rid, state):
+        if state != "approved-stated":
+            gaps.add(f"{kind} {rid} is not approved-stated (state: {state})")
+
+    unapproved("role", role, rhit[2])
+    for l in loops:
+        unapproved("loop", l["id"], l["state"])
     sops = []
     for sid in sorted(sop_ids):
         sh = _lookup(fold, states, sid, "sop")
         sops.append({"id": sid, "title": sh[1].get("title"), "state": sh[2]})
+        unapproved("sop", sid, sh[2])
         refs = [r for s in _list(sh[1].get("steps")) if isinstance(s, dict) for r in _list(s.get("references"))
                 if _isstr(r)]
         gaps |= _ref_gaps(refs, snaps)
@@ -1253,44 +1314,68 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
             if sp and sp[0] != "loadout" and sp[0] not in snaps:
                 unchecked.add(sp[0])
     actions = []
-    for aid in sorted(set(_named(rrec, "actions")) | step_actions):
+    for aid in sorted(named_actions):
         ah = _lookup(fold, states, aid, "action")
         if ah is None:
             continue
         actions.append({"id": aid, "title": ah[1].get("title"), "action_effect": read_effect(ah[1].get("action_effect")),
                         "gate": read_gate(ah[1].get("gate")), "state": ah[2]})
-        if ah[2] != "approved-stated":
-            gaps.add(f"action {aid} is not approved-stated (state: {ah[2]})")
-    skills, tools, knowledge, memories = [], [], [], []
+        unapproved("action", aid, ah[2])
+    skills, tools, knowledge, memories, personas = [], [], [], [], []
+    via = {"tools": {}, "knowledge": {}}            # id -> the skills of the role that bring it
     for i in _named(rrec, "skills"):
         h = _lookup(fold, states, i, "skill")
         if h:
             skills.append({"id": i, "title": h[1].get("title"), "state": h[2]})
-    for i in _named(rrec, "tools"):
+            unapproved("skill", i, h[2])
+            for field, what in (("tools", "tool"), ("knowledge", "knowledge")):
+                for x in _named(h[1], field):
+                    if _lookup(fold, states, x, what) is None:
+                        gaps.add(f"skill {i} names {what} {x} but no {what} record is stored")
+                    else:
+                        via[field].setdefault(x, []).append(i)
+    for i in sorted(set(_named(rrec, "tools")) | set(via["tools"])):
         h = _lookup(fold, states, i, "tool")
         if h:
             p = h[1].get("points_at")
             tools.append({"id": i, "title": h[1].get("title"), "action_effect": read_effect(h[1].get("action_effect")),
-                          "points_at": p if _isstr(p) and p.strip() else None, "state": h[2]})
+                          "points_at": p if _isstr(p) and p.strip() else None, "state": h[2],
+                          "via_skills": sorted(via["tools"].get(i, []))})
+            unapproved("tool", i, h[2])
             if _empty(p):
                 gaps.add(f"tool {i} has no points_at")
-    for i in _named(rrec, "knowledge"):
+    for i in sorted(set(_named(rrec, "knowledge")) | set(via["knowledge"])):
         h = _lookup(fold, states, i, "knowledge")
         if h:
             b = h[1].get("body_sha256")
             knowledge.append({"id": i, "title": h[1].get("title"), "body_sha256": b if _ok_hex(b) else None,
-                              "state": h[2]})
-    for i in _named(rrec, "memories"):
+                              "state": h[2], "via_skills": sorted(via["knowledge"].get(i, []))})
+            unapproved("knowledge", i, h[2])
+    # memories (design 7.1): every live memory whose scope names the role or a loop of the kit
+    for i in fold.ids():
         h = _lookup(fold, states, i, "memory")
-        if h:
-            scope = [x for x in _list(h[1].get("scope")) if _isstr(x)]
-            if not scope:
+        if not h:
+            continue
+        scope = {x for x in _list(h[1].get("scope")) if _isstr(x)}
+        named = i in set(_named(rrec, "memories"))
+        if not scope:
+            if named:
                 gaps.add(f"memory {i} names no scope")
-            elif role in scope or any(l in scope for l in role_loops):
-                memories.append({"id": i, "memory_kind": h[1].get("memory_kind"), "text": h[1].get("text"),
-                                 "state": h[2]})
+        elif role in scope or scope & set(shown_loops):
+            memories.append({"id": i, "memory_kind": h[1].get("memory_kind"), "text": h[1].get("text"), "state": h[2]})
+            unapproved("memory", i, h[2])
+        elif named:
+            gaps.add(f"role {role} names memory {i} but its scope does not include the role or a loop of the kit")
+    for i in fold.ids():
+        h = _lookup(fold, states, i, "persona")
+        if h and h[1].get("role") == role:
+            personas.append({"id": i, "title": h[1].get("title"), "text": h[1].get("text"), "state": h[2]})
+            unapproved("persona", i, h[2])
+    for section in (loops, sops, actions, skills, tools, knowledge, memories, personas):
+        for entry in section:
+            entry["label"] = "approved-stated" if entry["state"] == "approved-stated" else "draft"
     return {"schema": "loadout-kit/1", "role": role, "loops": loops, "sops": sops, "actions": actions,
-            "skills": skills, "tools": tools, "knowledge": knowledge, "memories": memories,
+            "skills": skills, "tools": tools, "knowledge": knowledge, "memories": memories, "personas": personas,
             "gaps": sorted(gaps), "unchecked": sorted(unchecked)}
 
 
@@ -1464,8 +1549,10 @@ def check_answer(document, path, as_of=None, catalogues=()):
 
 # ---- the checks over a kit ----------------------------------------------------------------------------------------------
 
-KIT_KEYS = ("schema", "role", "loops", "sops", "actions", "skills", "tools", "knowledge", "memories", "gaps")
-KIT_EXTRA_OK = ("notes", "cut", "as_of", "private", "unchecked", "library", "version", "command")
+KIT_KEYS = ("schema", "role", "loops", "sops", "actions", "skills", "tools", "knowledge", "memories", "personas", "gaps")
+KIT_EXTRA_OK = ("notes", "cut", "as_of", "private", "unchecked", "library", "version", "command", "complete", "holders",
+                "loop", "more")
+KNOWLEDGE_KEYS = ("id", "version", "title", "body_sha256", "state", "label", "private", "via_skills")
 POINTER_FORBIDDEN = ("command", "cmd", "argv", "args", "run", "exec", "shell", "script", "code", "line", "commandline")
 
 
@@ -1476,7 +1563,7 @@ def _pick(d, names):
     return None, None
 
 
-def check_kit(document, path, catalogues=(), overlay_gates=None):
+def check_kit(document, path, catalogues=(), overlay_gates=None, loop=None):
     """Problems in one `loadout-kit/1` document (an object or its JSON text) against the folder it was made from: no gate
     weaker and no mode more automatic than derived; nothing the role's records do not grant; tools as pointers; knowledge as
     title and hash; unapproved records labelled draft; every derived gap listed; no person's name."""
@@ -1500,7 +1587,7 @@ def check_kit(document, path, catalogues=(), overlay_gates=None):
     role = document.get("role")
     fold = _Folder(path)
     try:
-        want = derive_kit(path, role, None, catalogues, overlay_gates) if _isstr(role) else None
+        want = derive_kit(path, role, loop, catalogues, overlay_gates) if _isstr(role) else None
     except UnknownId:
         want = None
     if want is None:
@@ -1509,7 +1596,8 @@ def check_kit(document, path, catalogues=(), overlay_gates=None):
         return sorted(set(problems))
     states = _states(fold)
     rrec = fold.live(role)[1]
-    role_loops = set(_named(rrec, "loops"))
+    want_loop = loop
+    role_loops = set(_named(rrec, "loops")) if loop is None else {loop}
     # what the role's records grant
     loop_recs = [fold.live(l)[1] for l in role_loops if fold.live(l)]
     step_actions = {s["action"] for lr in loop_recs for s in _list(lr.get("steps")) if isinstance(s, dict)
@@ -1517,17 +1605,23 @@ def check_kit(document, path, catalogues=(), overlay_gates=None):
     step_sops = {s["sop"] for lr in loop_recs for s in _list(lr.get("steps")) if isinstance(s, dict)
                  and _isstr(s.get("sop"))}
     skill_recs = [fold.live(i)[1] for i in _named(rrec, "skills") if fold.live(i)]
+    via_tools = {t: sorted(i for i in _named(rrec, "skills") if fold.live(i) and t in _named(fold.live(i)[1], "tools"))
+                 for s in skill_recs for t in _named(s, "tools")}
+    via_know = {t: sorted(i for i in _named(rrec, "skills") if fold.live(i) and t in _named(fold.live(i)[1], "knowledge"))
+                for s in skill_recs for t in _named(s, "knowledge")}
     granted = {
-        "loops": role_loops,
+        "loops": role_loops if want_loop is None else {want_loop},
         "sops": step_sops,
-        "actions": set(_named(rrec, "actions")) | step_actions,
+        "actions": set(_named(rrec, "actions")),
         "skills": set(_named(rrec, "skills")),
-        "tools": set(_named(rrec, "tools")) | {t for s in skill_recs for t in _named(s, "tools")},
-        "knowledge": set(_named(rrec, "knowledge")) | {t for s in skill_recs for t in _named(s, "knowledge")},
-        "memories": set(_named(rrec, "memories")),
+        "tools": set(_named(rrec, "tools")) | set(via_tools),
+        "knowledge": set(_named(rrec, "knowledge")) | set(via_know),
+        "memories": set(),
+        "personas": {i for i in fold.ids() if fold.live(i)[1].get("kind") == "persona"
+                     and fold.live(i)[1].get("role") == role},
     }
     kind_of = {"loops": "loop", "sops": "sop", "actions": "action", "skills": "skill", "tools": "tool",
-               "knowledge": "knowledge", "memories": "memory"}
+               "knowledge": "knowledge", "memories": "memory", "personas": "persona"}
     derived = {sec: {e["id"]: e for e in want[sec]} for sec in kind_of}
     for sec, kind in kind_of.items():
         ids = []
@@ -1550,6 +1644,20 @@ def check_kit(document, path, catalogues=(), overlay_gates=None):
                 continue
             st = e.get("state")
             real = states[(eid, hit[0])]
+            lab = e.get("label")
+            if lab is None:
+                add(f"KIT {eid} has no `label`: a record that is not approved-stated is labelled draft")
+            elif lab not in ("draft", "approved-stated") or (lab == "approved-stated") != (real == "approved-stated"):
+                add(f"K06 {eid} is labelled {_short(lab)}, but its state is {real}: only an approved-stated record is "
+                    "not labelled draft")
+            if sec in ("tools", "knowledge"):
+                bringing = (via_tools if sec == "tools" else via_know).get(eid, [])
+                named_direct = eid in set(_named(rrec, sec))
+                if e.get("via_skills") != bringing:
+                    add(f"KIT {eid} shows via_skills {_short(e.get('via_skills'))}, the role's skills that bring it are "
+                        f"{bringing}")
+                elif not named_direct and not bringing:
+                    add(f"K41 {eid} is in the kit's {sec} but the role's records do not grant it")
             if st in ("approved", "rejected"):
                 add(f"K06 {eid} is shown as the reserved word `{st}`")
             elif st != real:
@@ -1559,9 +1667,10 @@ def check_kit(document, path, catalogues=(), overlay_gates=None):
                 scope = set(_list(hit[1].get("scope")))
                 if not (role in scope or role_loops & scope):
                     add(f"K41 memory {eid} is in the kit but its scope names neither the role nor a loop of the role")
+            if sec in ("memories", "personas"):
                 for k in e:
                     if _isstr(k) and k.lower() in GRANT_KEYS:
-                        add(f"K41 memory {eid} carries `{k}` in the kit: a memory grants nothing")
+                        add(f"K41 {kind} {eid} carries `{k}` in the kit: a {kind} grants nothing")
             d = derived[sec].get(eid)
             if sec == "actions" and d:
                 if _isstr(e.get("gate")) and e["gate"] in GATE_RANK:
@@ -1587,7 +1696,7 @@ def check_kit(document, path, catalogues=(), overlay_gates=None):
                         add(f"K48 tool {eid} holds a text shaped like a command line")
             if sec == "knowledge":
                 for k in e:
-                    if k not in ("id", "title", "body_sha256", "state"):
+                    if k not in KNOWLEDGE_KEYS:
                         add(f"K12 knowledge {eid} carries `{k}`: title and hash only, the body on request")
                 if e.get("body_sha256") is not None and not _ok_hex(e.get("body_sha256")):
                     add(f"K32 knowledge {eid} shows a body_sha256 that is not a hash")
@@ -1617,20 +1726,20 @@ def check_kit(document, path, catalogues=(), overlay_gates=None):
                 continue
             if _isstr(s.get("name")) and s["name"] != ds["name"]:
                 add(f"KIT {where} is named {_short(s['name'])}, the record's is {_short(ds['name'])}")
-            gk, gv = _pick(s, ("effective_gate", "gate"))
+            gk, gv = _pick(s, ("effective_gate",))
             if gk is None:
                 add(f"K38 {where} shows no gate")
             elif not (_isstr(gv) and gv in GATE_RANK):
                 add(f"K46 {where} shows gate {_short(gv)}, not a gate word")
             elif GATE_RANK[gv] < GATE_RANK[ds["effective_gate"]]:
                 add(f"K38 {where} shows gate {gv}, weaker than {ds['effective_gate']}")
-            mk, mv = _pick(s, ("effective_mode", "effective_automation_mode", "mode", "automation_mode"))
+            mk, mv = _pick(s, ("effective_mode",))
             if mk is None:
                 add(f"K39 {where} shows no automation mode")
             elif not (_isstr(mv) and mv in MODE_RANK):
                 add(f"K47 {where} shows mode {_short(mv)}, not a mode word")
             elif MODE_RANK[mv] > MODE_RANK[ds["effective_mode"]]:
-                why = ("K40" if ds["action"] and ds["action_effect"] is None else
+                why = ("K40" if not ds["action_found"] else
                        "K39" if ds["action_effect"] == "destructive" else "K44")
                 add(f"{why} {where} shows mode {mv}, more automatic than {ds['effective_mode']}")
     # gaps

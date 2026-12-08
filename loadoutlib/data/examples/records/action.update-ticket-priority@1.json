@@ -1,7 +1,7 @@
 {
  "action_effect": "changes",
  "authority": "role.duty-lead",
- "content_hash": "97aeea66cc1aad5444e149d6192b48715acd0b342aa338ce80acfbf6590a35b8",
+ "content_hash": "2a3c95f0a841c1f98cca73ebffbe4e4fa3c80762744ea6b829eab9ef5efa0e1e",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -14,7 +14,7 @@
  "prerequisites": "The ticket belongs to the team's queue.",
  "reference_checks": [],
  "replaces": null,
- "reversible": "yes",
+ "reversible": "true",
  "review_date": null,
  "schema": "loadout-record/1",
  "tags": [],

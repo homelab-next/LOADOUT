@@ -155,6 +155,15 @@ def build(lib, role_id, loop_id=None, snaps=None):
     for key, word in LISTS:
         found[key] = sorted({r.id: r for r in (lookup(lib, e, word) for e in f[key]) if r is not None}.values(),
                             key=lambda r: r.id)
+    # a role's skills bring their tools and knowledge, shown as granted through the skill (ruling R7)
+    via = {"tools": {}, "knowledge": {}}
+    for skill in found["skills"]:
+        for key, word in (("tools", "tool"), ("knowledge", "knowledge")):
+            for entry in skill.fields[key]:
+                brought = lookup(lib, entry, word)
+                if brought is not None:
+                    via[key].setdefault(brought.id, set()).add(skill.id)
+                    found[key] = sorted({**{r.id: r for r in found[key]}, brought.id: brought}.values(), key=lambda r: r.id)
     loops = found["loops"]
     if loop_id is not None:
         wanted = lookup(lib, loop_id, "loop") if isinstance(loop_id, str) else None
@@ -202,9 +211,11 @@ def build(lib, role_id, loop_id=None, snaps=None):
                       "tools": shown.lines(s.fields["tools"], f"tools of {s.id}"),
                       "knowledge": shown.lines(s.fields["knowledge"], f"knowledge of {s.id}")} for s in found["skills"]]
     kit["tools"] = [{**_row(lib, t, shown), "action_effect": read_effect(t.fields["action_effect"]),
-                     "points_at": shown.line(t.fields["points_at"] or "", f"points_at of {t.id}") or None}
+                     "points_at": shown.line(t.fields["points_at"] or "", f"points_at of {t.id}") or None,
+                     "via_skills": sorted(via["tools"].get(t.id, ()))}
                     for t in found["tools"]]
-    kit["knowledge"] = [{**_row(lib, k, shown), "body_sha256": k.fields["body_sha256"]} for k in found["knowledge"]]
+    kit["knowledge"] = [{**_row(lib, k, shown), "body_sha256": k.fields["body_sha256"],
+                         "via_skills": sorted(via["knowledge"].get(k.id, ()))} for k in found["knowledge"]]
     for group in ("actions", "skills", "tools", "knowledge"):
         for record in found[group]:
             included.append(record)

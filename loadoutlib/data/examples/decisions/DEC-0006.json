@@ -6,6 +6,6 @@
  "reason": null,
  "schema": "loadout-decision/1",
  "target": "action.remove-access-grant",
- "target_sha256": "67c6d342e3b8dc5ecb45bbdebb4cda17b1f3612b64a930bbe085812061bb95c6",
+ "target_sha256": "578102daca46576b905d2b03e07fa15f522ff72ddd63d5ce7ae331fed5a1db61",
  "target_version": 1
 }

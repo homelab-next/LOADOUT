@@ -1,7 +1,7 @@
 {
  "action_effect": "read-only",
  "authority": "role.duty-lead",
- "content_hash": "aacdd799f742dba8c74a78bf9a24211ef90b863ab269ae4099fdd131fd6e5bfe",
+ "content_hash": "db6b0527942895295b3a7d93486858d5427482be4743b92b2dca6bfdfbe17e29",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -14,7 +14,7 @@
  "prerequisites": "A case is open and its scope is written down.",
  "reference_checks": [],
  "replaces": null,
- "reversible": "yes",
+ "reversible": "true",
  "review_date": null,
  "schema": "loadout-record/1",
  "tags": [],

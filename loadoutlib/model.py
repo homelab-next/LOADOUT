@@ -9,7 +9,7 @@ LIBRARIES = ("hunt", "clear", "harden", "assess", "strat2task", "path", "case", 
 
 GATES = ("none", "approve", "two-person")          # in the order of strictness
 EFFECTS = ("read-only", "changes", "destructive")
-REVERSIBLE = ("yes", "partly", "no", "unknown")
+REVERSIBLE = ("true", "false", "unknown")
 MODES = ("manual", "semi", "auto")                  # in the order of autonomy
 MEMORY_KINDS = ("fact", "preference", "correction", "pointer")
 STATES = ("superseded", "approved-stated", "rejected-stated", "draft")
