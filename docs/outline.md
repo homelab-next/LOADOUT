@@ -14,7 +14,12 @@ The seven words, as jobs:
 - **Domain knowledge**: reference material agents need — technique summaries, platform notes, taxonomy fragments.
 - **Objectives**: goals an agent or loop works toward, linked to Strat2Task taskings and HUNT/CLEAR/HARDEN items by reference.
 - **Utilities**: helper definitions — output formats, check routines, comparison rules — that agents and loops invoke.
-- **Tools**: descriptions of what tools exist and how they are reached (name, interface, effect, prerequisites).
+- **Tools**: an index of what tools exist and how they are reached (name, interface, effect, prerequisites). A tool record
+  POINTS AT a script or tool in the owner's separate scripts library by ID and version; LOADOUT holds no tool code.
+- **Memories** (owner decision, 2026-12-07): what an agent carries between runs is equipment too. LOADOUT holds memory
+  records as data: the kind (fact, preference, standing correction, pointer), its scope (which role or loop may read
+  it), its source and date, and its trust status. Organisation-specific memories live only in the private overlay; a
+  memory is hostile text like any other input and never grants an authority or passes a gate.
 
 LOADOUT sits **beside** CASE: CASE ingests, organises and runs loops; LOADOUT supplies the definitions. In the intel cycle it is the **preparation and sustainment** layer — it tells agents what to do and what they may do.
 
@@ -146,7 +151,8 @@ Status is **computed** from records that name a hash, never typed into a data fi
 2. **Does LOADOUT compose plans** (like HARDEN does from CLEAR's handover) or only serve records? (Recommended: serve records only in stage A; compose in stage C if a real need appears.)
 3. **Gate words**: reuse the family's existing set (`none`, `approve`, `two-person`) or define new ones? (Recommended: reuse.)
 4. **Role framework**: NICE/DoD work-role IDs, or free-text role names? (Recommended: free-text in public content, NICE IDs in the private overlay.)
-5. **Migration path from CASE**: how are existing CASE-internal loop and role definitions moved out? (Recommended: a `loadout migrate` command that reads CASE's config and writes seed records, run once by the owner.)
+5. **Migration path from CASE**: decided by the owner (2026-12-07): CASE EXPORTS its loops, roles and other definitions
+   in LOADOUT's record format; LOADOUT never reads CASE's configuration and has no `migrate` command.
 6. **Licences**: ATT&CK technique IDs referenced; NICE work-role framework referenced by ID only. (Recommended: reference IDs, no text, until each licence is checked.)
 7. **Whether LOADOUT holds a "hunt readiness" checklist** or whether that is ASSESS's job. (Recommended: ASSESS owns the check; LOADOUT may hold a reference to it.)
 8. **Versioning of the private overlay**: should it be in a private repo or just a folder? (Recommended: a folder outside every repository, like HUNT's and CLEAR's bindings.)
