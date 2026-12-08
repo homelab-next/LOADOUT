@@ -15,8 +15,6 @@ import os
 
 from . import lint
 
-CONTENT_FOLDER = "records"
-
 
 def _files(root, folder):
     base = os.path.join(root, folder)
@@ -125,10 +123,6 @@ def _wrong_version_name(root):
 
 def _decision_missing_version(root):
     return _edit_decision(root, lambda d: d.__setitem__("target_version", 99), ("REF",))
-
-
-def _first_text(rec):
-    return "title"
 
 
 STORED = {

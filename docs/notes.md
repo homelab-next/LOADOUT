@@ -121,7 +121,7 @@ checker. A problem line starts with the K-number it concerns, or `FILE`, `SCHEMA
 |---|---|---|
 | K01 | R | the ID is matched against `<prefix>.<slug>` (prefix one of the eleven, slug `[a-z0-9][a-z0-9-]{0,59}`) and the prefix against the kind. A kind that is not in the list (`unknown`) may carry any of the eleven prefixes. |
 | K02 | R | `content_hash` is recomputed by family ruling 1 (every key the schema defines but `content_hash`); a float anywhere is refused at reading. The older "excluding `taken`" wording is not used: a key the schema does not define is a note. |
-| K03 | R | a `state`, `trust_status` or `status` key at any depth of a record or decision is a hard problem. |
+| K03 | R | a `state`, `trust_status`, `status`, `effective_gate` or `effective_mode` key at any depth of a record or decision is a hard problem (R14). |
 | K04 | A, K | a state shown beside an `id` (with `@version`, a `version` key, or else the live version) must equal the derived one; in a kit every entry's `state` must equal it. |
 | K05 | R, A | a decision whose `target_sha256` is not the binding hash of its record version is a stale NOTE (never a problem); a decision shown in an answer with a stale hash needs a note that says `stale`. |
 | K06 | A, K | a state shown as `approved-stated` or `rejected-stated`, or a decision shown, needs a note with the word `stated` and a note saying it is a claim written in a file (ruling 11); the words `approved` and `rejected` as a state are refused. |
@@ -151,15 +151,15 @@ checker. A problem line starts with the K-number it concerns, or `FILE`, `SCHEMA
 | K30 | A | `cut: false` with `data.more` above zero, or with a `cut:` note, is refused. |
 | K31 | R | the ID and version in a record equal those in its file name; no two files hold one (ID, version); versions are integers of at least 1. |
 | K32 | R | `content_hash` and `body_sha256` recompute from the stored bytes; a body that is missing, too large, not UTF-8 or holding control characters is refused. |
-| K33 | R | `references_checked: true` needs a `catalogue` object and an `item_sha256`; with a supplied snapshot of the same content, an item hash that differs is a problem. |
-| K34 | R | `references_checked: false` with a `catalogue` object needs a gap note or defaults row; `item_sha256` must then be null. |
-| K35 | R, A | with a snapshot, a checked item that moved or went is a stale NOTE; in an answer a checked record shown without saying its staleness is not known is refused. |
+| K33 | R | a `reference_checks` row with `checked: true` needs a `catalogue` object and an `item_sha256` (R2); with a supplied snapshot of the same content, an item hash that differs is a problem. |
+| K34 | R | an unchecked row with a `catalogue` object needs a `reason`, a gap note or a defaults row; `item_sha256` must then be null. |
+| K35 | R, A | with a snapshot, a checked item that moved or went is a stale NOTE; in an answer (given the snapshots of the read) a checked record shown `fresh` or without saying its staleness is not known, when no snapshot was supplied, is refused (R18). |
 | K36 | N | the record has no `suggested` field, so a model's content cannot be told from a person's. |
 | K37 | N | what a command writes is not visible in a folder. |
 | K38 | K | a gate (step or action) weaker than derived is refused; derived is the strictest of action, step and overlay, an unknown word read as `two-person`. |
 | K39 | K | a destructive action's step shown more automatic than `manual` is refused. |
 | K40 | K | a step whose action record is not stored, shown other than `manual` and `two-person`, is refused. |
-| K41 | R, K | a memory or persona holding a gate, authority, action or similar key is refused; the kit may hold nothing the role's records (role lists, its loops' steps, its skills) do not grant; a memory in the kit must have the role or one of its loops in its scope. |
+| K41 | R, K | a memory or persona holding a gate, authority, action or similar key is refused; the kit may hold nothing the role's records (the role's own lists and its skills' tools and knowledge, shown with `via_skills`) do not grant; a memory in the kit must have the role or one of its loops in its scope. |
 | K42 | N | `template` reading no folder is behaviour. |
 | K43 | R, A, K | the highest version of an ID is live and earlier ones are `superseded`, derived by `derive_states`; shown states are compared (K04). |
 | K44 | K | a loop's shown mode more automatic than its stored request, or a step mode above the derived one, is refused. |
@@ -189,7 +189,7 @@ family ruling clearly says so; otherwise the reading yields a note.
 3. **Layout.** `records/<id>@<version>.json`, body `records/<id>@<version>-body.md`, `decisions/DEC-NNNN.json`. A `.json` file
    that does not fit its folder's name pattern is hard (the ID and version live in the name); other files are a note. A folder with
    neither subfolder is a note, a folder that is not there is unreadable (exit 2).
-4. **Superseded.** Design 1.15 (versions) and 6.1 (`replaces` by ID) are read together: a version below the highest of its ID is
+4. **Superseded.** (Settled by R4: `replaces` is `<id>@<version>` or `<id>`.) Design 1.15 (versions) and 6.1 (`replaces`) are read together: a version below the highest of its ID is
    superseded, and every version of an ID named in `replaces` by a record of another ID is superseded. A record whose `replaces`
    is its own ID is a version chain, not a replacement (version 1 doing so is a note). Cycles across IDs are hard (ruling 4).
    `replaces` names an ID, not `id@version`; another shape is a note.
@@ -200,8 +200,7 @@ family ruling clearly says so; otherwise the reading yields a note.
    4); one that does not match is a stale note. A decision word other than `approve` or `reject` is a note and counts for nothing,
    except `approved` and `rejected`, which are reserved (K08) and hard. An approval holding a reason, a rejection without one, a
    blank `by` and a bad `date` are hard (1.13). DEC numbers with a gap are a note (design says "sequential", not why).
-6. **`reversible`.** The design says `yes`, `partly`, `no`, `unknown`; the decisions say true, false, unknown. The checker accepts
-   all of them (booleans too) and notes any other word.
+6. **`reversible`.** Settled by R9: `true`, `false`, `unknown`; the checker notes any other word.
 7. **Unknown kind.** Intake keeps it as `unknown` with the gap note `kind not in the known list, kept as unknown`. `unknown` with
    that note is quiet; `unknown` without it, or any other word, is a note; no kind-specific field is checked.
 8. **Step without an action.** The tables give no row for it. Its mode is the loop's (read cautiously: unknown is `manual`) and its
