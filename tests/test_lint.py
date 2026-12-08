@@ -580,7 +580,7 @@ class Kit(Base):
             "tool tool.nopoint has no points_at",
             "action action.look-up is not approved-stated (state: draft)",
             "role role.gappy uses action action.ghost-act but no action record defines it",
-            "names no item of the hunt catalogue",
+            "loop.ghosty: names no item of the hunt catalogue",
             "memory mem.nowhere names no scope",
             "loop loop.ghosty is not approved-stated (state: draft)", "memory mem.hunch is not approved-stated (state: draft)",
             "role role.gappy is not approved-stated (state: draft)", "tool tool.nopoint is not approved-stated (state: draft)"]))
@@ -590,16 +590,17 @@ class Kit(Base):
         return self.snaps()
 
     def test_without_a_snapshot_the_token_is_unchecked_not_a_gap(self):
-        k = lint.derive_kit(self.folder(L.gappy()), "role.gappy")
-        self.assertNotIn("names no item of the hunt catalogue", k["gaps"])
-        self.assertEqual(k["unchecked"], ["hunt"])
+        k = lint.derive_kit(self.folder(L.records()), "role.analyst")
+        self.assertFalse([g for g in k["gaps"] if "catalogue" in g])
+        self.assertEqual(k["unchecked"], ["clear", "hunt"])
 
-    def test_a_reference_that_matches_two_items_asks_a_person_to_choose(self):
+    def test_a_reference_that_matches_two_items_is_a_gap_stored_on_the_record_and_said_under_its_id(self):
         recs = L.gappy()
         recs["records"]["loop.ghosty@1"]["steps"][0]["item"] = "hunt:T1003.001,T1053.005"
+        recs["records"]["loop.ghosty@1"]["gap_notes"] = ["names 2 items of the hunt catalogue: a person must choose"]
         recs["records"]["loop.ghosty@1"] = L.rehash(recs["records"]["loop.ghosty@1"])
         k = lint.derive_kit(self.folder(recs), "role.gappy", catalogues=self.snaps())
-        self.assertIn("names 2 items of the hunt catalogue: a person must choose", k["gaps"])
+        self.assertIn("loop.ghosty: names 2 items of the hunt catalogue: a person must choose", k["gaps"])
 
     def test_the_loop_argument_narrows_to_that_loop_and_an_unknown_one_is_refused(self):
         k = lint.derive_kit(self.path, "role.analyst", loop="loop.sweep")

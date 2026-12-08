@@ -285,8 +285,8 @@ def gappy():
 
     add(rec("loop", "ghosty", {"trigger": "A ghost knocks.", "automation_mode": "auto", "steps": [
         step("haunt", action="action.ghost-act", sop="sop.ghost-sop", item="hunt:T9999", stop="")]},
-        reference_checks=[refrow("hunt:T9999", reason="no catalogue for hunt")],
-        defaults=["references: not checked (no catalogue for hunt)"]))
+        reference_checks=[refrow("hunt:T9999", reason="names no item of the hunt catalogue")],
+        gaps=["names no item of the hunt catalogue"]))
     add(rec("role", "gappy", {
         "purpose": "A role that names what is not there.", "actions": ["action.ghost", "action.look-up"],
         "loops": ["loop.ghosty", "loop.ghost"], "skills": ["skill.ghost"], "tools": ["tool.ghost", "tool.nopoint"],

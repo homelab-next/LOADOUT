@@ -46,7 +46,7 @@ DECISION_WORDS = ("approve", "reject")
 TRUST_WORDS = ("skeleton", "drafted", "reviewed", "tested")
 DANGER_CLASSES = ("fetch-and-run", "obscured", "instruction", "weakens-defence", "grants-access", "wipe",
                   "command-shape")
-COMPUTED_KEYS = ("state", "trust_status", "status")
+COMPUTED_KEYS = ("state", "trust_status", "status", "effective_gate", "effective_mode")
 TEXT_CAP = 1000
 TAG_CAP = 200
 TAGS_MAX = 20
@@ -196,6 +196,11 @@ def _date(x):
 
 def _empty(v):
     return v is None or (_isstr(v) and not v.strip()) or (isinstance(v, list) and not v)
+
+
+def is_date(x):
+    """Whether x is a real YYYY-MM-DD date."""
+    return _date(x)
 
 
 def _short(x, n=40):
@@ -1198,20 +1203,6 @@ def _step_overlay(ov, loop_id, name, action_id):
     return gates
 
 
-def _ref_gaps(refs, snaps):
-    out = set()
-    for r in refs:
-        sp = _split_ref(r)
-        if not sp or sp[0] == "loadout" or sp[0] not in snaps:
-            continue
-        found = _matches(snaps[sp[0]], sp[1])
-        if not found:
-            out.add(f"names no item of the {sp[0]} catalogue")
-        elif len(found) > 1:
-            out.add(f"names {len(found)} items of the {sp[0]} catalogue: a person must choose")
-    return out
-
-
 def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
     """What a role carries, re-derived from the records alone (design 7): a dict shaped like loadout-kit/1, with for every
     loop step its `own_gate`, `action_gate`, `action_effect`, `action_state`, `action_found`, `requested_mode`,
@@ -1226,6 +1217,16 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
         raise UnknownId(role)
     rrec = rhit[1]
     gaps = set()
+
+    class _Gaps(set):
+        """A name that is not a well-formed ID is shown by the library in its own printable form, which the checker does not
+        state again: no gap is derived for it (ruling R10 of the reconciliation)."""
+
+        def add(self, line, ident=None):
+            if ident is None or ID_RE.match(ident):
+                super().add(line)
+
+    gaps = _Gaps()
     role_loops = _named(rrec, "loops")
     if loop is not None and loop not in role_loops:
         raise UnknownId(loop)
@@ -1233,7 +1234,7 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
                         ("knowledge", "knowledge"), ("memories", "memory")):
         for i in _named(rrec, field):
             if _lookup(fold, states, i, what) is None:
-                gaps.add(f"role {role} names {what} {i} but no {what} record is stored")
+                gaps.add(f"role {role} names {what} {i} but no {what} record is stored", i)
     shown_loops = [loop] if loop is not None else role_loops
     named_actions = set(_named(rrec, "actions"))
     loops, sop_ids, unchecked = [], set(), set()
@@ -1260,8 +1261,8 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
             else:
                 ah = _lookup(fold, states, aid, "action")
                 if ah is None:
-                    gaps.add(f"step {name} names action {aid} but no action record is stored")
-                    gaps.add(f"role {role} uses action {aid} but no action record defines it")
+                    gaps.add(f"step {name} names action {aid} but no action record is stored", aid)
+                    gaps.add(f"role {role} uses action {aid} but no action record defines it", aid)
                     gates.append("two-person")
                 else:
                     found = True
@@ -1271,17 +1272,16 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
                     gates.append(agate)
                     mode = effective_mode(lmode, effect, astate)
                     if aid not in named_actions:
-                        gaps.add(f"role {role} does not name action {aid} used by step {name} of loop {lid}")
+                        gaps.add(f"role {role} does not name action {aid} used by step {name} of loop {lid}", aid)
             gates += _step_overlay(ov, lid, name, aid)
             sid = s.get("sop") if _isstr(s.get("sop")) else None
             if sid is not None:
                 if _lookup(fold, states, sid, "sop") is None:
-                    gaps.add(f"step {name} names sop {sid} but no sop record is stored")
+                    gaps.add(f"step {name} names sop {sid} but no sop record is stored", sid)
                 else:
                     sop_ids.add(sid)
             item = s.get("item") if _isstr(s.get("item")) else None
             if item is not None:
-                gaps |= _ref_gaps([item], snaps)
                 sp = _split_ref(item)
                 if sp and sp[0] != "loadout" and sp[0] not in snaps:
                     unchecked.add(sp[0])
@@ -1308,7 +1308,6 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
         unapproved("sop", sid, sh[2])
         refs = [r for s in _list(sh[1].get("steps")) if isinstance(s, dict) for r in _list(s.get("references"))
                 if _isstr(r)]
-        gaps |= _ref_gaps(refs, snaps)
         for r in refs:
             sp = _split_ref(r)
             if sp and sp[0] != "loadout" and sp[0] not in snaps:
@@ -1331,7 +1330,7 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
             for field, what in (("tools", "tool"), ("knowledge", "knowledge")):
                 for x in _named(h[1], field):
                     if _lookup(fold, states, x, what) is None:
-                        gaps.add(f"skill {i} names {what} {x} but no {what} record is stored")
+                        gaps.add(f"skill {i} names {what} {x} but no {what} record is stored", x)
                     else:
                         via[field].setdefault(x, []).append(i)
     for i in sorted(set(_named(rrec, "tools")) | set(via["tools"])):
@@ -1371,6 +1370,12 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
         if h and h[1].get("role") == role:
             personas.append({"id": i, "title": h[1].get("title"), "text": h[1].get("text"), "state": h[2]})
             unapproved("persona", i, h[2])
+    # a reference that no snapshot item matched, found when the record was stored: the kit says it under the record's ID
+    for section in (loops, sops, actions, skills, tools, knowledge, memories, personas):
+        for entry in section:
+            for note in _list(fold.live(entry["id"])[1].get("gap_notes")):
+                if _isstr(note) and REF_GAP.match(note):
+                    gaps.add(f"{entry['id']}: {note}")
     for section in (loops, sops, actions, skills, tools, knowledge, memories, personas):
         for entry in section:
             entry["label"] = "approved-stated" if entry["state"] == "approved-stated" else "draft"
@@ -1424,8 +1429,10 @@ def _text_problems(document, folder, add, skip_notes=False):
     where = [os.path.abspath(folder), str(folder), os.path.dirname(os.path.abspath(folder)), os.getcwd(),
              os.path.expanduser("~"), tempfile.gettempdir()]
     names = _machine_names()
+    data = document.get("data") if isinstance(document, dict) else None
+    lines_ok = data.get("text") if isinstance(data, dict) and _isstr(data.get("text")) else None
     for key, t in _strings(document):
-        if _hidden(t, allow_newline=(key == "body")):
+        if _hidden(t, allow_newline=(key == "body" or t is lines_ok)):
             add("K27 a text holds a control or format character")
         if "Traceback (most recent call last)" in t:
             add("K14 a traceback is in the output")
@@ -1750,6 +1757,12 @@ def check_kit(document, path, catalogues=(), overlay_gates=None, loop=None):
                 add(f"KIT a gap is not listed: {g}")
     # no person's name: roles only
     names = {d.get("by").strip() for _, d in fold.decs.values() if _isstr(d.get("by")) and len(d["by"].strip()) >= 2}
+    # a name that is also a word of the design (a state, a gate, a kind ...) or a text a record holds shows in a kit for that
+    # reason, not because the kit names the person
+    vocab = " ".join([*STATES, *GATES, *MODES, *EFFECTS, *KINDS, *TRUST_WORDS, *MEMORY_KINDS, "kit", "role", "gap", "note",
+                      "stated", "draft", "label", "none"]).lower()
+    held = " ".join(s.lower() for _, rec in fold.recs.values() for _, s in _strings(rec))
+    names = {n for n in names if n.lower() not in vocab.split() and n.lower() not in held}
     for dct in _dicts(document):
         for k in dct:
             if _isstr(k) and k.lower() in PERSON_KEYS:

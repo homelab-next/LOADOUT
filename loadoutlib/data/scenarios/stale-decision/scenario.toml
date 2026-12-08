@@ -1,3 +1,5 @@
+breaks = 0
+checker_refuses = ["K02"]
 title = "A hand edit of an approved record makes the decision stale: it counts for nothing and is served with a note"
 
 [[step]]

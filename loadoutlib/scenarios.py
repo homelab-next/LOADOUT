@@ -10,7 +10,11 @@ folder). A step is one of
 A `run` step says the exit it must give, and may say `notes` (each must be part of some note of the answer), `contains` and
 `absent` (text the whole answer must, or must not, hold). Every answer is held to the envelope of the contract (its
 keys, a cut counted, no traceback). At the end `list` (with the scenario's `as_of`, if it names one) must show the states of
-`[expect.states]`, and `get` of a decision its standing in `[expect.standing]`. Nothing here reads a clock or the network.
+`[expect.states]`, and `get` of a decision its standing in `[expect.standing]`. Every answer is also given to the independent
+checker (`lint.check_answer`, or `lint.check_kit` with every step compared with `lint.derive_kit`), and the stored folder at the
+end must pass `lint.check_folder` with no problem. Then every deliberate break (loadoutlib/breaks.py) is made to a copy of the
+folder, or to the printed kit of each role in it, and the checker must refuse it: `breaks = N` in the scenario says how many must
+apply. Nothing here reads a clock or the network.
 """
 
 import contextlib
@@ -21,7 +25,7 @@ import shutil
 import tempfile
 import tomllib
 
-from . import contract
+from . import breaks, contract, lint, verify
 from .model import STATES
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "scenarios")
@@ -63,6 +67,10 @@ def envelope_problems(document):
     return found
 
 
+def _catalogues(argv):
+    return [argv[i + 1] for i, word in enumerate(argv[:-1]) if word == "--catalogue"]
+
+
 def _argv(step, base, data):
     out = [os.path.join(base, a[1:]) if a.startswith("@") else a for a in step["run"]]
     return [*out, "--json", "--data", data]
@@ -95,7 +103,8 @@ def play(name, data):
             shutil.copyfile(os.path.join(data, step["copy"]["from"]), os.path.join(data, step["copy"]["to"]))
             continue
         label = f"step {number} ({step['run'][0]})"
-        code, document = command(_argv(step, base, data))
+        argv = _argv(step, base, data)
+        code, document = command(argv)
         if code != step["exit"]:
             problems.append(f"{label} exited {code}, expected {step['exit']}")
         if document is None:
@@ -103,6 +112,11 @@ def play(name, data):
             continue
         answers += 1
         problems += [f"{label}: {p}" for p in envelope_problems(document)]
+        if step["run"][0] not in ("describe", "scenarios", "template", "catalogue"):
+            asked = argv[argv.index("--as-of") + 1] if "--as-of" in argv else None
+            loop = argv[argv.index("--loop") + 1] if "--loop" in argv else None
+            problems += [f"{label}: the checker says {p}"
+                         for p in verify.problems(document, data, asked, _catalogues(argv), loop)]
         said = json.dumps(document)
         for want in step.get("contains", []):
             if want not in said:
@@ -114,6 +128,63 @@ def play(name, data):
             if not any(want in note for note in document.get("notes", [])):
                 problems.append(f"{label}: no note holds {want!r}")
     return spec, problems, answers
+
+
+def _copy(data, work, label):
+    target = os.path.join(work, label)
+    shutil.copytree(data, target)
+    return target
+
+
+def refuse_breaks(work, data, spec):
+    """(problems, breaks made): the checker must pass the folder as it ends, and refuse every deliberate break of a copy of it
+    and of the printed kit of each role in it."""
+    out, made = [], 0
+    problems, _ = lint.check_folder(data)
+    if "checker_refuses" in spec:
+        # a scenario that ends in a hand-damaged folder: the checker must refuse it, for the reason the scenario names
+        if not any(p.split(" ", 1)[0] in spec["checker_refuses"] for p in problems):
+            out.append(f"the checker does not refuse the damaged folder with {'/'.join(spec['checker_refuses'])}")
+        return out, 0
+    if problems:
+        return [f"the checker refuses the folder the scenario ends in: {problems[0]}"], 0
+    for name in breaks.names():
+        copy = _copy(data, work, "break")
+        try:
+            codes = breaks.apply(copy, name)
+            if codes is None:
+                continue
+            made += 1
+            ok, said = breaks.refused(copy, name, codes)
+            if not ok:
+                out.append(f"the break `{name}` is not refused by the checker (expected {'/'.join(codes)}; it said: "
+                           f"{'; '.join(said[:2]) or 'nothing'})")
+        finally:
+            shutil.rmtree(copy, ignore_errors=True)
+    roles = [row["id"].rsplit("@", 1)[0] for row in (command(["list", "--kind", "role", "--json", "--data", data])[1] or {})
+             .get("data", {}).get("items", [])] or []
+    seen = set()
+    for role in sorted(set(roles))[:5]:
+        code, kit = command(["kit", "--role", role, "--json", "--data", data])
+        if not isinstance(kit, dict) or kit.get("schema") != "loadout-kit/1":
+            continue
+        for name in breaks.kit_names():
+            if name in seen:
+                continue
+            broken = json.loads(json.dumps(kit))
+            codes = breaks.apply_kit(broken, name, data)
+            if codes is None:
+                continue
+            seen.add(name)
+            made += 1
+            ok, said = breaks.kit_refused(broken, data, codes, loop=None)
+            if not ok:
+                out.append(f"the kit break `{name}` of {role} is not refused by the checker (expected {'/'.join(codes)}; "
+                           f"it said: {'; '.join(said[:2]) or 'nothing'})")
+    least = spec.get("breaks", 10)
+    if made < least:
+        out.append(f"only {made} deliberate breaks apply to this folder, at least {least} are wanted")
+    return out, made
 
 
 def run_one(name):
@@ -137,10 +208,14 @@ def run_one(name):
         for state in have.values():
             if state not in STATES:
                 problems.append(f"a state that is not one of the design's: {state}")
+        made = 0
+        if not problems:
+            found, made = refuse_breaks(work, data, spec)
+            problems += found
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return {"name": name, "title": spec.get("title", ""), "steps": len(spec["step"]), "answers": answers,
-            "problems": problems, "ok": not problems}
+            "breaks": made, "problems": problems, "ok": not problems}
 
 
 def run_all(only=None):
@@ -155,8 +230,10 @@ def answer(results, private=False):
         document = contract.failure("scenarios", "rejected", f"{len(failed)} of {len(results)} scenarios failed",
                                     problems=problems, private=private)
         return document, contract.exit_of(document)
-    rows = [{"name": r["name"], "title": r["title"], "steps": r["steps"], "answers_checked": r["answers"]} for r in results]
+    rows = [{"name": r["name"], "title": r["title"], "steps": r["steps"], "answers_checked": r["answers"],
+             "breaks_refused": r["breaks"]} for r in results]
     data = {"scenarios": rows, "total": len(rows), "failed": 0, "more": 0,
-            "text": "\n".join(f"{r['name']}  steps {r['steps']}  answers checked {r['answers']}" for r in results)}
+            "text": "\n".join(f"{r['name']}  steps {r['steps']}  answers checked {r['answers']}  breaks refused {r['breaks']}"
+                             for r in results)}
     document = contract.answer("scenarios", data, private=private)
     return document, contract.exit_of(document)
