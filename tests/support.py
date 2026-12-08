@@ -30,8 +30,19 @@ def tmp(test=None):
     return path
 
 
-def release(path):
+def remove(path):
+    """Remove a folder this process made, by its exact path (the one place a test removes a folder)."""
     shutil.rmtree(path, ignore_errors=True)
+
+
+def replace_tree(source, dest):
+    """Make dest a copy of source: the folder dest is removed by its exact path first."""
+    remove(dest)
+    shutil.copytree(source, dest)
+
+
+def release(path):
+    remove(path)
     if path in _made:
         _made.remove(path)
 

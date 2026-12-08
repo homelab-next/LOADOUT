@@ -11,12 +11,11 @@ approved-stated; action.bulk-close-tickets and action.mystery-step (approved, th
 are drafts. The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
 """
 
-import shutil
 import sys
 from pathlib import Path
 
 from loadoutlib import canon
-from .support import CATALOGUES, INBOX, REPO, release, run, tmp
+from .support import CATALOGUES, INBOX, REPO, release, replace_tree, run, tmp
 
 SHIPPED = REPO / "loadoutlib" / "data" / "examples"
 SNAPS = [x for name in ("hunt", "harden", "scripts") for x in ("--catalogue", CATALOGUES / f"{name}-example.json")]
@@ -65,8 +64,7 @@ def main(argv):
         try:
             made = build(work / "examples")
             for kind in ("records", "decisions"):
-                shutil.rmtree(SHIPPED / kind, ignore_errors=True)
-                shutil.copytree(made / kind, SHIPPED / kind)
+                replace_tree(made / kind, SHIPPED / kind)
         finally:
             release(work)
         return 0

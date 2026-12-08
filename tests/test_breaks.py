@@ -6,7 +6,7 @@ import shutil
 import unittest
 
 from loadoutlib import state, store
-from .support import examples_copy, inproc
+from .support import examples_copy, inproc, remove
 
 
 def edit(root, name, change):
@@ -167,7 +167,7 @@ class Breaks(unittest.TestCase):
 
     def test_a_folder_that_is_a_file_or_a_link_is_left_out(self):
         root = self.folder()
-        shutil.rmtree(root / "decisions")
+        remove(root / "decisions")
         (root / "decisions").write_text("x")
         s, _ = derive(root)
         self.assertTrue(any("decisions: not a folder" in n for n in s.notes))

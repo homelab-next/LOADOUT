@@ -13,8 +13,8 @@ import copy
 import hashlib
 import json
 import os
-import shutil
-import tempfile
+
+from . import support
 
 
 def canon(value):
@@ -26,11 +26,8 @@ def sha(value):
 
 
 def tmp(test):
-    """The one helper that makes a temporary folder: unique name, removed by its exact path when the test ends."""
-    base = "/dev/shm" if os.path.isdir("/dev/shm") and os.access("/dev/shm", os.W_OK) else None
-    path = tempfile.mkdtemp(prefix="loadout-lint-", dir=base)
-    test.addCleanup(shutil.rmtree, path, True)
-    return path
+    """A temporary folder (a string): the suite's one helper, tests.support.tmp, which removes it by its exact path."""
+    return str(support.tmp(test))
 
 
 COMMON = ("schema", "id", "kind", "title", "version", "replaces", "tags", "defaults", "gap_notes", "created",

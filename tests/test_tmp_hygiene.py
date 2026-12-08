@@ -1,30 +1,50 @@
 """The tests leave nothing behind: every temporary folder is made by tests.support.tmp, which removes it by its exact path."""
+import ast
+import inspect
 import os
-import re
 import subprocess
 import sys
 import unittest
 
+from . import lintdata
 from .support import REPO, tmp
 
 # the contract test is the family's file, copied unchanged; its own context manager removes what it makes
 FAMILY_FILES = ("test_contract.py",)
+FORBIDDEN = {"mkdtemp", "mkstemp", "TemporaryDirectory", "NamedTemporaryFile", "gettempdir", "mktemp", "rmtree"}
+TEMP_PLACE = r"^(/tmp|/dev/shm|/var/tmp)\b"
 SLICE = ("tests.test_state", "tests.test_cli_read", "tests.test_examples", "tests.test_intake", "tests.test_act",
          "tests.test_snapshot", "tests.test_kit", "tests.test_context", "tests.test_write", "tests.test_mcp")
 
 
 class Hygiene(unittest.TestCase):
-    def test_no_test_makes_a_temporary_folder_except_through_the_helper(self):
-        pattern = re.compile(r"tempfile\.|mkdtemp|mkstemp|TemporaryDirectory|NamedTemporaryFile|/tmp/|/var/tmp")
+    def test_no_test_makes_or_removes_a_folder_except_through_the_helper(self):
+        """The one guard, reading code: only tests/support.py imports tempfile or calls what makes or removes a folder, and
+        no test module names a temporary place."""
         for path in sorted((REPO / "tests").glob("*.py")):
-            if path.name in FAMILY_FILES or path.name in ("support.py", "test_tmp_hygiene.py"):
+            if path.name in FAMILY_FILES or path.name == "support.py":
                 continue
+            tree = ast.parse(path.read_text(encoding="utf-8"))
             with self.subTest(path.name):
-                for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                    code = line.split("#")[0]
-                    # an argument that a test hands a command as a value is not a folder it makes
-                    if pattern.search(code) and '"/tmp"' not in code:
-                        self.fail(f"{path.name}:{number}: {line.strip()}")
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Import):
+                        self.assertNotIn("tempfile", [a.name for a in node.names])
+                    elif isinstance(node, ast.ImportFrom):
+                        self.assertNotEqual(node.module, "tempfile")
+                    elif isinstance(node, ast.Attribute):
+                        self.assertNotIn(node.attr, FORBIDDEN, f"line {node.lineno}")
+                    elif isinstance(node, ast.Name):
+                        self.assertNotIn(node.id, FORBIDDEN, f"line {node.lineno}")
+                    elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                        self.assertNotRegex(node.value, TEMP_PLACE, f"line {node.lineno}")
+
+    def test_the_helper_makes_one_kind_of_folder_and_the_checkers_data_module_uses_it(self):
+        tree = ast.parse((REPO / "tests" / "support.py").read_text(encoding="utf-8"))
+        made = [n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr in FORBIDDEN and n.attr != "rmtree"]
+        self.assertEqual(made, ["mkdtemp"])
+        self.assertNotRegex((REPO / "tests" / "support.py").read_text(encoding="utf-8"), r"rmtree\([^)]*[*]|glob")
+        self.assertEqual(lintdata.tmp.__module__, "tests.lintdata")
+        self.assertIn("support.tmp", inspect.getsource(lintdata.tmp))
 
     def test_a_slice_of_the_suite_leaves_the_temporary_folder_empty(self):
         work = tmp(self)

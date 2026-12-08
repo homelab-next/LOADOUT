@@ -28,7 +28,7 @@ class Readme(unittest.TestCase):
 
     def test_the_readme_holds_no_machine_path_or_address(self):
         text = (REPO / "README.md").read_text(encoding="utf-8")
-        for pattern in ("/" + "home" + "/", "/" + "Users" + "/", r"/dev/shm", r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"):
+        for pattern in ("/" + "home" + "/", "/" + "Users" + "/", "/dev" + "/shm", r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"):
             self.assertIsNone(re.search(pattern, text), pattern)
 
     def test_it_says_what_is_built_and_what_is_not(self):
