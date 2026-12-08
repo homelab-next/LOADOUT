@@ -128,6 +128,12 @@ class Rulings(unittest.TestCase):
         self.assertIn("loop loop.l is not approved-stated (state: draft)", found["gaps"])
         self.assertIn("memory mem.m is not approved-stated (state: draft)", found["gaps"])
 
+    def test_r10b_a_memory_scoped_to_a_loop_the_role_names_but_nobody_stored_is_not_carried(self):
+        m = record("memory", "mem.m", memory_kind="fact", scope=["loop.nowhere"], text="A fact.")
+        root = put(tmp(self), m, role(loops=["loop.nowhere"]))
+        self.assertEqual(kit(root)["memories"], [])
+        self.assertEqual(lint.derive_kit(root, "role.r")["memories"], [])
+
     def test_r11_a_decision_file_given_to_add_is_stored_only_with_a_stored_record_and_its_exact_hash(self):
         files, root = tmp(self), tmp(self)
         r = record("action", "action.d", title="D")

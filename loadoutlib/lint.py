@@ -1235,7 +1235,7 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
         for i in _named(rrec, field):
             if _lookup(fold, states, i, what) is None:
                 gaps.add(f"role {role} names {what} {i} but no {what} record is stored", i)
-    shown_loops = [loop] if loop is not None else role_loops
+    shown_loops = [l for l in ([loop] if loop is not None else role_loops) if _lookup(fold, states, l, "loop")]
     named_actions = set(_named(rrec, "actions"))
     loops, sop_ids, unchecked = [], set(), set()
     for lid in shown_loops:
@@ -1672,7 +1672,7 @@ def check_kit(document, path, catalogues=(), overlay_gates=None, loop=None):
                                                                       if real == "draft" else ""))
             if sec == "memories":
                 scope = set(_list(hit[1].get("scope")))
-                if not (role in scope or role_loops & scope):
+                if not (role in scope or {l["id"] for l in want["loops"]} & scope):
                     add(f"K41 memory {eid} is in the kit but its scope names neither the role nor a loop of the role")
             if sec in ("memories", "personas"):
                 for k in e:

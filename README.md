@@ -104,7 +104,7 @@ or a folder: the private folder comes from the server's environment.
 
 ## Tests
 
-`python3 -m unittest discover -t . -s tests` (about 30 seconds); see `docs/testing.md`. Design points the design left open, or
+`python3 -m unittest discover -t . -s tests` (about a minute); see `docs/testing.md`. Design points the design left open, or
 that could not be built as written, are in `docs/notes.md`. The shared contract of the family's libraries is `docs/contract.md`.
 
 Licence: Apache-2.0.
