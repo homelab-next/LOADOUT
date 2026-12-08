@@ -6,7 +6,7 @@ MCP server (design 11.2): none of them writes, and none takes a person's name.
 """
 
 from . import __version__, contract
-from .answer import ALL_SECTIONS, SECTIONS
+from .answer import SECTIONS
 from .model import (BODY_BYTES, CONTRACT, DECISION, DECISION_WORDS, EFFECTS, FLAGS, GATES, KIT, KINDS, LIBRARIES, LIST_CAP, MEMORY_KINDS,
                     MODES, RECORD, REVERSIBLE, ROWS_CAP, STANDINGS, STATES, TEXT_CAP, TOKEN)
 

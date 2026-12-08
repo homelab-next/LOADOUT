@@ -17,7 +17,7 @@ import re
 
 from . import norm, text
 from .canon import sha256
-from .model import (COMMON, DECISION, DECISION_KEYS, DECISION_WORDS, FILE_BYTES, FILES_CAP, GAP_NOTES_CAP, KINDS, OWN, RECORD,
+from .model import (COMMON, DECISION, DECISION_WORDS, FILE_BYTES, FILES_CAP, GAP_NOTES_CAP, KINDS, OWN, RECORD,
                     UNKNOWN)
 
 NAME = re.compile(r"(?P<id>[a-z]+\.[a-z0-9][a-z0-9-]{0,59})@(?P<v>[0-9]{1,6})\.json")

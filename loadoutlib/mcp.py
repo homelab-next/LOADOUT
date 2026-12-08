@@ -14,7 +14,6 @@ import traceback
 
 from . import __version__, context, contract, describe, serve, snapshot, store
 from .canon import dumps
-from .model import TOKEN
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "examples")
 

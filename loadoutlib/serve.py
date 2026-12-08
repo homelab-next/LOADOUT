@@ -6,7 +6,7 @@ state, trust and staleness are derived here on every call from the records prese
 from . import answer as view, contract, kit as kits, snapshot, store, text
 from .canon import sha256
 from .library import Library, Refusal
-from .model import KINDS, NOTE_CAP, NOTES, ROWS_CAP, STATES, TRUST_WORDS
+from .model import KINDS, NOTES, ROWS_CAP, STATES, TRUST_WORDS
 from .rules import read_effect, read_gate
 
 QUERY_CAP = 200
