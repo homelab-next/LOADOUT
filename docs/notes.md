@@ -34,10 +34,10 @@ of the sibling libraries LEARN and ASQ (the one-line reading, `cut:` notes count
 8. **The exits of `add`.** Some files readable, some not, or a record refused as a duplicate or a cycle: exit 3, each named. None
    readable: exit 2. Readable files all refused: exit 1. A cut: exit 3. A gap note on a stored record is content, not
    incompleteness (exit 0).
-9. **A decision file given to `add`** (design 2.3 names `loadout-decision/1` as a readable schema) is stored as the next
+9. **A decision file given to `add` (settled by R11)** (design 2.3 names `loadout-decision/1` as a readable schema) is stored as the next
    `DEC-NNNN` only when it names a stored (or just staged) record version and its exact hash, says approve or reject, names who and a
    date, and gives a reason for a reject; otherwise it is left out with the reason, exit 3. Its own `id` is not used.
-10. **Two optional fields the design uses but does not define:** `review_date` (every kind) and `valid_until` (action, the end of the
+10. **Two optional fields the design used but did not define (settled by R1: now in its field tables):** `review_date` (every kind) and `valid_until` (action, the end of the
     authority). With `--as-of` a record past its `review_date` carries the flag `review-due` and an action past `valid_until`
     `lapsed`, beside the state, never replacing it, and the kit and `gaps` say so in new wordings (`<id> is due for review
     (review_date D)`, `action <id> has a lapsed authority (valid_until D)`). Without `--as-of` nothing is judged and the answer says
@@ -65,7 +65,7 @@ of the sibling libraries LEARN and ASQ (the one-line reading, `cut:` notes count
     `notes`, `cut` and `complete`. A step is `{name, action, sop, item, inputs, outputs, waits_for, stop_condition, own_gate,
     action_gate, action_effect, action_state, effective_gate, requested_mode, effective_mode, action_found}`. A step with no action
     record shows `action_effect: destructive` (read as), never null.
-18. **Reference checks** keep one row per reference in `reference_checks` (`ref`, `checked`, `catalogue`, `item_sha256`, `reason`),
+18. **Reference checks (settled by R2)** keep one row per reference in `reference_checks` (`ref`, `checked`, `catalogue`, `item_sha256`, `reason`),
     as ASQ does, not the three single fields of design 2.7: a record may hold several. References are a loop step's `item`, an SOP
     step's `references`, a tool's `points_at`, an objective's `goals_ref` and an action's `authority` when it is of the form
     `<token>:<id>`. A `scripts:` pointer with no `@version` is the gap `tool points_at names no version`.
