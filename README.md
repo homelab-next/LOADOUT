@@ -2,6 +2,101 @@
 
 LOADOUT: Loops, Operating instructions, Actions, Domain knowledge, Objectives, Utilities, Tools.
 
-**Status: design only.** Nothing is built yet. `docs/design.md` is the design for the first slices and `docs/decisions.md` the decisions it rests on. `docs/outline.md` is a first draft for the owner to review: it states what this library is for, what it owns, its records, its boundaries with the sibling libraries (HUNT, CLEAR, HARDEN, ASSESS, Strat2Task, and the new LEARN, ASQ, LOADOUT and GOALS) and a staged build plan. Like the other libraries it will produce plans and records only and will take no action.
+**LOADOUT runs nothing.** It keeps records and prints. It never runs a loop, a tool or a command, and it contacts no system. A
+kit is a description of what a role carries: the host (CASE, a person) decides what to do with it and may only be stricter, never
+more permissive. `approved-stated` is a claim written in a file by someone who typed a name: it is not an authenticated decision,
+and nothing is done because of it.
+
+**Status: usable for exercises only. It has not been reviewed by a person.** Stages A and B of the design (`docs/design.md`,
+overridden where `docs/decisions.md` says so) are built. Built: `loadout-record/1` with all eleven kinds (loop, sop, action, role,
+persona, skill, knowledge with its Markdown body, objective, utility, tool with `points_at`, memory); IDs `<prefix>.<slug>` and
+write-once versions `<id>@<version>`; `loadout-decision/1` bound to the hash of one record version; the derived states `draft`,
+`approved-stated`, `rejected-stated`, `superseded`; the caution rules (the strictest gate wins, `destructive` is never `auto`, a
+`changes` action that is not approved-stated makes an `auto` or `semi` step `manual`, unknown words are read cautiously);
+`loadout-kit/1`; intake from TOML or JSON hand-ins; the check of references against catalogue snapshots; the danger screen; the
+private overlay; the read-only MCP server; invented examples made by running the library; invented scenarios; a seeded fuzz.
+Not built: authenticated decisions (the host's work, so `approved` and `rejected` do not exist yet), the independent checker (its
+hook, `loadoutlib/checkhook.py`, returns nothing until it is wired in), automatic staleness detection, outcome records, a web
+interface, a scheduled review agent. Real records live in your own data folder (`--data DIR`), never in this repository, which
+ships invented examples only. Python 3.11 or later, standard library only. Package `loadoutlib`, command `loadout`, token `loadout`.
+
+## Use
+
+Every command takes `--json` (print the `library-answer/1` document), `--data DIR` (a data folder of stored records; without it
+the invented examples shipped in `loadoutlib/data/examples` are read, and a command that writes only says what it would do; with
+it the folder must already exist) and `--context DIR` (the private folder, else `FAMILY_PRIVATE_DIR`).
+
+```sh
+loadout describe --json
+loadout list
+loadout list --kind action --status approved-stated
+loadout list --query spring
+loadout get loop.triage-cycle
+loadout get know.alert-fatigue --section body
+loadout get action.notify-owner@1   # superseded by version 2, served with a note
+loadout get action.remove-access-grant --as-of 2026-12-01   # flagged review-due and lapsed beside the state
+loadout get action.nope   # exit 2: an unknown ID, with the nearest valid IDs
+loadout get action.add-case-note --as-of 2026-13-01   # exit 2: not a date
+loadout gaps --as-of 2026-12-01
+loadout hash action.collect-evidence
+loadout action_effect action.mystery-step
+loadout template loop
+loadout kit --role role.evidence-clerk
+loadout kit --role role.triage-analyst --as-of 2026-12-01   # exit 3: it names records that are not stored
+loadout kit --role role.triage-analyst --loop loop.weekly-review --json   # exit 3
+loadout kit --role role.nobody   # exit 2: an unknown role
+loadout catalogue --json
+loadout add loadoutlib/data/inbox/action-review-queue.toml --date 2026-01-02   # a dry run: nothing is written without --data
+loadout approve action.update-ticket-priority --by "B. Reviewer" --date 2026-03-12   # a dry run: approved-stated is a claim written in a file
+loadout reject action.update-ticket-priority --by "B. Reviewer" --date 2026-03-12 --reason "The gate is too weak for the effect." --json   # a dry run
+loadout scenarios
+```
+
+Exit codes: 0 done; 3 served but incomplete (a damaged or odd data folder, a stale decision or reference, a cut, a file left
+out, and for a kit a record it names that is not stored); 1 refused or a failed check; 2 input not known or unreadable (an unknown
+ID, a data folder that cannot be read, a command line that cannot be read). A list of gaps alone is exit 0. A traceback never
+reaches standard output.
+
+## What a kit says
+
+`loadout kit --role ROLE [--loop ID] [--as-of D] [--catalogue FILE]...` prints `loadout-kit/1`: the loops the role names with every
+step resolved, the SOPs those steps use, the actions with effect and gate, skills, tools (pointers only, never code or a command
+line), knowledge (title and hash; the body only on `get`), the memories in scope, the personas of the role, and every gap with its
+exact wording. For each step it shows the step's own gate, the action's gate, the **effective gate** (the strictest of the action's
+gate, the step's gate and the overlay's) and the **effective mode** (`manual`, `semi` or `auto`): the loop's mode is a request,
+cut to `manual` for a `destructive` action and for a `changes` action that is not approved-stated, to at most `semi` for an
+approved-stated one, and `destructive` is never `auto`. An effect that is not a known word is read as `destructive`, a gate as
+`two-person`, a mode as `manual`, and a missing action record is a gap that makes the step `manual` and `two-person`. A record that
+is not approved-stated is served and labelled `draft`. A memory or a persona never grants an action, an authority or a gate.
+
+## Records
+
+Eleven kinds, each written once as `records/<id>@<version>.json` and never edited (a change is a new version; the highest is live
+and earlier ones are `superseded`). A knowledge note's body is `records/<id>@<version>-body.md`. A decision is
+`decisions/DEC-NNNN.json`: a person approves or rejects ONE record version, bound to its hash; one made against another version
+of the record counts for nothing and is served with a note. Nothing computed is stored: the state is derived on every read, in
+this order: `superseded`, `approved-stated`, `rejected-stated`, `draft`. A typed name proves nothing. A hand-added `state` field
+changes nothing. A text from a record is hostile data: it is read as one printable line, cut at its limit and screened (a text
+that is plainly a trap is shown as `[withheld: <class>]`); nothing in a record is acted on. `loadout template KIND` prints a
+TOML template; `loadout add FILE...` reads TOML or JSON hand-ins and keeps whatever it can read, with a stated default or a gap
+note for what is missing or odd; only a file that cannot be read at all is turned away.
+
+## The private overlay
+
+`--context DIR` (or `FAMILY_PRIVATE_DIR`) names the private folder; only its `loadout/` subfolder is read: `roles.toml` (who holds
+a role), `gates.toml` (a gate that can only be raised, a mode that can only be lowered), `records/` (extra private records and
+memories, always drafts, never replacing a record of the data folder) and `catalogues/<token>.json` (snapshots). It can only add
+caution. An answer that read it says `private: true`. See `docs/context.md`.
+
+## The MCP server
+
+`python3 -m loadoutlib.mcp [--data DIR]` is a read-only MCP server over stdio with six tools: `loadout_describe`, `loadout_get`,
+`loadout_list`, `loadout_find`, `loadout_gaps`, `loadout_kit`. No tool writes or records a decision, and none takes a person's name
+or a folder: the private folder comes from the server's environment.
+
+## Tests
+
+`python3 -m unittest discover -t . -s tests` (about 30 seconds); see `docs/testing.md`. Design points the design left open, or
+that could not be built as written, are in `docs/notes.md`. The shared contract of the family's libraries is `docs/contract.md`.
 
 Licence: Apache-2.0.
