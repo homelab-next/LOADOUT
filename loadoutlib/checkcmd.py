@@ -4,14 +4,23 @@ Exit 0 clean, 3 only notes, 1 a problem (a failed check: the problems are in the
 The checker imports nothing of this package; this file only runs it and puts what it says in an answer.
 """
 
+import re
+
 from . import contract, lint
 from .model import NOTE_CAP, ROWS_CAP
+
+
+def _said(line):
+    """A checker line as the answer shows it: `<id>@<version>.json` is `<id>@<version>`, so that no output holds a text that
+    reads as an e-mail address (contract part 9)."""
+    return re.sub(r"(@\d+)\.json\b", r"\1", line)
 
 
 def run(root, catalogues, as_of, private):
     """(the answer, the exit code)."""
     try:
         problems, notes = lint.check_folder(root, catalogues, as_of)
+        problems, notes = [_said(p) for p in problems], [_said(n) for n in notes]
     except lint.FolderUnreadable:
         document = contract.failure("check", "bad-input", "the data folder cannot be read", private=private)
         return document, contract.exit_of(document)

@@ -42,9 +42,16 @@ is never weaker, and the effective mode never more automatic, than the two table
 again from the tables, importing nothing of the package), and `destructive` is never `auto`; the same read gives the same bytes;
 the same files in the reverse order store the same bytes.
 
+The fuzz also gives every `--json` answer to `lint.check_answer` and every kit to `lint.check_kit` with each step compared with
+`lint.derive_kit` (the checker is the oracle beside `tests/oracle.py`); `tests/support.inproc` does so for every test.
+
 ## The independent checker
 
-An independent checker is being written from the design alone, by another author. `loadoutlib/checkhook.py:
-check_before_write(folder_view) -> list[str]` is its hook: called once per real write with the folder as it would be, a non-empty
-answer refuses the write (exit 1). It returns `[]` until the checker is wired in; `tests/test_write.py` holds the hook's contract
-with a stand-in.
+`loadoutlib/lint.py` was written from the design alone by another author and shares no code with the library (its AST test is
+`tests/test_lint_independent.py`). `loadoutlib/checkhook.py:check_before_write(folder_view)` runs it once per real write over the
+folder as it would be; a hard problem the write would add refuses it (exit 1). `loadout check` runs it over a folder. The tests:
+`test_lint`, `test_lint_leaf_mutation` (one change of every leaf of every record), `test_checker_breaks` (every deliberate break of
+`loadoutlib/breaks.py`: 33 of a stored folder, 22 of a printed kit, each refused or noted as the design says), `test_scenarios`
+(each scenario ends in a folder the checker passes, and at least six have ten breaks refused) and `test_rulings` (one test for each
+ruling of the reconciliation, docs/decisions.md). Temporary folders come from `tests/support.tmp` only, and one guard in
+`test_tmp_hygiene` reads the code of every test module to say so.
