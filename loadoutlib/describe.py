@@ -50,6 +50,8 @@ COMMANDS = (
     {"name": "kit", "emits": KIT, "arguments": ["role", "loop", "as-of", "catalogue"], "action_effect": "read-only",
      "example": ["kit", "--role", "role.triage-analyst", "--as-of", "2026-12-01", "--json"],
      "unknown": ["kit", "--role", "role.no-such-role", "--json"]},
+    {"name": "check", "emits": contract.ANSWER, "arguments": ["as-of", "catalogue"], "action_effect": "read-only",
+     "example": ["check", "--as-of", "2026-12-01", "--json"]},
     {"name": "scenarios", "emits": contract.ANSWER, "arguments": [], "action_effect": "read-only",
      "example": ["scenarios", "--json"]},
     # without --data these write nothing: they say what they would do (the example reads the shipped examples)

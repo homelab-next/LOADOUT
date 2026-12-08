@@ -1,6 +1,7 @@
 LOADOUT: Loops, Operating instructions, Actions, Domain knowledge, Objectives, Utilities, Tools — design of the first slices
 
-Date: 2026-12-07. Status: design for stages A and B. Package `loadoutlib`, command `loadout`, token `loadout`.
+Date: 2026-12-07; amended 2026-12-08 by the rulings of the reconciliation (docs/decisions.md). Status: usable for exercises only,
+not reviewed by a person. Design for stages A and B. Package `loadoutlib`, command `loadout`, token `loadout`.
 Python 3.11+, standard library only. Apache-2.0.
 
 Sources: the family's shared contract, the decisions in `docs/decisions.md` and the outline. This design overrides the
@@ -70,15 +71,17 @@ Every record is a JSON document with schema `loadout-record/1`. Common fields:
 | `kind` | string | one of: `loop`, `sop`, `action`, `role`, `persona`, `skill`, `knowledge`, `objective`, `utility`, `tool`, `memory` |
 | `title` | string | max 1000 characters, folded to a single printable line |
 | `version` | integer | 1, 2, ...; a change is a NEW version; the highest version is live |
-| `replaces` | string or null | the ID of the record this version replaces, or null |
+| `replaces` | string or null | `<id>@<version>` (that version of a record) or `<id>` (every stored version of that ID except this record and the later versions of its own ID) that this version replaces, or null |
 | `tags` | list of strings | at most 20 entries, each max 200 characters |
 | `defaults` | list of strings | every default applied, each with exact wording |
 | `gap_notes` | list of strings | notes about missing or stale evidence, at most 20 |
 | `created` | string | `YYYY-MM-DD`, supplied by the caller |
-| `content_hash` | string | SHA-256 of the canonical JSON of the record's fields excluding `content_hash` and `taken` |
+| `review_date` | string or null | `YYYY-MM-DD` after which the record is due for review (shown by `--as-of`), or null |
+| `reference_checks` | list of tables | one row `{ref, checked, catalogue, item_sha256, reason}` for each `<token>:<id>` reference the record holds (section 2.7); an empty list when it holds none |
+| `content_hash` | string | SHA-256 of the canonical JSON of every key this schema defines EXCEPT `content_hash` (family ruling 1) |
 
-A record holds NO `state` field, NO `trust_status` field, and NO `status` field. All are computed on every
-read (section 6).
+A record holds NO `state` field, NO `trust_status` field, NO `status` field and NO `effective_gate` or `effective_mode`
+field. All are computed on every read (sections 4 and 6).
 
 ### 1.2 `loop`
 
@@ -107,10 +110,11 @@ their content.
 | Field | Type | Rule |
 |---|---|---|
 | `action_effect` | string | `read-only`, `changes`, or `destructive`; an unknown value is read as `destructive` |
-| `reversible` | string | `yes`, `partly`, `no`, or `unknown` |
+| `reversible` | string | `true`, `false` or `unknown` (a hand-in may write the booleans; any other word is read as `unknown` with a note) |
 | `gate` | string | `none`, `approve`, or `two-person`; an unknown value is read as `two-person` |
 | `authority` | string or null | a `goals:AUT-NNNN` reference or a role name, or null |
 | `prerequisites` | string | what must be true before, max 1000 characters |
+| `valid_until` | string or null | `YYYY-MM-DD`: the end of the authority; after it (with `--as-of`) the action is flagged `lapsed`, which changes no gate or mode |
 
 ### 1.5 `role`
 
@@ -214,20 +218,37 @@ decision is a claim written in a file, not an authenticated record"`.
 
 ### 1.14 `loadout-kit/1`
 
-The kit is the main output of `loadout kit`. It holds everything an agent in a role carries. Fields:
+The kit is the main output of `loadout kit`. It holds everything an agent in a role carries. Every section is a list sorted by
+ID. Every entry of a section carries `id`, `version`, `title`, `state` and `private`, and `label`: `approved-stated` for an
+approved-stated record, `draft` for every other (a rejected or superseded record is served, labelled `draft`).
 
 | Field | Type | Rule |
 |---|---|---|
 | `schema` | string | `"loadout-kit/1"` |
+| `library`, `version` | string | the library and its version |
 | `role` | string | the role ID |
-| `loops` | list of tables | each `{id, title, trigger, automation_mode, steps, state}` |
-| `sops` | list of tables | each `{id, title, state}` |
-| `actions` | list of tables | each `{id, title, action_effect, gate, state}` |
-| `skills` | list of tables | each `{id, title, state}` |
-| `tools` | list of tables | each `{id, title, action_effect, points_at, state}` |
-| `knowledge` | list of tables | each `{id, title, body_sha256, state}` |
-| `memories` | list of tables | each `{id, memory_kind, text, state}` |
-| `gaps` | list of strings | every gap with its exact wording |
+| `loop` | string | present only when `--loop` named one |
+| `loops` | list of tables | each entry plus `{trigger, automation_mode, steps}`; `automation_mode` is the REQUEST read cautiously |
+| `sops` | list of tables | each entry plus `steps` |
+| `actions` | list of tables | the actions the ROLE NAMES, each entry plus `{action_effect, gate, reversible, authority}` |
+| `skills` | list of tables | each entry plus `{needs, tools, knowledge}` |
+| `tools` | list of tables | each entry plus `{action_effect, points_at, via_skills}`: a pointer, never a command line |
+| `knowledge` | list of tables | each entry plus `{body_sha256, via_skills}`: title and hash only; the body is on request |
+| `memories` | list of tables | each entry plus `{memory_kind, text}` |
+| `personas` | list of tables | the personas whose `role` is this role, each entry plus `{text}` |
+| `holders` | list of strings | the persons who hold the role, from the private overlay only; empty otherwise |
+| `as_of` | string or null | the `--as-of` date |
+| `gaps` | list of strings | every gap with its exact wording (section 7.1) |
+| `notes`, `cut`, `private`, `complete` | | notes; whether a cap cut something; whether anything private was read; whether no gap leaves the kit incomplete |
+
+`via_skills` lists the skills of the role that bring the tool or the knowledge: a role's skills bring their tools and
+knowledge, shown as granted through the skill, and the list is empty for one the role names itself.
+
+One set of names for a resolved step of a loop, in this order of meaning: `name`, `action`, `sop`, `item`, `inputs`, `outputs`,
+`waits_for`, `stop_condition`, `own_gate` (the step's own gate or null), `action_found` (whether the action record is stored),
+`action_effect`, `action_gate`, `action_state` (null when no record), `requested_mode` (the loop's request, read cautiously),
+`effective_gate`, `effective_mode`, `overlay` (whether the private overlay raised a gate or a mode). The checker reads
+`effective_gate` and `effective_mode` and no other names for them.
 
 ### 1.15 ID scheme
 
@@ -249,6 +270,7 @@ records, `tool.` for tool records, and `mem.` for memory records.
 | `utility` | `util.` |
 | `tool` | `tool.` |
 | `memory` | `mem.` |
+| `unknown` (a kind not in the list, kept as `unknown`) | `unknown.` |
 
 The slug is `[a-z0-9][a-z0-9-]{0,59}`. IDs are unique within the data folder. A record is written once as
 `<id>@<version>` with an integer `version` (1, 2, ...): a change is a NEW version; the highest version is
@@ -288,6 +310,10 @@ A file is unreadable only when:
 These are the three unreadable cases. A file that fails any other check (unknown key, missing field, wrong
 type, unknown kind) is **kept** with a stated default or gap note.
 
+A file of the schema `loadout-decision/1` is stored as the next `DEC-NNNN` only when it names a stored (or just staged) record
+version and that version's exact hash, says `approve` or `reject`, names who and a date, and gives a reason for a reject;
+otherwise it is left out with the reason (exit 3). Its own `id` is not used.
+
 When intake receives several files and some are unreadable, the readable ones are stored, each unreadable
 file is named with its reason in the answer's `notes`, and the command exits 3. Exit 2 only when NO file was
 readable.
@@ -300,10 +326,14 @@ readable.
 | `title` absent | gap note `"title not stated"` |
 | `trigger` absent (loop) | gap note `"loop states no trigger"` |
 | `automation_mode` absent (loop) | default `manual`; defaults row `"automation_mode: manual (default)"` |
+| `version` absent | version 1; defaults row `"version: 1 (default)"` |
+| `created` absent or not a date | the date of the `add`; defaults row `"created: <date> (default, the date of the add)"` |
 | `steps` absent or empty (loop) | gap note `"loop has no steps"` |
 | `steps` absent or empty (sop) | gap note `"sop has no steps"` |
 | `action_effect` absent (action) | default `destructive`; defaults row `"action_effect: destructive (default, unknown)"` |
 | `gate` absent (action) | default `two-person`; defaults row `"gate: two-person (default, unknown)"` |
+| `reversible` absent (action) | default `unknown`; defaults row `"reversible: unknown (default)"` |
+| `action_effect` absent (tool) | default `destructive`; defaults row `"action_effect: destructive (default, unknown)"` |
 | `authority` absent (action) | gap note `"action names no authority"` |
 | `prerequisites` absent (action) | gap note `"action states no prerequisites"` |
 | `purpose` absent (role) | gap note `"role states no purpose"` |
@@ -361,9 +391,15 @@ snapshot exactly (same case) is a match. The rule:
 | more than one match | `false` | gap note `"names <N> items of the <token> catalogue: a person must choose"` |
 | no snapshot for `<token>` | `false` | `defaults` row `"references: not checked (no catalogue for <token>)"` |
 
-New fields on records that carry references: `references_checked` (boolean), `catalogue` (`null`, or
-`{library, version, content_sha256}` of the snapshot used) and `item_sha256` (`null`, or the item's `sha256`
-from that snapshot).
+A reference that is not of the form `<token>:<id>` is `checked: false` with the defaults row `"references: not checked (an entry is
+not of the form <token>:<id>)"`.
+
+The result is stored on the record as `reference_checks`, one row for each reference the record holds (a loop step's `item`, an
+SOP step's `references`, a tool's `points_at`, an objective's `goals_ref`, an action's `authority` when it has the form
+`<token>:<id>`): `{ref, checked, catalogue, item_sha256, reason}`. A checked row (`checked: true`) holds `catalogue`
+(`{library, version, content_sha256}` of the snapshot used) and the item's `item_sha256`; an unchecked row holds `catalogue: null`
+and `item_sha256: null` and a `reason` in words. The three single fields `references_checked`, `catalogue` and `item_sha256`
+are not part of the schema: a record may hold several references.
 
 **Staleness.** A checked record is stale when a snapshot supplied on a later read holds that item with a
 different `sha256`, or no longer holds it (note `"stale: the item is no longer in the <token> catalogue"`).
@@ -393,6 +429,9 @@ A loop step names one of: an action record ID (`action` field), an SOP record ID
 
 A step may name more than one of these; each is resolved independently.
 
+A step that names no action (only an SOP, an item, or nothing) has no stated effect: it is read as `destructive`, its effective
+gate is `two-person` (or stricter) and its effective mode `manual`, with the gap `step <name> names no action`.
+
 ### 3.2 How a role gathers its equipment
 
 A role record names lists of action, loop, skill, tool, knowledge and memory IDs. The kit command gathers:
@@ -401,13 +440,14 @@ A role record names lists of action, loop, skill, tool, knowledge and memory IDs
   a gap is stated.
 - **Loops**: each loop ID is looked up; if found, its steps are resolved per section 3.1; if not found, a
   gap is stated.
-- **Skills**: each skill ID is looked up; if found, its tools and knowledge are included; if not found, a
-  gap is stated.
+- **Skills**: each skill ID is looked up; if found, its tools and knowledge are included in the kit's `tools` and `knowledge`
+  with `via_skills`; one a skill names that is not stored is the gap `skill <id> names <tool|knowledge> <id> but no <tool|knowledge> record is stored`; if the skill is not found, a gap is stated.
 - **Tools**: each tool ID is looked up; if found, its pointer is included; if not found, a gap is stated.
 - **Knowledge**: each knowledge ID is looked up; its hash and title are included; the body is on request
   only; if not found, a gap is stated.
-- **Memories**: each memory ID is looked up; if found and its scope includes the role or a loop the role
-  uses, it is included; if not found, a gap is stated.
+- **Memories**: every live memory whose scope includes the role or a loop the role uses is included (the role need not name
+  it); a memory the role names that is not stored is a gap, and one it names whose scope does not include the role or a loop of the
+  kit is the gap `role <role> names memory <id> but its scope does not include the role or a loop of the kit` and is not carried.
 
 ### 3.3 Memory scope
 
@@ -469,13 +509,15 @@ A `destructive` action is never `auto`, regardless of state.
 | Unknown `gate` | `two-person` |
 | Unknown `automation_mode` | `manual` |
 | Missing action record | step is `manual`, gate is `two-person`, gap stated |
+| A step that names no action | effect `destructive`, gate `two-person`, mode `manual`, gap stated |
 | Missing SOP record | gap stated |
 | Missing tool `points_at` | gap stated |
 
 ### 4.4 Missing records
 
 A missing record is a gap, never an error. The gap is stated with exact wording. The step or role entry
-that names the missing record degrades to the most cautious value. The command exits 3 when gaps are found.
+that names the missing record degrades to the most cautious value. A list of gaps alone is exit 0; a kit exits 3 only when it is incomplete (family ruling 10): it names a record that is not
+stored, a reference is not found or is stale, something was cut, or the folder is damaged.
 
 ## 5. Decisions
 
@@ -506,7 +548,7 @@ No record stores a `state` field. Lifecycle state is COMPUTED on every read from
 
 | Condition (checked in this order; the first that holds gives the state) | Computed state |
 |---|---|
-| Another stored record names this one in `replaces` | `superseded` |
+| A higher version of this ID is stored, or another stored record names this one in `replaces` (`<id>@<version>` names that version, `<id>` every stored version of the ID except itself and the later ones of its own ID) | `superseded` |
 | Some stored decision on this record (bound to the record's current hash) has a winning decision of `approve` | `approved-stated` |
 | Every stored decision on this record has a winning decision of `reject` (and there is at least one) | `rejected-stated` |
 | None of the above | `draft` |
@@ -563,12 +605,14 @@ Exactly what it holds:
 - **Loops**: every loop the role names, with resolved steps (each step's effective gate and automation mode
   computed per section 4), the loop's trigger, and the loop's state.
 - **SOPs**: every SOP the role's loops reference, with state.
-- **Actions**: every action the role names, with effect, gate and state.
+- **Actions**: every action the role names, with effect, gate and state (an action only a loop's step names is not carried: it is the
+  gap above).
 - **Skills**: every skill the role names, with state.
 - **Tools**: every tool the role names, with effect, `points_at` pointer, and state.
 - **Knowledge**: every knowledge record the role names, with `body_sha256` and title; the body is on request
   only.
 - **Memories**: every memory whose scope includes the role or a loop the role uses.
+- **Personas**: every persona whose `role` is the role. A persona and a memory never grant anything.
 - **Gaps**: every gap with its exact wording.
 
 Every gap with its exact wording:
@@ -585,15 +629,21 @@ Every gap with its exact wording:
 | A loop step names an SOP that is not stored | `"step <name> names sop <id> but no sop record is stored"` |
 | A loop step has no stop condition | `"step <name> has no stop condition"` |
 | A tool has no `points_at` | `"tool <id> has no points_at"` |
-| An action record is not `approved-stated` | `"action <id> is not approved-stated (state: <state>)"` |
 | A role uses an action no record defines | `"role <role> uses action <id> but no action record defines it"` |
-| A `<token>:<id>` not found in a supplied catalogue snapshot | `"names no item of the <token> catalogue"` |
 | A memory whose scope is empty | `"memory <id> names no scope"` |
+| A role uses a loop's action it does not name | `"role <role> does not name action <id> used by step <name> of loop <loop>"` |
+| A step names no action | `"step <name> names no action"` |
+| A skill names a tool or knowledge that is not stored | `"skill <id> names tool <id> but no tool record is stored"` (or `knowledge`) |
+| A persona names a role that is not stored | `"persona <id> names role <id> but no role record is stored"` |
+| A memory the role names whose scope does not include the role or a loop of the kit | `"role <role> names memory <id> but its scope does not include the role or a loop of the kit"` |
+| A record of the kit that is not `approved-stated` (every kind: the role, loops, SOPs, actions, skills, tools, knowledge, memories, personas) | `"<kind> <id> is not approved-stated (state: <state>)"` |
+| A reference no snapshot item matches, stored on a record of the kit | `"<id>: names no item of the <token> catalogue"` (or `names <N> items ...`), the record's ID first |
 
 ### 7.2 Order
 
-The kit lists items in the order they appear in the role record's lists. Within each list, items are sorted
-by ID.
+Each section of the kit is sorted by ID; the order of a role record's lists decides nothing. The sections are those of 1.14.
+A gap with a name that is not a well-formed ID shows the name in the library's printable form, and a gap the danger screen
+withholds is shown as its placeholder (listed once).
 
 ## 8. Commands and exit codes
 
@@ -720,6 +770,9 @@ The overlay can only **add caution**: it can raise a gate, add a required review
 needing two-person approval. It can never lower a gate, remove a requirement, or make a record accepted
 without a person.
 
+A record of the overlay is always a draft (no decision can name it), is never used in place of a record of the data folder with
+the same ID, and never supersedes anything: its `replaces` is ignored.
+
 The overlay is private: `private: true` on any answer that reads from it. A document made from a private
 folder is private by its schema, and `describe` says so per schema.
 
@@ -747,9 +800,9 @@ argument.
 
 ## 12. Invariants
 
-K01. A record's `id` matches `<prefix>.<slug>` where prefix is one of the eleven kind prefixes and slug is `[a-z0-9][a-z0-9-]{0,59}`.
-K02. A record's `content_hash` is the SHA-256 of the canonical JSON of its fields excluding `content_hash` and `taken`.
-K03. No record holds a `state`, `trust_status` or `status` field; these are computed on every read.
+K01. A record's `id` matches `<prefix>.<slug>` where prefix is one of the eleven kind prefixes (or `unknown` for a kind kept as `unknown`) and slug is `[a-z0-9][a-z0-9-]{0,59}`.
+K02. A record's `content_hash` is the SHA-256 of the canonical JSON of every key its schema defines EXCEPT `content_hash` (family ruling 1).
+K03. No record holds a `state`, `trust_status`, `status`, `effective_gate` or `effective_mode` field; these are computed on every read.
 K04. A state shown in an output equals the state derived from the records present.
 K05. A decision's `target_sha256` is the SHA-256 of the target record's canonical JSON; a decision whose hash does not match is reported as stale and does not affect computed state.
 K06. A stated decision is never shown without the word "stated" in the answer's notes.
@@ -762,7 +815,7 @@ K12. Every text field from a record is folded to a single printable line before 
 K13. Text matching a danger pattern is withheld and replaced by `[withheld: <class>]`.
 K14. No command outputs a traceback on standard output.
 K15. The same input gives the same bytes: no clock, host name, user name, absolute path, random number, locale or dictionary order.
-K16. A date argument is `YYYY-MM-DD`; a time is UTC `YYYY-MM-DDTHH:MM:SSZ`.
+K16. A date argument or stored date is a real `YYYY-MM-DD`. Nothing reads a clock, so no output holds a time (K28).
 K17. `describe --json` reads no data folder.
 K18. No MCP tool records a decision or takes a person's name as an argument.
 K19. The private overlay can only add caution, never lower a gate.
@@ -772,15 +825,15 @@ K22. Every answer carries `schema`, `library`, `version`, `command`, `ok`, `priv
 K23. An unknown ID produces exit 2 with `ok: false` and `error.code` `"unknown-id"`.
 K24. A cut is never silent: the answer carries `cut: true` and `data.more` says how many were left out.
 K25. No module imports a network or process library.
-K26. Every default used appears in the record's `defaults` list with exact wording.
+K26. Every default used appears in the record's `defaults` list with exact wording (the rows of 2.4 and 2.7).
 K27. No text field holds a control or format character.
 K28. Nothing in an output names a path, host, user or clock time.
 K29. Records are written once and never edited by the library; a changed record is a new record naming the one it replaces.
 K30. Every cut is counted in the answer.
 K31. IDs are unique within the data folder for each record version.
 K32. Hashes recompute from the stored records.
-K33. A record with `references_checked: true` holds a `catalogue` object and an `item_sha256`.
-K34. A record with `references_checked: false` holds `catalogue: null` or a gap note or `defaults` row that says why.
+K33. A `reference_checks` row with `checked: true` holds a `catalogue` object and an `item_sha256`; an unchecked row holds `item_sha256: null`.
+K34. An unchecked row that holds a `catalogue` object has a `reason`, a gap note or a `defaults` row that says why.
 K35. A read without a catalogue snapshot never shows a checked record as fresh: its staleness is stated as not known.
 K36. A model's content is labelled `suggested` and never replaces a person's content.
 K37. `loadout kit` never writes into the private overlay or any library; it only prints.

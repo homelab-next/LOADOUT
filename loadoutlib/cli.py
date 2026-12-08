@@ -15,13 +15,13 @@ import os
 import sys
 import traceback
 
-from . import act, catalogue, context, contract, describe, intake, serve, snapshot, store, template
+from . import act, catalogue, checkcmd, context, contract, describe, intake, serve, snapshot, store, template
 from .canon import dumps
 from .model import TOKEN
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "examples")
 COMMANDS = ("describe", "catalogue", "get", "list", "gaps", "hash", "template", "action_effect", "kit", "scenarios", "add",
-            "approve", "reject")
+            "approve", "reject", "check")
 WRITES = ("add", "approve", "reject")
 
 
@@ -65,6 +65,8 @@ def parser():
     for name, help_ in (("hash", "the hashes of a record"), ("action_effect", "the effect of an action after the caution rules")):
         sub.add_parser(name, parents=[common], help=help_).add_argument("id")
     sub.add_parser("template", parents=[common], help="a TOML template for a kind").add_argument("kind")
+    sub.add_parser("check", parents=[common, snaps, asof],
+                   help="the independent checker over the data folder: problems and notes (exit 0, 3, 1 or 2)")
     kit = sub.add_parser("kit", parents=[common, snaps, asof], help="everything an agent in a role carries")
     kit.add_argument("--role", required=True)
     kit.add_argument("--loop")
@@ -201,6 +203,10 @@ def main(argv=None):
             for note in library.folder_notes() + extra:
                 print(f"{TOKEN}: note: {note}", file=sys.stderr)
             return 3 if incomplete or overlay.problem else 0
+        if command == "check":
+            document, code = checkcmd.run(args.data if args.data is not None else DATA, list(args.catalogue), as_of, private)
+            _print(document, as_json)
+            return code
         snaps = snapshot.load(getattr(args, "catalogue", []) or [])
         overlay.add_snapshots(snaps)
         if command in WRITES:

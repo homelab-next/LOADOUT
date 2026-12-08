@@ -44,3 +44,29 @@ Date: 2026-12-07. These override the outline where they differ. The design (docs
 ## Ruling made while reviewing the design draft
 
 - A semi-automatic loop step whose action changes a system and is not approved-stated is manual, like an automatic one.
+
+## Rulings of the reconciliation
+
+Made 2026-12-08 when the library (stages A and B), the independent checker (`loadoutlib/lint.py`), the shipped examples and the
+design were set side by side. The design is amended where these say so; docs/notes.md says who was wrong in each (R1 to R19) and
+folds the builder's 31 points and the checker's 22 into one list. Each has a test in tests/test_rulings.py.
+
+- R1. `review_date` (every kind), `valid_until` (action) and `reference_checks` (every kind) are schema keys: in the field tables, defined, hashed. The checker was wrong to call them unknown.
+- R2. `reference_checks` (one row `{ref, checked, catalogue, item_sha256, reason}` for each reference) replaces the single `references_checked`, `catalogue`, `item_sha256` of design 2.7: a record may hold several references. The design and the checker were wrong.
+- R3. A kind kept as `unknown` has the ID prefix `unknown.`. The checker's file-name rule was wrong.
+- R4. `replaces` is `<id>@<version>` (that version) or `<id>` (every stored version of that ID except itself and later ones of its own ID); a version is superseded by a higher version of its ID and by a `replaces`; a cycle is a hard problem. The design (an ID only) and the checker (an ID, whole IDs) were wrong.
+- R5. The defaults rows `version: 1 (default)`, `created: <date> (default, the date of the add)`, `reversible: unknown (default)`, the tool's `action_effect: destructive (default, unknown)` and `references: not checked (an entry is not of the form <token>:<id>)` are the design's, as 2.4 and 2.7 now list them. The design was silent; the checker was wrong to note them.
+- R6. A step that names no action is `destructive`, `two-person` and `manual`, with the gap `step <name> names no action`. The checker was wrong.
+- R7. A role's skills bring their tools and knowledge: they are in the kit's `tools` and `knowledge`, each with `via_skills`; the checker accepts them only so. The library did not expand them.
+- R8. One set of kit step keys, the library's (`own_gate`, `action_gate`, `action_found`, `requested_mode`, `effective_gate`, `effective_mode`, `overlay` beside the step's own), in design 1.14. Every kit entry has a `label` (`draft` unless approved-stated); every section is sorted by ID. The checker's alternative key names are gone.
+- R9. `reversible` is `true`, `false` or `unknown` (booleans are read as the words). The design (`yes`, `partly`, `no`) and the library were wrong.
+- R10. A kit's `actions` are the actions the role names; one only a loop's step names is the gap `role <role> does not name action <id> used by step <name> of loop <loop>`. A kit's memories are every live memory whose scope names the role or a loop of the kit (design 7.1; the checker followed 3.2 and was wrong). Every unapproved record of the kit is a gap, of every kind. A reference gap is said under the record's ID. A name that is not a well-formed ID is shown in the library's printable form, so the checker derives no gap for it; a withheld gap is a placeholder, listed once.
+- R11. A decision file given to `add` is stored as the next `DEC-NNNN` only when it names a stored (or staged) record version and its exact hash, says approve or reject, names who and a date, and gives a reason for a reject; otherwise it is left out with the reason (exit 3).
+- R12. A record of the private overlay is always a draft, never used in place of a record of the data folder with the same ID, and never supersedes anything: its `replaces` is ignored.
+- R13. Nothing reads a clock, so no output holds a time (K28); K16 is about dates only. The design's "a time is UTC" was wrong.
+- R14. `effective_gate` and `effective_mode` are computed, never stored: a stored one is a hard problem with `state`, `trust_status` and `status` (K03). The checker was wrong to let them pass as unknown keys.
+- R15. Every write is checked by the independent checker before it is kept: the folder as it would be after the write is checked, and a write that would ADD a hard problem is refused with exit 1, the checker's reasons in the answer, nothing written. A problem the folder already had is not the write's. `loadout check` runs the checker over a folder (exit 0 clean, 3 only notes, 1 a problem, 2 unreadable).
+- R16. The hash rule is family ruling 1 (every defined key but `content_hash`); the design's K02 ("excluding `content_hash` and `taken`") was wrong.
+- R17. Only `data.text`, the text form of a record or section, holds line feeds; every other text of an answer is one line (K27).
+- R18. A checked record is shown `fresh` only with a snapshot of its library on the read; without one the answer says staleness is not known (K35). The checker now takes the snapshots a read was given.
+- R19. A kit's gap that the library takes from a stored gap note (a reference no snapshot item matched) is the stored note, under the record's ID; it is the checker that was wrong to derive it from a snapshot supplied later.

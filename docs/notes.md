@@ -99,9 +99,8 @@ of the sibling libraries LEARN and ASQ (the one-line reading, `cut:` notes count
     (`replaces` is ignored), and it has no decision (so it is always a draft; `approve` refuses it).
 29. **Scenarios** are `data/scenarios/<name>/scenario.toml` with steps (as in the sibling libraries), not `expect.toml`; nine are
     shipped, the names of design 13.4 that this library can show without an independent checker among them.
-30. **The independent checker** is not here: `loadoutlib/checkhook.py` returns `[]` and is called once per real write with the folder
-    as it would be (and a second time only to tell a problem the folder already had from one the write brings). Tests that need
-    its refusal use a stand-in.
+30. **The independent checker** is `loadoutlib/lint.py`; `loadoutlib/checkhook.py` runs it once per real write over the folder as it
+    would be (and a second time only to tell a problem the folder already had from one the write brings): R15.
 31. **`describe`'s `action_effect` vocabulary** lists `read-only` and `changes` for the commands (a command writes only its own
     records); `vocab.action_effects` lists the three words of an action.
 
@@ -250,3 +249,43 @@ family ruling clearly says so; otherwise the reading yields a note.
     is data, and `check_kit` only ensures such text cannot add an action to the kit.
 22. **Counts as notes.** Two steps of one record with one name, a step with a missing key, an unknown key, and a version chain with a
     gap are notes: the design is silent.
+
+# LOADOUT: the reconciliation of the builder's points and the checker's
+
+The two lists above were written apart. Set side by side (2026-12-08) they agree as follows; the rulings are in
+`docs/decisions.md` ("Rulings of the reconciliation", R1 to R19) and the design is amended. B = a builder point, C = a checker point.
+
+| Points | Outcome | Who was wrong |
+|---|---|---|
+| B2, C1, C20 (hash) | one rule, family ruling 1, over every defined key; a decision binds to the same keys with `content_hash`; the design's K02 text is replaced | the design (K02) |
+| B3, C5 (winning decision) | the winner (later `date`, then higher DEC number) among the decisions bound to the exact hash gives the state | the design (6.1 wording) |
+| B4, C4 (superseded, `replaces`) | R4: by a higher version and by `replaces` in either form | the design and the checker |
+| B5, C22 (version, duplicates) | a version not stated is 1 with its row (R5); a gap in the versions is a note | the checker (row), the design (silent) |
+| B6, C7 (unknown kind) | kept as `unknown` with the prefix `unknown.` (R3) | the checker |
+| B9 (a decision file) | R11 | the design (silent) |
+| B10, C19 (`review_date`, `valid_until`) | R1: schema keys; `review-due` and `lapsed` are derived with `--as-of` | the checker and the design |
+| B11 (exit 3) | a gap alone is exit 0; a kit exits 3 when incomplete | the design (4.4) |
+| B12, C8 (a step with no action) | R6 | the checker |
+| B13 (an action the role does not name) | R10, a gap; the kit's actions are the role's | the checker |
+| B14, C10 (memories) | R10: design 7.1 | the checker |
+| B15, C10 (order, personas) | sorted by ID in every section; personas are a section (R8) | the design (7.2) |
+| B16, C11 (the unapproved gap) | R10: every kind | the design (the table named actions only) |
+| B17, C12 (kit keys) | R8: one set of names, the library's | the checker |
+| B18, C1 (reference rows) | R2 | the design and the checker |
+| B19, B20, C6 (unknown words) | an unknown word is kept with the cautious default and a note; `reversible` is R9 | the design (vocabulary), the library (words) |
+| B26 to B27 (empty files, cuts) | agree: counted `cut:` notes; an empty table is unreadable | none |
+| B28, C9 (overlay) | R12; the overlay's gates only raise; no mode constraint is modelled by the checker, only stricter modes pass | the design (silent) |
+| B29 (scenarios) | scenarios are TOML steps with `breaks` refused by the checker | the design (13.4 said `expect.toml`) |
+| B30 (the checker's hook) | wired: `loadoutlib/checkhook.py` calls `lint.check_folder` with the folder as it would be (R15) | the builder's stand-in |
+| B31 (`describe` vocabulary) | agree | none |
+| C13 (K16, K28) | R13 | the design (K16) |
+| C14 (K06 wording) | both sentences are required: `stated` and `a claim written in a file` | none |
+| C15 (K13) | the screen's rules are not read by the checker; only the placeholder and the note | none |
+| C16 (tools) | `points_at` is `scripts:<id>@<version>`; without a version it is a note | none |
+| C17, C18 (references, cycles) | a reference to a record that is not stored is a gap, never a problem; a cycle is hard | none |
+| C21 (persona, memory) | a grant-named key is a problem in a record and in a kit entry | none |
+| B1, B7, B8, B21 to B25 | builder points of intake and reading the checker cannot see (dry run, `--date`, exits, `list` and `get`, the screen, bodies, trust) | none |
+
+Other disagreements found by running the checker over everything the library prints: the answer's `text` holds line feeds (R17); a
+kit lists a gap withheld by the screen once (R10); a decider's name that is also a design word is not a leak (the checker's NAME rule
+skips words of the design and words a record holds); the checker takes the snapshots of a read (R18).

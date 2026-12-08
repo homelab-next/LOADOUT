@@ -1752,8 +1752,11 @@ def check_kit(document, path, catalogues=(), overlay_gates=None, loop=None):
     # gaps
     gaps = document.get("gaps")
     if isinstance(gaps, list):
+        # a gap may be shown withheld (K13), and identical lines are listed once: a placeholder in the list stands for the
+        # gaps the screen took out
+        withheld = any(_isstr(g) and re.fullmatch(r"\[withheld: [a-z-]+\]", g) for g in gaps)
         for g in want["gaps"]:
-            if g not in gaps:
+            if g not in gaps and not withheld:
                 add(f"KIT a gap is not listed: {g}")
     # no person's name: roles only
     names = {d.get("by").strip() for _, d in fold.decs.values() if _isstr(d.get("by")) and len(d["by"].strip()) >= 2}

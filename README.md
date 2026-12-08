@@ -14,9 +14,11 @@ write-once versions `<id>@<version>`; `loadout-decision/1` bound to the hash of 
 `approved-stated`, `rejected-stated`, `superseded`; the caution rules (the strictest gate wins, `destructive` is never `auto`, a
 `changes` action that is not approved-stated makes an `auto` or `semi` step `manual`, unknown words are read cautiously);
 `loadout-kit/1`; intake from TOML or JSON hand-ins; the check of references against catalogue snapshots; the danger screen; the
-private overlay; the read-only MCP server; invented examples made by running the library; invented scenarios; a seeded fuzz.
-Not built: authenticated decisions (the host's work, so `approved` and `rejected` do not exist yet), the independent checker (its
-hook, `loadoutlib/checkhook.py`, returns nothing until it is wired in), automatic staleness detection, outcome records, a web
+private overlay; the read-only MCP server; the independent checker (`loadoutlib/lint.py`, written from the design alone and sharing
+no code with the library), which checks every write before it is kept and is the command `loadout check`; invented examples made
+by running the library; invented scenarios, each with deliberate breaks of the stored folder and of the printed kit that the
+checker must refuse; a seeded fuzz whose every answer goes through the checker.
+Not built: authenticated decisions (the host's work, so `approved` and `rejected` do not exist yet), automatic staleness detection, outcome records, a web
 interface, a scheduled review agent. Real records live in your own data folder (`--data DIR`), never in this repository, which
 ships invented examples only. Python 3.11 or later, standard library only. Package `loadoutlib`, command `loadout`, token `loadout`.
 
@@ -46,6 +48,8 @@ loadout kit --role role.triage-analyst --as-of 2026-12-01   # exit 3: it names r
 loadout kit --role role.triage-analyst --loop loop.weekly-review --json   # exit 3
 loadout kit --role role.nobody   # exit 2: an unknown role
 loadout catalogue --json
+loadout check   # exit 3: the independent checker says no problem, only the notes of the invented gaps
+loadout check --as-of 2026-12-01 --json   # exit 3
 loadout add loadoutlib/data/inbox/action-review-queue.toml --date 2026-01-02   # a dry run: nothing is written without --data
 loadout approve action.update-ticket-priority --by "B. Reviewer" --date 2026-03-12   # a dry run: approved-stated is a claim written in a file
 loadout reject action.update-ticket-priority --by "B. Reviewer" --date 2026-03-12 --reason "The gate is too weak for the effect." --json   # a dry run
@@ -54,18 +58,22 @@ loadout scenarios
 
 Exit codes: 0 done; 3 served but incomplete (a damaged or odd data folder, a stale decision or reference, a cut, a file left
 out, and for a kit a record it names that is not stored); 1 refused or a failed check; 2 input not known or unreadable (an unknown
-ID, a data folder that cannot be read, a command line that cannot be read). A list of gaps alone is exit 0. A traceback never
+ID, a data folder that cannot be read, a command line that cannot be read). A list of gaps alone is exit 0. `loadout check [--data DIR] [--catalogue FILE]... [--as-of D]` runs the independent checker over the data
+folder: exit 0 clean, 3 only notes, 1 a problem (listed), 2 a folder that cannot be read; the same checker runs over the folder as
+it would be before `add`, `approve` or `reject` keeps a write, and a write that would bring a problem is refused (exit 1, nothing
+written). It is also `python3 -m loadoutlib.lint --data DIR`. A traceback never
 reaches standard output.
 
 ## What a kit says
 
 `loadout kit --role ROLE [--loop ID] [--as-of D] [--catalogue FILE]...` prints `loadout-kit/1`: the loops the role names with every
-step resolved, the SOPs those steps use, the actions with effect and gate, skills, tools (pointers only, never code or a command
-line), knowledge (title and hash; the body only on `get`), the memories in scope, the personas of the role, and every gap with its
+step resolved, the SOPs those steps use, the actions the role names with effect and gate, skills, tools (pointers only, never code or a command
+line) and knowledge (title and hash; the body only on `get`) of the role and of its skills (shown as granted through the skill),
+the memories whose scope names the role or a loop, the personas of the role, and every gap with its
 exact wording. For each step it shows the step's own gate, the action's gate, the **effective gate** (the strictest of the action's
 gate, the step's gate and the overlay's) and the **effective mode** (`manual`, `semi` or `auto`): the loop's mode is a request,
 cut to `manual` for a `destructive` action and for a `changes` action that is not approved-stated, to at most `semi` for an
-approved-stated one, and `destructive` is never `auto`. An effect that is not a known word is read as `destructive`, a gate as
+approved-stated one, and `destructive` is never `auto`. A step that names no action is read as `destructive`, `two-person` and `manual`. An effect that is not a known word is read as `destructive`, a gate as
 `two-person`, a mode as `manual`, and a missing action record is a gap that makes the step `manual` and `two-person`. A record that
 is not approved-stated is served and labelled `draft`. A memory or a persona never grants an action, an authority or a gate.
 
