@@ -850,6 +850,10 @@ def _check_references(fold, rep, file, kind, rec, snaps, live_ids):
             rep.soft(file, f"names {sp[1]}, but no record of that ID is stored", "GAP")
     for r in refs:
         sp = _split_ref(r)
+        if sp and item_pieces(sp[1]) != [sp[1]]:
+            rep.soft(file, f"reference `{_short(r)}` holds a character an item ID is not found by", "NOTE")
+    for r in refs:
+        sp = _split_ref(r)
         if not sp or sp[0] == "loadout":
             continue
         snap = snaps.get(sp[0])
@@ -882,7 +886,7 @@ def _check_references(fold, rep, file, kind, rec, snaps, live_ids):
                         else:
                             rep.soft(file, "stale: the target content has changed since this record was written",
                                      "K35")
-                if not gone and not same:
+                if not gone and (not same or cat.get("version") != snap["version"]):
                     rep.soft(file, "the snapshot supplied is another one than the record was written against", "K35")
     elif checked is False:
         explained = any(_list(rec.get(k)) for k in ("defaults", "gap_notes"))
