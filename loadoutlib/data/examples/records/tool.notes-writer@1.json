@@ -1,0 +1,33 @@
+{
+ "action_effect": "changes",
+ "content_hash": "8e02f34486ebb1438f6b85567f22cd9d8a438a90d51f6edd64b37dc260873a5d",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "names no item of the scripts catalogue",
+  "tool points_at names no version"
+ ],
+ "id": "tool.notes-writer",
+ "interface": "Takes a case and a note and adds the note to the case.",
+ "kind": "tool",
+ "points_at": "scripts:notes-writer",
+ "prerequisites": "Write access to the case.",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "names no item of the scripts catalogue",
+   "ref": "scripts:notes-writer"
+  }
+ ],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Notes writer",
+ "version": 1
+}

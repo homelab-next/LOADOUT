@@ -1,0 +1,231 @@
+"""One record as it may be shown: every text from a record is read as one printable line, with limits, and then screened
+(design 9). The sections of an item, its title, its status line and its safe form are made here; nothing else reads a
+record's text for showing.
+"""
+
+from . import text
+from .model import LIST_CAP, TEXT_CAP
+
+TITLES = {"summary": "Summary", "trigger": "Trigger", "steps": "Steps", "gaps": "Gaps and defaults", "prerequisites": "Prerequisites",
+          "purpose": "Purpose", "equipment": "What the role carries", "text": "Text", "needs": "Needs", "source": "Source",
+          "body": "Body", "statement": "Statement", "description": "Description", "interface": "Interface", "scope": "Scope",
+          "reason": "Reason", "references": "References"}
+_BASE = ("summary",)
+SECTIONS = {
+    "loop": ("summary", "trigger", "steps", "references", "gaps"),
+    "sop": ("summary", "steps", "references", "gaps"),
+    "action": ("summary", "prerequisites", "references", "gaps"),
+    "role": ("summary", "purpose", "equipment", "gaps"),
+    "persona": ("summary", "text", "gaps"),
+    "skill": ("summary", "needs", "equipment", "gaps"),
+    "knowledge": ("summary", "source", "body", "gaps"),
+    "objective": ("summary", "statement", "references", "gaps"),
+    "utility": ("summary", "description", "gaps"),
+    "tool": ("summary", "interface", "prerequisites", "references", "gaps"),
+    "memory": ("summary", "text", "scope", "gaps"),
+    "unknown": ("summary", "gaps"),
+    "decision": ("summary", "reason"),
+}
+ALL_SECTIONS = tuple(sorted({s for names in SECTIONS.values() for s in names}))
+
+
+class Shown:
+    """Reads texts as lines and keeps the notes that say what was cut. A note is said once."""
+
+    def __init__(self):
+        self.notes = []
+
+    def note(self, said):
+        if said not in self.notes:
+            self.notes.append(said)
+
+    def line(self, value, label, cap=TEXT_CAP):
+        line, cut, withheld = text.shown_class(value, cap)
+        if cut:
+            self.note(f"cut: {label} is longer than {cap} characters")
+        if withheld:
+            self.note(f"withheld: {label} ({withheld})")
+        return line
+
+    def lines(self, values, label, cap=TEXT_CAP):
+        """The entries of a list, each one line; no more than LIST_CAP of them."""
+        if len(values) > LIST_CAP:
+            self.note(f"cut: {label} has {len(values)} entries; {LIST_CAP} are shown")
+        return [self.line(value, label, cap) for value in values[:LIST_CAP]]
+
+    def value(self, value, label):
+        """A field's value in a form that holds only lines, whole numbers, booleans and nothing."""
+        if isinstance(value, str):
+            return self.line(value, label)
+        if isinstance(value, list):
+            if len(value) > LIST_CAP:
+                self.note(f"cut: {label} has {len(value)} entries; {LIST_CAP} are shown")
+            return [self.value(inner, label) for inner in value[:LIST_CAP]]
+        if isinstance(value, dict):
+            return {self.line(key, label, 100): self.value(inner, label) for key, inner in sorted(value.items())}
+        return value
+
+
+def title(record, shown):
+    f = record.fields
+    return shown.line(f["title"], f"the title of {record.id}") or "(no title)"
+
+
+def decision_title(decision, shown):
+    f = decision.fields
+    return f"{f['decision'] or 'an unknown decision'} of {shown.line(f['target'], 'target', 100)}@{f['target_version']}"
+
+
+def step_lines(shown, ident, steps, kind):
+    out = []
+    for number, step in enumerate(steps, 1):
+        label = f"step {number} of {ident}"
+        out.append(f"{number}. {shown.line(step['name'], label, 200)}")
+        if kind == "sop":
+            if step["text"]:
+                out.append("   text: " + shown.line(step["text"], label))
+            for ref in step["references"]:
+                out.append("   reference: " + shown.line(ref, label))
+            continue
+        for key in ("action", "sop", "item"):
+            if step[key]:
+                out.append(f"   {key}: " + shown.line(step[key], label))
+        if step["gate"]:
+            out.append(f"   gate: {step['gate']}")
+        for key in ("inputs", "outputs", "waits_for", "stop_condition"):
+            if step[key]:
+                out.append(f"   {key}: " + shown.line(step[key], label))
+    return out
+
+
+def reference_lines(shown, ident, checks):
+    out = []
+    for row in checks:
+        said = shown.line(row["ref"], f"reference of {ident}", 200)
+        if row["checked"]:
+            c = row["catalogue"]
+            out.append(f"{said} checked against: {shown.line(c['library'], f'catalogue of {ident}', 100)} "
+                       f"{shown.line(c['version'], f'catalogue of {ident}', 100)}; catalogue_sha256: {c['content_sha256']}; "
+                       f"item_sha256: {row['item_sha256']}")
+        elif row["reason"]:
+            out.append(f"{said} not checked: {shown.line(row['reason'], f'references of {ident}')}")
+    return out
+
+
+def body_lines(shown, record):
+    """The lines of a knowledge record's body: each one screened; nothing at all where the file does not match its hash."""
+    if record.body is None:
+        return []
+    digest, said = record.body
+    if said is None:
+        shown.note(f"withheld: body of {record.id} (the file does not match its body_sha256)")
+        return []
+    out = []
+    for raw in said.split("\n"):
+        line, cut, withheld = text.shown_class(raw, 2000)
+        if cut:
+            shown.note(f"cut: a line of the body of {record.id} is longer than 2000 characters")
+        if withheld:
+            shown.note(f"withheld: body of {record.id} ({withheld})")
+        out.append(line)
+    while out and not out[-1]:
+        out.pop()
+    return out
+
+
+def sections(record, derived, shown):
+    """{section name: the lines of it} for the sections the record has something under, in the order of SECTIONS."""
+    f, ident, kind = record.fields, record.id, record.kind
+    out = {}
+
+    def say(name, key, value, cap=TEXT_CAP):
+        out.setdefault(name, []).append(f"{key}: {shown.line(value, f'{key} of {ident}', cap)}")
+
+    say("summary", "kind", kind)
+    say("summary", "version", str(record.version))
+    say("summary", "state", derived.state[record.rid])
+    say("summary", "created", f["created"])
+    for key in ("replaces", "review_date"):
+        if f[key]:
+            say("summary", key, f[key])
+    if f["tags"]:
+        say("summary", "tags", ", ".join(shown.lines(f["tags"], f"tags of {ident}", 200)))
+    for flag in derived.flags.get(record.rid, []):
+        say("summary", "flag", flag)
+    if record.private:
+        say("summary", "private", "yes")
+    if kind == "loop":
+        say("summary", "automation_mode", f["automation_mode"])
+    elif kind == "action":
+        for key in ("action_effect", "reversible", "gate"):
+            say("summary", key, f[key])
+        say("summary", "authority", f["authority"] or "")
+        if f["valid_until"]:
+            say("summary", "valid_until", f["valid_until"])
+    elif kind == "tool":
+        say("summary", "action_effect", f["action_effect"])
+        say("summary", "points_at", f["points_at"] or "")
+    elif kind == "memory":
+        say("summary", "memory_kind", f["memory_kind"])
+        say("summary", "source", f["source"])
+        say("summary", "date", f["date"] or "")
+    elif kind == "knowledge":
+        say("summary", "body_sha256", f["body_sha256"] or "")
+        say("summary", "date", f["date"] or "")
+    elif kind == "persona":
+        say("summary", "role", f["role"] or "")
+    elif kind == "objective":
+        say("summary", "goals_ref", f["goals_ref"] or "")
+    elif kind == "utility":
+        say("summary", "format", f["format"] or "")
+    elif kind == "role":
+        say("summary", "framework_ref", f["framework_ref"] or "")
+    for name, key in (("trigger", "trigger"), ("prerequisites", "prerequisites"), ("purpose", "purpose"), ("text", "text"),
+                      ("needs", "needs"), ("source", "source"), ("statement", "statement"), ("description", "description"),
+                      ("interface", "interface")):
+        if f.get(key) and name in SECTIONS[kind] and not (kind == "memory" and key == "source"):
+            out[name] = [shown.line(f[key], f"{key} of {ident}")]
+    if kind in ("loop", "sop") and f["steps"]:
+        out["steps"] = step_lines(shown, ident, f["steps"], kind)
+    if kind in ("role", "skill"):
+        lists = ("actions", "loops", "skills", "tools", "knowledge", "memories") if kind == "role" else ("tools", "knowledge")
+        for key in lists:
+            for item in shown.lines(f[key], f"{key} of {ident}"):
+                out.setdefault("equipment", []).append(f"{key}: {item}")
+    if kind == "memory" and f["scope"]:
+        out["scope"] = shown.lines(f["scope"], f"scope of {ident}")
+    if kind == "knowledge":
+        body = body_lines(shown, record)
+        if body:
+            out["body"] = body
+    refs = reference_lines(shown, ident, f["reference_checks"])
+    if refs:
+        out["references"] = refs
+    for key, name in (("gap_notes", "gap"), ("defaults", "default")):
+        for item in shown.lines(f[key], f"{key} of {ident}"):
+            out.setdefault("gaps", []).append(f"{name}: {item}")
+    return {name: out[name] for name in SECTIONS[kind] if name in out}
+
+
+def decision_sections(decision, derived, shown):
+    f = decision.fields
+    out = {"summary": []}
+    for key in ("target", "target_version", "decision", "by", "date"):
+        out["summary"].append(f"{key}: {shown.line(str(f[key]), f'{key} of {decision.id}', 200)}")
+    out["summary"].append(f"standing: {derived.standing[decision.id]}")
+    if f["reason"]:
+        out["reason"] = [shown.line(f["reason"], f"reason of {decision.id}")]
+    return out
+
+
+def safe_record(record, shown):
+    """The record as a form that holds only lines, numbers and booleans."""
+    fields = {key: shown.value(value, f"{key} of {record.id}") for key, value in sorted(record.fields.items())}
+    fields["id"] = record.id
+    return fields
+
+
+def status_line(status, state=None, standing=None):
+    if state is not None:
+        return f"status: {status}; state: {state}"
+    return f"status: {status}; standing: {standing}"

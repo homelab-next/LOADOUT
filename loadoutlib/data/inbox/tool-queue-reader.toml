@@ -1,0 +1,8 @@
+schema = "loadout-record/1"
+kind = "tool"
+id = "tool.queue-reader"
+title = "Queue reader"
+interface = "Takes a queue name and returns the new alerts in it, oldest first."
+action_effect = "read-only"
+prerequisites = "Read access to the queue."
+points_at = "scripts:queue-reader@2"

@@ -1,0 +1,25 @@
+{
+ "content_sha256": "826c100c08026fedf30181ca286f8f94f32b4da051ca81ff2d1f947edab85584",
+ "items": [
+  {
+   "id": "queue-reader@2",
+   "kind": "script",
+   "sections": [],
+   "sha256": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+   "status": "drafted",
+   "title": "An invented queue reader"
+  },
+  {
+   "id": "queue-reader@1",
+   "kind": "script",
+   "sections": [],
+   "sha256": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+   "status": "drafted",
+   "title": "An invented queue reader, first version"
+  }
+ ],
+ "library": "scripts",
+ "schema": "library-catalogue/1",
+ "version": "0.1.0",
+ "vocab": {}
+}

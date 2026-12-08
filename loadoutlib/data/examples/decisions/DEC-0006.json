@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0006",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "action.remove-access-grant",
+ "target_sha256": "67c6d342e3b8dc5ecb45bbdebb4cda17b1f3612b64a930bbe085812061bb95c6",
+ "target_version": 1
+}

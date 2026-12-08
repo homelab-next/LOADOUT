@@ -1,0 +1,6 @@
+schema = "loadout-record/1"
+kind = "persona"
+id = "persona.calm-triager"
+title = "A calm triager"
+text = "Speaks plainly, says what is known and what is not, and asks a lead before changing anything."
+role = "role.triage-analyst"

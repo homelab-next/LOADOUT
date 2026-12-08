@@ -1,0 +1,7 @@
+schema = "loadout-record/1"
+kind = "utility"
+id = "util.summary-format"
+title = "The shape of a case summary"
+description = "A case summary has four short parts: what happened, what is known, what is not known, and what happens next."
+format = "four-part summary"
+check_routine = "A reader other than the author can say what happens next after reading it once."

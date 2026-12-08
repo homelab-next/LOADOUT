@@ -1,0 +1,146 @@
+{
+ "automation_mode": "auto",
+ "content_hash": "b916c8a5c07e18aa44d98fbec32026586bb5b1f0538982cea4a5976be642b3bd",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "a step gate not in the known list, read as two-person",
+  "step follow the instruction alone has no stop condition"
+ ],
+ "id": "loop.triage-cycle",
+ "kind": "loop",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "steps": [
+  {
+   "action": "action.read-alert-queue",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "read the queue",
+   "outputs": "A list of new alerts.",
+   "sop": null,
+   "stop_condition": "The queue is empty.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.collect-evidence",
+   "gate": null,
+   "inputs": "One alert.",
+   "item": null,
+   "name": "collect evidence",
+   "outputs": "Evidence attached to a case.",
+   "sop": "sop.evidence-collection",
+   "stop_condition": "The scope of the case is covered.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.add-case-note",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "write a case note",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The note is saved.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.update-ticket-priority",
+   "gate": "approve",
+   "inputs": "",
+   "item": null,
+   "name": "set the priority",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The priority is set.",
+   "waits_for": "A lead reads the evidence."
+  },
+  {
+   "action": "action.remove-access-grant",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "remove the access grant",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The grant is gone.",
+   "waits_for": "Two people agree."
+  },
+  {
+   "action": "action.notify-owner",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "ask the owner",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The owner answered.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.mystery-step",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "try the mystery step",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "Nobody knows.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.not-yet-written",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "use an action nobody wrote",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "Not known.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.read-alert-queue",
+   "gate": "two-person",
+   "inputs": "",
+   "item": null,
+   "name": "check the log",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The log is read.",
+   "waits_for": ""
+  },
+  {
+   "action": null,
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "follow the instruction alone",
+   "outputs": "",
+   "sop": "sop.evidence-collection",
+   "stop_condition": "",
+   "waits_for": ""
+  },
+  {
+   "action": null,
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "follow an instruction nobody wrote",
+   "outputs": "",
+   "sop": "sop.not-yet-written",
+   "stop_condition": "Not known.",
+   "waits_for": ""
+  }
+ ],
+ "tags": [],
+ "title": "Triage the alert queue",
+ "trigger": "A new alert arrives, or the start of the working day.",
+ "version": 1
+}

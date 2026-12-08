@@ -1,0 +1,22 @@
+{
+ "body_file": "know.alert-fatigue@1-body.md",
+ "body_sha256": "e3d248b61f1e05258b6a48d9a9192a6166dcd427e54045795216f6734eed0c14",
+ "content_hash": "5f9508f2552cadfb949d399276e33260e12ccfe4dbb63bcceac3224a02b339fd",
+ "created": "2026-01-05",
+ "date": "2026-01-10",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.alert-fatigue",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "invented",
+ "tags": [],
+ "title": "Why too many alerts hide the important one",
+ "version": 1
+}

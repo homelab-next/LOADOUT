@@ -1,0 +1,24 @@
+{
+ "action_effect": "read-only",
+ "authority": "role.duty-lead",
+ "content_hash": "aacdd799f742dba8c74a78bf9a24211ef90b863ab269ae4099fdd131fd6e5bfe",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "gate": "none",
+ "id": "action.collect-evidence",
+ "kind": "action",
+ "prerequisites": "A case is open and its scope is written down.",
+ "reference_checks": [],
+ "replaces": null,
+ "reversible": "yes",
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Collect evidence for a case",
+ "valid_until": null,
+ "version": 1
+}

@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0014",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "tool.queue-reader",
+ "target_sha256": "453dcf330acafe7bb69b34534db5b1ad6cc2e7cac4f198776f73a502e5fb19a3",
+ "target_version": 1
+}

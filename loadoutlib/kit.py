@@ -1,0 +1,265 @@
+"""The kit (design 7): everything an agent in a role carries, printed as `loadout-kit/1`, and the gaps of any record.
+
+The kit is a DESCRIPTION. LOADOUT runs nothing: the host reads the kit, decides, and may only be stricter. A record that is not
+approved-stated is served and labelled `draft`. A memory and a persona never grant an action, an authority or a gate: nothing
+here reads either for a permission. Every step's effective gate and automation mode come from `loadoutlib.rules` and from nothing
+else: the strictest of the action's, the step's and the overlay's. Nothing is written, run or fetched.
+"""
+
+import re
+
+from . import __version__, answer as view, snapshot, text
+from .library import Refusal
+from .model import GAP, KIT, TOKEN
+from .rules import effective_gate, effective_mode, read_effect, read_gate, read_mode
+
+LISTS = (("actions", "action"), ("loops", "loop"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
+         ("memories", "memory"))
+STANDARD_NOTE = ("a kit is a description: LOADOUT runs nothing, the host decides and may only be stricter; a memory or a persona "
+                 "never grants an action, an authority or a gate")
+STATED_NOTE = "approved-stated is a claim written in a file by someone who typed a name, not an authenticated record"
+NOT_CHECKED = "review dates and authority limits were not checked: no --as-of date was given"
+# the stored gap notes the kit states in its own, longer words (with the ID) instead
+_COMPUTED = (GAP["points_at"], GAP["scope"])
+_INCOMPLETE = re.compile(r"names no item of the |names [0-9]+ items of the |but no [a-z]+ record is stored|no action record defines")
+
+
+def lookup(lib, ident, kind):
+    """The record an ID names (the highest version, or `<id>@<version>`), if it is a record of that kind; else None."""
+    found = lib.store.find(ident)
+    return found if found is not None and found.kind == kind else None
+
+
+def _id(value):
+    return text.safe_id(value) if isinstance(value, str) else "an entry"
+
+
+def computed_gaps(lib, record):
+    """[(the gap as worded, whether it leaves the record incomplete)] of one record: what the records present say, so a record
+    stored later closes a gap on the next read."""
+    f, kind, out = record.fields, record.kind, []
+    ident = record.id
+    for note in f["gap_notes"]:
+        if note in _COMPUTED or (note.startswith("step ") and note.endswith(" has no stop condition")):
+            continue
+        out.append((f"{ident}: {note}", bool(_INCOMPLETE.search(note))))
+    if kind == "loop":
+        for step in f["steps"]:
+            name = step["name"]
+            if step["action"] and lookup(lib, step["action"], "action") is None:
+                out.append((f"step {name} names action {_id(step['action'])} but no action record is stored", True))
+            elif not step["action"]:
+                out.append((f"step {name} names no action", False))
+            if step["sop"] and lookup(lib, step["sop"], "sop") is None:
+                out.append((f"step {name} names sop {_id(step['sop'])} but no sop record is stored", True))
+            if not step["stop_condition"]:
+                out.append((f"step {name} has no stop condition", False))
+    elif kind == "role":
+        for key, word in LISTS:
+            for entry in f[key]:
+                if lookup(lib, entry, word) is None:
+                    out.append((f"role {ident} names {word} {_id(entry)} but no {word} record is stored", True))
+    elif kind == "skill":
+        for key, word in (("tools", "tool"), ("knowledge", "knowledge")):
+            for entry in f[key]:
+                if lookup(lib, entry, word) is None:
+                    out.append((f"skill {ident} names {word} {_id(entry)} but no {word} record is stored", True))
+    elif kind == "persona":
+        if f["role"] and lookup(lib, f["role"], "role") is None:
+            out.append((f"persona {ident} names role {_id(f['role'])} but no role record is stored", True))
+    elif kind == "tool" and not f["points_at"]:
+        out.append((f"tool {ident} has no points_at", False))
+    elif kind == "memory" and not f["scope"]:
+        out.append((f"memory {ident} names no scope", False))
+    if lib.as_of is not None:
+        for flag in lib.derived.flags.get(record.rid, []):
+            if flag == "review-due":
+                out.append((f"{ident} is due for review (review_date {f['review_date']})", False))
+            else:
+                out.append((f"action {ident} has a lapsed authority (valid_until {f['valid_until']})", False))
+    return out
+
+
+def stale_gaps(lib, record, snaps):
+    """[(the note, True)] where a checked reference of the record is stale against a snapshot supplied on this read."""
+    word, said = snaps.staleness(record.fields)
+    return [(f"{record.id}: {said}", True)] if word == "stale" else []
+
+
+def _label(lib, record):
+    return "approved-stated" if lib.derived.state[record.rid] == "approved-stated" else "draft"
+
+
+def _row(lib, record, shown):
+    return {"id": record.id, "version": record.version, "title": shown.line(record.fields["title"], f"the title of {record.id}"),
+            "state": lib.derived.state[record.rid], "label": _label(lib, record), "private": record.private}
+
+
+def _not_approved(lib, record):
+    state = lib.derived.state[record.rid]
+    if state == "approved-stated":
+        return []
+    return [(f"{record.kind} {record.id} is not approved-stated (state: {state})", False)]
+
+
+def resolve_step(lib, loop, step, shown):
+    """One step of a loop as the kit shows it, with its effective gate and mode (design 3.1, 4.1, 4.2, 4.3)."""
+    overlay = lib.overlay
+    action = lookup(lib, step["action"], "action") if step["action"] else None
+    label = f"step {step['name']} of {loop.id}"
+    row = {"name": shown.line(step["name"], label, 200), "action": step["action"] and shown.line(step["action"], label),
+           "sop": step["sop"] and shown.line(step["sop"], label), "item": step["item"] and shown.line(step["item"], label),
+           "inputs": shown.line(step["inputs"], label), "outputs": shown.line(step["outputs"], label),
+           "waits_for": shown.line(step["waits_for"], label), "stop_condition": shown.line(step["stop_condition"], label),
+           "own_gate": step["gate"], "requested_mode": read_mode(loop.fields["automation_mode"])}
+    if action is None:
+        # no action record, or none named: nothing says what this step does, so it is read as destructive and two-person
+        row.update({"action_effect": "destructive", "action_gate": "two-person", "action_state": None,
+                    "effective_gate": effective_gate("two-person", step["gate"], overlay.gates.get(step["action"] or "")),
+                    "effective_mode": "manual", "action_found": False})
+        return row
+    approved = lib.derived.state[action.rid] == "approved-stated"
+    over_gate = overlay.gate_for(action.id)
+    over_mode = overlay.mode_for(loop.id, action.id)
+    effect, gate = read_effect(action.fields["action_effect"]), read_gate(action.fields["gate"])
+    row.update({"action_effect": effect, "action_gate": gate, "action_state": lib.derived.state[action.rid],
+                "effective_gate": effective_gate(gate, step["gate"], over_gate),
+                "effective_mode": effective_mode(loop.fields["automation_mode"], effect, approved, over_mode),
+                "action_found": True, "overlay": over_gate is not None or over_mode is not None})
+    return row
+
+
+def _in_scope(memory, role, loops):
+    scope = set(memory.fields["scope"])
+    return bool(scope & ({role.id, role.rid} | {x.id for x in loops} | {x.rid for x in loops}))
+
+
+def build(lib, role_id, loop_id=None, snaps=None):
+    """(the kit document, whether it is served incomplete)."""
+    snaps = snaps or snapshot.load([])
+    if not isinstance(role_id, str) or not text.TOKEN.fullmatch(role_id):
+        raise Refusal("bad-input", "role must be a plain token: letters, digits and . _ : @ - (at most 100)")
+    role = lookup(lib, role_id, "role") or (lookup(lib, "role." + role_id, "role") if "." not in role_id else None)
+    if role is None:
+        near = [i for i in lib.nearest(role_id) if i.startswith("role.")]
+        raise Refusal("unknown-id", f"unknown role {text.safe_id(role_id)}"
+                      + (f"; nearest valid IDs: {', '.join(near)}" if near else ""), near)
+    f = role.fields
+    shown = view.Shown()
+    gaps = []                         # [(the gap, incomplete)]
+    kit = {"schema": KIT, "library": TOKEN, "version": __version__, "role": role.id}
+    gaps += computed_gaps(lib, role) + _not_approved(lib, role) + stale_gaps(lib, role, snaps)
+    included = [role]
+
+    found = {}
+    for key, word in LISTS:
+        found[key] = sorted({r.id: r for r in (lookup(lib, e, word) for e in f[key]) if r is not None}.values(),
+                            key=lambda r: r.id)
+    loops = found["loops"]
+    if loop_id is not None:
+        wanted = lookup(lib, loop_id, "loop") if isinstance(loop_id, str) else None
+        if wanted is None:
+            raise Refusal("unknown-id", f"unknown loop {text.safe_id(loop_id)}")
+        if wanted.id not in {x.id for x in loops}:
+            raise Refusal("unknown-id", f"role {role.id} does not name loop {wanted.id}")
+        loops = [wanted]
+        kit["loop"] = wanted.id
+    role_actions = {r.id for r in found["actions"]}
+    loop_rows, sop_ids = [], {}
+    for loop in loops:
+        row = {**_row(lib, loop, shown), "trigger": shown.line(loop.fields["trigger"], f"trigger of {loop.id}"),
+               "automation_mode": read_mode(loop.fields["automation_mode"]), "steps": []}
+        for step in loop.fields["steps"]:
+            resolved = resolve_step(lib, loop, step, shown)
+            row["steps"].append(resolved)
+            action = lookup(lib, step["action"], "action") if step["action"] else None
+            if step["action"] and action is None:
+                gaps.append((f"role {role.id} uses action {_id(step['action'])} but no action record defines it", True))
+            elif action is not None and action.id not in role_actions:
+                gaps.append((f"role {role.id} does not name action {action.id} used by step {step['name']} "
+                             f"of loop {loop.id}", False))
+            sop = lookup(lib, step["sop"], "sop") if step["sop"] else None
+            if sop is not None:
+                sop_ids[sop.id] = sop
+        loop_rows.append(row)
+        included.append(loop)
+        gaps += computed_gaps(lib, loop) + _not_approved(lib, loop) + stale_gaps(lib, loop, snaps)
+    kit["loops"] = loop_rows
+
+    sop_rows = []
+    for sop in sorted(sop_ids.values(), key=lambda r: r.id):
+        sop_rows.append({**_row(lib, sop, shown), "steps": [
+            {"name": shown.line(s["name"], f"step of {sop.id}", 200), "text": shown.line(s["text"], f"step of {sop.id}"),
+             "references": shown.lines(s["references"], f"references of {sop.id}")} for s in sop.fields["steps"]]})
+        included.append(sop)
+        gaps += computed_gaps(lib, sop) + _not_approved(lib, sop) + stale_gaps(lib, sop, snaps)
+    kit["sops"] = sop_rows
+
+    kit["actions"] = [{**_row(lib, a, shown), "action_effect": read_effect(a.fields["action_effect"]),
+                       "gate": read_gate(a.fields["gate"]), "reversible": a.fields["reversible"],
+                       "authority": shown.line(a.fields["authority"] or "", f"authority of {a.id}")} for a in found["actions"]]
+    kit["skills"] = [{**_row(lib, s, shown), "needs": shown.line(s.fields["needs"], f"needs of {s.id}"),
+                      "tools": shown.lines(s.fields["tools"], f"tools of {s.id}"),
+                      "knowledge": shown.lines(s.fields["knowledge"], f"knowledge of {s.id}")} for s in found["skills"]]
+    kit["tools"] = [{**_row(lib, t, shown), "action_effect": read_effect(t.fields["action_effect"]),
+                     "points_at": shown.line(t.fields["points_at"] or "", f"points_at of {t.id}") or None}
+                    for t in found["tools"]]
+    kit["knowledge"] = [{**_row(lib, k, shown), "body_sha256": k.fields["body_sha256"]} for k in found["knowledge"]]
+    for group in ("actions", "skills", "tools", "knowledge"):
+        for record in found[group]:
+            included.append(record)
+            gaps += computed_gaps(lib, record) + _not_approved(lib, record) + stale_gaps(lib, record, snaps)
+
+    named_memories = {r.id: r for r in (lookup(lib, e, "memory") for e in f["memories"]) if r is not None}
+    memory_rows = []
+    memories = {r.id: r for r in lib.records() if r.kind == "memory" and lib.store.live(r.id) is r}
+    for ident in sorted({*named_memories, *(i for i, m in memories.items() if _in_scope(m, role, loops))}):
+        record = memories.get(ident) or named_memories[ident]
+        if not record.fields["scope"]:
+            gaps.append((f"memory {record.id} names no scope", False))
+        elif not _in_scope(record, role, loops):
+            gaps.append((f"role {role.id} names memory {record.id} but its scope does not include the role or a loop of the kit",
+                         False))
+        else:
+            memory_rows.append({**_row(lib, record, shown), "memory_kind": shown.line(record.fields["memory_kind"], "memory_kind", 100),
+                                "text": shown.line(record.fields["text"], f"text of {record.id}")})
+            included.append(record)
+            gaps += _not_approved(lib, record) + stale_gaps(lib, record, snaps)
+    kit["memories"] = memory_rows
+
+    persona_rows = []
+    for persona in sorted((r for r in lib.records() if r.kind == "persona" and lib.store.live(r.id) is r
+                           and r.fields["role"] in (role.id, role.rid)), key=lambda r: r.id):
+        persona_rows.append({**_row(lib, persona, shown), "text": shown.line(persona.fields["text"], f"text of {persona.id}")})
+        included.append(persona)
+        gaps += _not_approved(lib, persona) + stale_gaps(lib, persona, snaps)
+    kit["personas"] = persona_rows
+
+    kit["holders"] = list(lib.overlay.holders.get(role.id, [])) if lib.overlay.used else []
+    kit["as_of"] = lib.as_of
+    ordered, incomplete = [], False
+    seen = set()
+    for said, bad in gaps:
+        line = shown.line(said, "a gap", 1000)
+        if line not in seen:
+            seen.add(line)
+            ordered.append(line)
+        incomplete = incomplete or bad
+    kit["gaps"] = ordered
+    notes = [STANDARD_NOTE] + snaps.notes + lib.folder_notes() + lib.overlay.notes + shown.notes
+    if any(r["state"] == "approved-stated" for key in ("loops", "sops", "actions", "skills", "tools", "knowledge", "memories", "personas")
+           for r in kit[key]) or lib.derived.state[role.rid] == "approved-stated":
+        notes.append(STATED_NOTE)
+    if lib.as_of is None:
+        notes.append(NOT_CHECKED)
+    unknown = sum(1 for r in included if snaps.staleness(r.fields)[0] == "not-known")
+    if unknown:
+        notes.append(f"staleness not known for {unknown} checked {'record' if unknown == 1 else 'records'}: no catalogue snapshot "
+                     "was supplied for the library, so none is shown as fresh")
+    kit["notes"] = list(dict.fromkeys(notes))
+    kit["cut"] = any(n.startswith("cut:") for n in kit["notes"])
+    if kit["cut"]:
+        kit["more"] = max(1, len([n for n in kit["notes"] if n.startswith("cut:")]))
+    kit["private"] = lib.private or any(r.private for r in included)
+    kit["complete"] = not incomplete
+    return kit, incomplete or snaps.problem or lib.incomplete() or lib.overlay.problem or kit["cut"]

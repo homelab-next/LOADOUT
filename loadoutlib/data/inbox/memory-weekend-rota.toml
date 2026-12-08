@@ -1,0 +1,8 @@
+schema = "loadout-record/1"
+kind = "memory"
+id = "mem.weekend-rota"
+title = "Weekend rota"
+memory_kind = "fact"
+scope = ["loop.weekly-review"]
+source = "invented"
+text = "The weekend rota was added in the spring."

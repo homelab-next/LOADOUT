@@ -1,0 +1,9 @@
+schema = "loadout-record/1"
+kind = "memory"
+id = "mem.short-notes"
+title = "Short notes"
+memory_kind = "preference"
+scope = ["role.triage-analyst"]
+source = "the duty lead, invented"
+date = "2026-02-01"
+text = "The duty lead reads short notes first."

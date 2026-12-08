@@ -1,0 +1,25 @@
+{
+ "content_hash": "4f9fe956c41876f47794ac174b255d63cfc6177a572a1dd624ceebb8f660a408",
+ "created": "2026-01-05",
+ "date": "2026-02-01",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "mem.short-notes",
+ "kind": "memory",
+ "memory_kind": "preference",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "scope": [
+  "role.triage-analyst"
+ ],
+ "source": "the duty lead, invented",
+ "tags": [],
+ "text": "The duty lead reads short notes first.",
+ "title": "Short notes",
+ "version": 1
+}

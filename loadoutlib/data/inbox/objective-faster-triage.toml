@@ -1,0 +1,6 @@
+schema = "loadout-record/1"
+kind = "objective"
+id = "obj.faster-triage"
+title = "Triage every new alert within the working day"
+statement = "Every new alert is read, sorted and either closed with a note or passed to an owner within one working day."
+goals_ref = "goals:OBJ-0001"

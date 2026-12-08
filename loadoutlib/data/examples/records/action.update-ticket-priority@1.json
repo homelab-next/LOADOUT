@@ -1,0 +1,24 @@
+{
+ "action_effect": "changes",
+ "authority": "role.duty-lead",
+ "content_hash": "97aeea66cc1aad5444e149d6192b48715acd0b342aa338ce80acfbf6590a35b8",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "gate": "approve",
+ "id": "action.update-ticket-priority",
+ "kind": "action",
+ "prerequisites": "The ticket belongs to the team's queue.",
+ "reference_checks": [],
+ "replaces": null,
+ "reversible": "yes",
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Change the priority of a ticket",
+ "valid_until": null,
+ "version": 1
+}

@@ -1,0 +1,3 @@
+schema = "loadout-record/1"
+kind = "utility"
+id = "util.empty"

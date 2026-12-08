@@ -1,0 +1,10 @@
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.unknown-mode"
+title = "A loop with a mode nobody knows"
+automation_mode = "turbo"
+
+[[steps]]
+name = "read the queue"
+action = "action.read-alert-queue"
+stop_condition = "The queue is read."

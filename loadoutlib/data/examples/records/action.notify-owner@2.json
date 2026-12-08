@@ -1,0 +1,23 @@
+{
+ "action_effect": "changes",
+ "authority": "role.duty-lead",
+ "content_hash": "c31957a45dd05481ab0a38d9390efbf8711041132c59e3b0fbe123b116a74f4b",
+ "created": "2026-01-04",
+ "defaults": [
+  "created: 2026-01-04 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "gate": "approve",
+ "id": "action.notify-owner",
+ "kind": "action",
+ "prerequisites": "The owner is named in the case and a lead has read the message.",
+ "reference_checks": [],
+ "replaces": "action.notify-owner@1",
+ "reversible": "no",
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Tell the owner of a system about a finding",
+ "valid_until": null,
+ "version": 2
+}

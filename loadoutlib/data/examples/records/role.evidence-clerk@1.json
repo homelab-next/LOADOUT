@@ -1,0 +1,28 @@
+{
+ "actions": [
+  "action.collect-evidence"
+ ],
+ "content_hash": "fe61dd69d824136c5977510dafb4af1311cdd302e728f5e37c2f394c3d43c751",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "framework_ref": null,
+ "gap_notes": [],
+ "id": "role.evidence-clerk",
+ "kind": "role",
+ "knowledge": [],
+ "loops": [],
+ "memories": [],
+ "purpose": "Collects evidence for a case and nothing else.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [],
+ "title": "Evidence clerk",
+ "tools": [],
+ "version": 1
+}

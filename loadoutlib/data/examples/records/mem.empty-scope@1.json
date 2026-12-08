@@ -1,0 +1,25 @@
+{
+ "content_hash": "9d6fc3fcdeed6984348eda9f2f8c4dc6a3e7d37243e6b423fdd5fb62398ecdbc",
+ "created": "2026-01-05",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "memory names no scope"
+ ],
+ "id": "mem.empty-scope",
+ "kind": "memory",
+ "memory_kind": "correction",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "scope": [],
+ "source": "invented",
+ "tags": [],
+ "text": "A correction that names no reader.",
+ "title": "A memory nobody may read",
+ "version": 1
+}

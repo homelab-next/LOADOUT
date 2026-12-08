@@ -1,0 +1,20 @@
+{
+ "content_hash": "43a9ba7f2fe136e809f7df637f9cc8a86c78a7dd5e78616805d2cf82709e312c",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "kind not in the known list, kept as unknown"
+ ],
+ "id": "unknown.gadget",
+ "kind": "unknown",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "A record of a kind nobody listed",
+ "version": 1
+}

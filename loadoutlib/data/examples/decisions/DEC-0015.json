@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0015",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "util.summary-format",
+ "target_sha256": "aa6f29f23e5660d5eead4ab1561637548d5f530037981763a9a2692e6bbd8f07",
+ "target_version": 1
+}

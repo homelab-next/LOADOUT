@@ -1,0 +1,35 @@
+schema = "loadout-record/1"
+kind = "sop"
+id = "sop.evidence-collection"
+title = "Collect evidence for a case"
+review_date = "2026-06-01"
+
+[[steps]]
+name = "Write the scope down"
+text = "State which accounts and which period the case covers before anything is collected."
+references = []
+
+[[steps]]
+name = "Look for the behaviour"
+text = "Read the hunt plan for the behaviour and note which sources it names."
+references = ["hunt:T1003.001"]
+
+[[steps]]
+name = "Check the hardening state"
+text = "Read the hardening item for the control and note whether it was in place."
+references = ["harden:M1042"]
+
+[[steps]]
+name = "Look for an item that is not there"
+text = "Read the plan for the behaviour."
+references = ["hunt:T9999"]
+
+[[steps]]
+name = "Choose between two plans"
+text = "Two plans could apply: a person chooses."
+references = ["hunt:T1003.001 or T1055"]
+
+[[steps]]
+name = "Read the detection rule"
+text = "Read the rule that fired."
+references = ["detect:rule-12", "no colon here"]

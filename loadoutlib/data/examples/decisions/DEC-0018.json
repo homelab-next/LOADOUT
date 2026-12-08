@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-02-01",
+ "decision": "approve",
+ "id": "DEC-0018",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "action.mystery-step",
+ "target_sha256": "20dcff1a9086079c2c416c76d60ad3e9e394fb12655e4b4a8afec156b2c4a72e",
+ "target_version": 1
+}

@@ -1,0 +1,8 @@
+schema = "loadout-record/1"
+kind = "tool"
+id = "tool.notes-writer"
+title = "Notes writer"
+interface = "Takes a case and a note and adds the note to the case."
+action_effect = "changes"
+prerequisites = "Write access to the case."
+points_at = "scripts:notes-writer"

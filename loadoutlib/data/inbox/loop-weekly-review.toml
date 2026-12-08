@@ -1,0 +1,28 @@
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.weekly-review"
+title = "Review the week's cases"
+trigger = "The last working day of the week."
+automation_mode = "semi"
+
+[[steps]]
+name = "read the queue"
+action = "action.read-alert-queue"
+stop_condition = "The queue is read."
+
+[[steps]]
+name = "write the review note"
+action = "action.add-case-note"
+gate = "approve"
+stop_condition = "The note is saved."
+
+[[steps]]
+name = "set the priority of open cases"
+action = "action.update-ticket-priority"
+stop_condition = "Every open case has a priority."
+
+[[steps]]
+name = "compare with the hunt plan"
+action = "action.read-alert-queue"
+item = "hunt:T1055"
+stop_condition = "The comparison is written."

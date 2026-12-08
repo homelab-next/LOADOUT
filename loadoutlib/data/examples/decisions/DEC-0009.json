@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0009",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "role.triage-analyst",
+ "target_sha256": "e303bcf085b1dd76fe659298061a255b400d80e09a1993abd1e2d803b761b484",
+ "target_version": 1
+}

@@ -1,0 +1,4 @@
+schema = "loadout-record/1"
+kind = "gadget"
+id = "unknown.gadget"
+title = "A record of a kind nobody listed"

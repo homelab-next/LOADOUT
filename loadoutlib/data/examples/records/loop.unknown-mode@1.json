@@ -1,0 +1,37 @@
+{
+ "automation_mode": "manual",
+ "content_hash": "715db47b6877f798e6825083a3bfe893c61fcc870852d656fd9629fcbfde03b6",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)",
+  "automation_mode: manual (default)"
+ ],
+ "gap_notes": [
+  "automation_mode not in the known list, read as manual",
+  "loop states no trigger"
+ ],
+ "id": "loop.unknown-mode",
+ "kind": "loop",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "steps": [
+  {
+   "action": "action.read-alert-queue",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "read the queue",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The queue is read.",
+   "waits_for": ""
+  }
+ ],
+ "tags": [],
+ "title": "A loop with a mode nobody knows",
+ "trigger": "",
+ "version": 1
+}

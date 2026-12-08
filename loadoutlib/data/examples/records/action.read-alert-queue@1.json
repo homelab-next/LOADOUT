@@ -1,0 +1,24 @@
+{
+ "action_effect": "read-only",
+ "authority": "role.duty-lead",
+ "content_hash": "ef34b0b7e2e42bf06a461ee3345a3fad22f00d36d52c7c19cd9f2727f61f36f0",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "gate": "none",
+ "id": "action.read-alert-queue",
+ "kind": "action",
+ "prerequisites": "The reader holds read access to the queue.",
+ "reference_checks": [],
+ "replaces": null,
+ "reversible": "yes",
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Read the alert queue",
+ "valid_until": null,
+ "version": 1
+}

@@ -1,0 +1,27 @@
+{
+ "content_hash": "7de1f81e882242316beb2de275b30864ecefc37a8fce6bc0610446ab0c2ce61c",
+ "created": "2026-01-05",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [
+  "memory_kind not in the known list, kept as written"
+ ],
+ "id": "mem.hunch",
+ "kind": "memory",
+ "memory_kind": "hunch",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "scope": [
+  "role.triage-analyst"
+ ],
+ "source": "invented",
+ "tags": [],
+ "text": "Mondays are quieter.",
+ "title": "A memory of a kind nobody listed",
+ "version": 1
+}

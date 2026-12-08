@@ -1,0 +1,78 @@
+{
+ "automation_mode": "semi",
+ "content_hash": "84f8269dc97ab531bad6f2719c783c87ca4860802972b2a82d6ae804d11c8fee",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "loop.weekly-review",
+ "kind": "loop",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "47faab0d7136cecb160ab0cca9683738a5ba10fa6545d7ed727d35a075b02bbf",
+    "library": "hunt",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "9a8b7c6d5e4f30211203f4e5d6c7b8a99a8b7c6d5e4f30211203f4e5d6c7b8a9",
+   "reason": null,
+   "ref": "hunt:T1055"
+  }
+ ],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "steps": [
+  {
+   "action": "action.read-alert-queue",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "read the queue",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The queue is read.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.add-case-note",
+   "gate": "approve",
+   "inputs": "",
+   "item": null,
+   "name": "write the review note",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The note is saved.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.update-ticket-priority",
+   "gate": null,
+   "inputs": "",
+   "item": null,
+   "name": "set the priority of open cases",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "Every open case has a priority.",
+   "waits_for": ""
+  },
+  {
+   "action": "action.read-alert-queue",
+   "gate": null,
+   "inputs": "",
+   "item": "hunt:T1055",
+   "name": "compare with the hunt plan",
+   "outputs": "",
+   "sop": null,
+   "stop_condition": "The comparison is written.",
+   "waits_for": ""
+  }
+ ],
+ "tags": [],
+ "title": "Review the week's cases",
+ "trigger": "The last working day of the week.",
+ "version": 1
+}

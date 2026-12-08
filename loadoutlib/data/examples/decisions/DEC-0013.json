@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0013",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "know.alert-fatigue",
+ "target_sha256": "f22385431c41f3e9072c28ecf33d3e8fc3ff2dd149af15947fd197fa91516dd9",
+ "target_version": 1
+}

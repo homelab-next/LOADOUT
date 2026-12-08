@@ -1,0 +1,7 @@
+schema = "loadout-record/1"
+kind = "skill"
+id = "skill.log-reading"
+title = "Reading logs"
+needs = "Read access to the logs of the systems in scope."
+tools = ["tool.queue-reader", "tool.not-yet-written"]
+knowledge = ["know.alert-fatigue"]

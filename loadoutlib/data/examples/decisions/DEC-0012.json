@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0012",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "skill.log-reading",
+ "target_sha256": "a578ab9f05922af1b14e666cdfec139a120935efd351c7f98f11ee84a4795a2f",
+ "target_version": 1
+}

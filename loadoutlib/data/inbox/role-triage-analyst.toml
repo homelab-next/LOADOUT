@@ -1,0 +1,13 @@
+schema = "loadout-record/1"
+kind = "role"
+id = "role.triage-analyst"
+title = "Triage analyst"
+purpose = "Reads new alerts, collects evidence and passes cases to an owner."
+actions = ["action.read-alert-queue", "action.collect-evidence", "action.add-case-note", "action.update-ticket-priority",
+           "action.remove-access-grant", "action.notify-owner", "action.mystery-step", "action.not-yet-written"]
+loops = ["loop.triage-cycle", "loop.weekly-review", "loop.unknown-mode", "loop.not-yet-written"]
+skills = ["skill.log-reading", "skill.not-yet-written"]
+tools = ["tool.queue-reader", "tool.no-pointer", "tool.not-yet-written"]
+knowledge = ["know.alert-fatigue", "know.not-yet-written"]
+memories = ["mem.short-notes", "mem.weekend-rota", "mem.empty-scope", "mem.not-yet-written", "mem.other-role"]
+framework_ref = "FW-0001"

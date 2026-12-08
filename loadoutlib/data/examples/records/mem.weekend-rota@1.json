@@ -1,0 +1,25 @@
+{
+ "content_hash": "a2429297b59f6d8a9cb8f04d40ae0e798964f54760225be25e0595f14935cf80",
+ "created": "2026-01-05",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "mem.weekend-rota",
+ "kind": "memory",
+ "memory_kind": "fact",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "scope": [
+  "loop.weekly-review"
+ ],
+ "source": "invented",
+ "tags": [],
+ "text": "The weekend rota was added in the spring.",
+ "title": "Weekend rota",
+ "version": 1
+}

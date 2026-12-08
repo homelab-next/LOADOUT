@@ -1,0 +1,21 @@
+{
+ "check_routine": "A reader other than the author can say what happens next after reading it once.",
+ "content_hash": "8ec4b144d4800f1736b54d2eab854e33a89d429c74352ec7062a297bd0f77cdd",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "description": "A case summary has four short parts: what happened, what is known, what is not known, and what happens next.",
+ "format": "four-part summary",
+ "gap_notes": [],
+ "id": "util.summary-format",
+ "kind": "utility",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "The shape of a case summary",
+ "version": 1
+}

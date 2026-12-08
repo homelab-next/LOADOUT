@@ -1,0 +1,25 @@
+{
+ "action_effect": "destructive",
+ "content_hash": "aafffa673f8957b92b1bb17d2b2d38acd1716d60abc58ecf3c2d9a280bca6fe5",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)",
+  "action_effect: destructive (default, unknown)"
+ ],
+ "gap_notes": [
+  "tool has no points_at"
+ ],
+ "id": "tool.no-pointer",
+ "interface": "Described in words only.",
+ "kind": "tool",
+ "points_at": null,
+ "prerequisites": "",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "A tool that points at nothing",
+ "version": 1
+}

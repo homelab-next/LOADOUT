@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0002",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "obj.faster-triage",
+ "target_sha256": "b190f7ea70b3a2205665e140ea95ac468522c9dbdb75ebe083a79a2dc23842a0",
+ "target_version": 1
+}

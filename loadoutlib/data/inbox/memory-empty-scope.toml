@@ -1,0 +1,7 @@
+schema = "loadout-record/1"
+kind = "memory"
+id = "mem.empty-scope"
+title = "A memory nobody may read"
+memory_kind = "correction"
+source = "invented"
+text = "A correction that names no reader."

@@ -1,0 +1,6 @@
+schema = "loadout-record/1"
+kind = "action"
+id = "action.mystery-step"
+title = "A step whose effect nobody wrote down"
+action_effect = "sideways"
+gate = "maybe"

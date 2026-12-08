@@ -1,0 +1,8 @@
+schema = "loadout-record/1"
+kind = "memory"
+id = "mem.hunch"
+title = "A memory of a kind nobody listed"
+memory_kind = "hunch"
+scope = ["role.triage-analyst"]
+source = "invented"
+text = "Mondays are quieter."

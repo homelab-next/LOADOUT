@@ -1,0 +1,29 @@
+{
+ "content_hash": "62a674bf2eb9be9be131cc64e2dc938c2ec0ece07def28010546c874cecf83b7",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)",
+  "references: not checked (no catalogue for goals)"
+ ],
+ "gap_notes": [],
+ "goals_ref": "goals:OBJ-0001",
+ "id": "obj.faster-triage",
+ "kind": "objective",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for goals",
+   "ref": "goals:OBJ-0001"
+  }
+ ],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "statement": "Every new alert is read, sorted and either closed with a note or passed to an owner within one working day.",
+ "tags": [],
+ "title": "Triage every new alert within the working day",
+ "version": 1
+}

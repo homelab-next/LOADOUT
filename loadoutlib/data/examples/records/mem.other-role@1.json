@@ -1,0 +1,25 @@
+{
+ "content_hash": "8b90f3b759a59802b9d0a7d46838a6bcc515ce98dc658bb1f1665574204b19da",
+ "created": "2026-01-05",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "mem.other-role",
+ "kind": "memory",
+ "memory_kind": "pointer",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "scope": [
+  "role.evidence-clerk"
+ ],
+ "source": "invented",
+ "tags": [],
+ "text": "See the evidence clerk's notes.",
+ "title": "A memory for another role",
+ "version": 1
+}

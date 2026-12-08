@@ -1,0 +1,24 @@
+{
+ "action_effect": "changes",
+ "authority": "role.duty-lead",
+ "content_hash": "c6b4c03cdc192f1e2235ba78413e7e38be9cb60a6e56ee0ceadc05719365177d",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "gate": "none",
+ "id": "action.bulk-close-tickets",
+ "kind": "action",
+ "prerequisites": "None stated.",
+ "reference_checks": [],
+ "replaces": null,
+ "reversible": "partly",
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Close every ticket older than a month",
+ "valid_until": null,
+ "version": 1
+}

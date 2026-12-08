@@ -1,0 +1,7 @@
+schema = "loadout-record/1"
+kind = "knowledge"
+id = "know.alert-fatigue"
+title = "Why too many alerts hide the important one"
+body_file = "alert-fatigue.md"
+source = "invented"
+date = "2026-01-10"

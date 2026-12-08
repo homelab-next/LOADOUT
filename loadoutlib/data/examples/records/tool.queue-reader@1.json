@@ -1,0 +1,34 @@
+{
+ "action_effect": "read-only",
+ "content_hash": "f4faa36c2177d0b7f75a38c34990ae7e463335fa9fea3196c47265f6a688b96c",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "tool.queue-reader",
+ "interface": "Takes a queue name and returns the new alerts in it, oldest first.",
+ "kind": "tool",
+ "points_at": "scripts:queue-reader@2",
+ "prerequisites": "Read access to the queue.",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "826c100c08026fedf30181ca286f8f94f32b4da051ca81ff2d1f947edab85584",
+    "library": "scripts",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+   "reason": null,
+   "ref": "scripts:queue-reader@2"
+  }
+ ],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Queue reader",
+ "version": 1
+}

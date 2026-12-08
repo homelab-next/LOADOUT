@@ -1,0 +1,68 @@
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.triage-cycle"
+title = "Triage the alert queue"
+trigger = "A new alert arrives, or the start of the working day."
+automation_mode = "auto"
+
+[[steps]]
+name = "read the queue"
+action = "action.read-alert-queue"
+outputs = "A list of new alerts."
+stop_condition = "The queue is empty."
+
+[[steps]]
+name = "collect evidence"
+action = "action.collect-evidence"
+sop = "sop.evidence-collection"
+inputs = "One alert."
+outputs = "Evidence attached to a case."
+stop_condition = "The scope of the case is covered."
+
+[[steps]]
+name = "write a case note"
+action = "action.add-case-note"
+stop_condition = "The note is saved."
+
+[[steps]]
+name = "set the priority"
+action = "action.update-ticket-priority"
+gate = "approve"
+waits_for = "A lead reads the evidence."
+stop_condition = "The priority is set."
+
+[[steps]]
+name = "remove the access grant"
+action = "action.remove-access-grant"
+waits_for = "Two people agree."
+stop_condition = "The grant is gone."
+
+[[steps]]
+name = "ask the owner"
+action = "action.notify-owner"
+stop_condition = "The owner answered."
+
+[[steps]]
+name = "try the mystery step"
+action = "action.mystery-step"
+stop_condition = "Nobody knows."
+
+[[steps]]
+name = "use an action nobody wrote"
+action = "action.not-yet-written"
+stop_condition = "Not known."
+
+[[steps]]
+name = "check the log"
+action = "action.read-alert-queue"
+gate = "sometimes"
+stop_condition = "The log is read."
+
+[[steps]]
+name = "follow the instruction alone"
+sop = "sop.evidence-collection"
+
+[[steps]]
+name = "follow an instruction nobody wrote"
+sop = "sop.not-yet-written"
+stop_condition = "Not known."

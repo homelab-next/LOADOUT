@@ -1,0 +1,24 @@
+{
+ "check_routine": null,
+ "content_hash": "b04e0b9c024816970ac9255ef7ec3cb75ab37e439f4dfa4130328481018e90c4",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "description": "",
+ "format": null,
+ "gap_notes": [
+  "title not stated",
+  "utility states no description"
+ ],
+ "id": "util.empty",
+ "kind": "utility",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "",
+ "version": 1
+}

@@ -1,0 +1,5 @@
+schema = "loadout-record/1"
+kind = "tool"
+id = "tool.no-pointer"
+title = "A tool that points at nothing"
+interface = "Described in words only."

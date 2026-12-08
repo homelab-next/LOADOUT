@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0010",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "role.evidence-clerk",
+ "target_sha256": "f8ab61fa9231ffb1970261b5ae113694427b78aad36c0351514506d5f666617a",
+ "target_version": 1
+}

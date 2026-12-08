@@ -1,0 +1,6 @@
+schema = "loadout-record/1"
+kind = "role"
+id = "role.evidence-clerk"
+title = "Evidence clerk"
+purpose = "Collects evidence for a case and nothing else."
+actions = ["action.collect-evidence"]

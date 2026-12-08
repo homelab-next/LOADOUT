@@ -1,0 +1,31 @@
+{
+ "action_effect": "destructive",
+ "authority": null,
+ "content_hash": "bbd8db199f04a2b493a4f522849a3d1026e57f2c5afeffa47379c682c7946fba",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)",
+  "action_effect: destructive (default, unknown)",
+  "gate: two-person (default, unknown)"
+ ],
+ "gap_notes": [
+  "action_effect not in the known list, read as destructive",
+  "gate not in the known list, read as two-person",
+  "action states no prerequisites",
+  "action names no authority"
+ ],
+ "gate": "two-person",
+ "id": "action.mystery-step",
+ "kind": "action",
+ "prerequisites": "",
+ "reference_checks": [],
+ "replaces": null,
+ "reversible": "unknown",
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "A step whose effect nobody wrote down",
+ "valid_until": null,
+ "version": 1
+}

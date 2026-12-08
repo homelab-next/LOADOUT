@@ -1,0 +1,8 @@
+schema = "loadout-record/1"
+kind = "memory"
+id = "mem.other-role"
+title = "A memory for another role"
+memory_kind = "pointer"
+scope = ["role.evidence-clerk"]
+source = "invented"
+text = "See the evidence clerk's notes."

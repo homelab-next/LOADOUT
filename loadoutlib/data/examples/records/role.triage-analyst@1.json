@@ -1,0 +1,56 @@
+{
+ "actions": [
+  "action.read-alert-queue",
+  "action.collect-evidence",
+  "action.add-case-note",
+  "action.update-ticket-priority",
+  "action.remove-access-grant",
+  "action.notify-owner",
+  "action.mystery-step",
+  "action.not-yet-written"
+ ],
+ "content_hash": "8993b7e3d559105416c2acfcb9c5b131d571ffe0bd5c7931dc5ded50aeb207e8",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "framework_ref": "FW-0001",
+ "gap_notes": [],
+ "id": "role.triage-analyst",
+ "kind": "role",
+ "knowledge": [
+  "know.alert-fatigue",
+  "know.not-yet-written"
+ ],
+ "loops": [
+  "loop.triage-cycle",
+  "loop.weekly-review",
+  "loop.unknown-mode",
+  "loop.not-yet-written"
+ ],
+ "memories": [
+  "mem.short-notes",
+  "mem.weekend-rota",
+  "mem.empty-scope",
+  "mem.not-yet-written",
+  "mem.other-role"
+ ],
+ "purpose": "Reads new alerts, collects evidence and passes cases to an owner.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [
+  "skill.log-reading",
+  "skill.not-yet-written"
+ ],
+ "tags": [],
+ "title": "Triage analyst",
+ "tools": [
+  "tool.queue-reader",
+  "tool.no-pointer",
+  "tool.not-yet-written"
+ ],
+ "version": 1
+}

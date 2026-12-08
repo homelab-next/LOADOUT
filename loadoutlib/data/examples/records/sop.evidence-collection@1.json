@@ -1,0 +1,117 @@
+{
+ "content_hash": "37628106a7133811967da774989bdf25cd1b16cd29466bea28096be242bcad0a",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)",
+  "references: not checked (no catalogue for detect)",
+  "references: not checked (an entry is not of the form <token>:<id>)"
+ ],
+ "gap_notes": [
+  "names no item of the hunt catalogue",
+  "names 2 items of the hunt catalogue: a person must choose"
+ ],
+ "id": "sop.evidence-collection",
+ "kind": "sop",
+ "reference_checks": [
+  {
+   "catalogue": {
+    "content_sha256": "47faab0d7136cecb160ab0cca9683738a5ba10fa6545d7ed727d35a075b02bbf",
+    "library": "hunt",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "5f0c1d2e3a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f",
+   "reason": null,
+   "ref": "hunt:T1003.001"
+  },
+  {
+   "catalogue": {
+    "content_sha256": "9bce87301d4b97d4893d9f9f4dfba738c6d4d0570f08ec2ec17fcdd3da5e289f",
+    "library": "harden",
+    "version": "0.1.0"
+   },
+   "checked": true,
+   "item_sha256": "a1f3b54bb1cd0184225ed85a50c3000a0a4711e9fdc7a8e272595508ad892130",
+   "reason": null,
+   "ref": "harden:M1042"
+  },
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "names no item of the hunt catalogue",
+   "ref": "hunt:T9999"
+  },
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "names 2 items of the hunt catalogue: a person must choose",
+   "ref": "hunt:T1003.001 or T1055"
+  },
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for detect",
+   "ref": "detect:rule-12"
+  },
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "an entry is not of the form <token>:<id>",
+   "ref": "no colon here"
+  }
+ ],
+ "replaces": null,
+ "review_date": "2026-06-01",
+ "schema": "loadout-record/1",
+ "steps": [
+  {
+   "name": "Write the scope down",
+   "references": [],
+   "text": "State which accounts and which period the case covers before anything is collected."
+  },
+  {
+   "name": "Look for the behaviour",
+   "references": [
+    "hunt:T1003.001"
+   ],
+   "text": "Read the hunt plan for the behaviour and note which sources it names."
+  },
+  {
+   "name": "Check the hardening state",
+   "references": [
+    "harden:M1042"
+   ],
+   "text": "Read the hardening item for the control and note whether it was in place."
+  },
+  {
+   "name": "Look for an item that is not there",
+   "references": [
+    "hunt:T9999"
+   ],
+   "text": "Read the plan for the behaviour."
+  },
+  {
+   "name": "Choose between two plans",
+   "references": [
+    "hunt:T1003.001 or T1055"
+   ],
+   "text": "Two plans could apply: a person chooses."
+  },
+  {
+   "name": "Read the detection rule",
+   "references": [
+    "detect:rule-12",
+    "no colon here"
+   ],
+   "text": "Read the rule that fired."
+  }
+ ],
+ "tags": [],
+ "title": "Collect evidence for a case",
+ "version": 1
+}

@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0004",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "action.collect-evidence",
+ "target_sha256": "7966283905a2ea1a3ea1a48fb832af86b7f70c6cfdf4cc0d8e420c359d5f6e36",
+ "target_version": 1
+}

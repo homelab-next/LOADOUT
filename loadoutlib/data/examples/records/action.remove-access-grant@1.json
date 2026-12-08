@@ -1,0 +1,33 @@
+{
+ "action_effect": "destructive",
+ "authority": "goals:AUT-0007",
+ "content_hash": "07c51ba070355d701bb9c1e44324d2c863a5f4708be53901d3664a46ae422273",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)",
+  "references: not checked (no catalogue for goals)"
+ ],
+ "gap_notes": [],
+ "gate": "two-person",
+ "id": "action.remove-access-grant",
+ "kind": "action",
+ "prerequisites": "Two people have read the case and agree the grant is not needed.",
+ "reference_checks": [
+  {
+   "catalogue": null,
+   "checked": false,
+   "item_sha256": null,
+   "reason": "no catalogue for goals",
+   "ref": "goals:AUT-0007"
+  }
+ ],
+ "replaces": null,
+ "reversible": "no",
+ "review_date": "2026-06-01",
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Remove an access grant from an account",
+ "valid_until": "2026-09-30",
+ "version": 1
+}

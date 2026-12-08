@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0011",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "persona.calm-triager",
+ "target_sha256": "58639846d8591836bb1a8a11e2730c74f7351abbdc510c5f113d91d6fa103c5e",
+ "target_version": 1
+}

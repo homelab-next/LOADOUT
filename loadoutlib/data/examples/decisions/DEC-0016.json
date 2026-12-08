@@ -1,0 +1,11 @@
+{
+ "by": "A. Lead",
+ "date": "2026-01-06",
+ "decision": "approve",
+ "id": "DEC-0016",
+ "reason": null,
+ "schema": "loadout-decision/1",
+ "target": "mem.short-notes",
+ "target_sha256": "c049972b60411d56758d5169bf448dfc0e9ac67827b72439d41f1d784295e0d5",
+ "target_version": 1
+}
