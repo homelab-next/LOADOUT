@@ -24,7 +24,7 @@ import unicodedata
 from . import contract, norm, store as store_module, text, write
 from .canon import dumps, sha256
 from .files import Unreadable, read_file
-from .model import (BODY_BYTES, COMMON, DECISION, DECISION_WORDS, FILES_CAP, GAP, GAP_NOTES_CAP, INTAKE_FILES_CAP, KINDS, NOTE_CAP,
+from .model import (BODY_BYTES, COMMON, DECISION, DECISION_WORDS, FILES_CAP, GAP, GAP_FIELD, GAP_NOTES_CAP, INTAKE_FILES_CAP, KINDS, NOTE_CAP,
                     OWN, RECORD, REF_DEFAULT, REF_GAP, REF_REASON, ROWS_CAP, UNKNOWN)
 from .snapshot import matches, split_reference
 
@@ -208,8 +208,12 @@ def make_record(row, snaps, date, directory):
     cuts = []
     for item in reading.cuts:
         m = re.fullmatch(r"([0-9]+) (\w+)", item)
+        t = re.fullmatch(r"(\w+) ([0-9]+)", item)
         if m:
             cuts.append(f"cut: {m.group(1)} {m.group(2)} not stored")
+        elif t:
+            cuts.append(GAP_FIELD["cut_text"].format(f=t.group(1), cap=t.group(2)))
+    cuts = list(dict.fromkeys(cuts))
     if dropped:
         cuts.append(f"cut: {dropped} gap notes not stored")
     f.update({"schema": RECORD, "id": ident, "kind": kind, "gap_notes": kept,

@@ -97,8 +97,8 @@ class Reading:
         if text.hides(value):
             self._gap("invisible", f=field)
         if cut:
-            self.cuts.append(field)
-            self._gap("cut_text", f=field)
+            self.cuts.append(f"{field} {cap}")
+            self._gap("cut_text", f=field, cap=cap)
         return line or None
 
     def date(self, field):
@@ -171,8 +171,8 @@ class Reading:
             if text.hides(entry):
                 self._gap("invisible", f=field)
             if cut:
-                self.cuts.append(field)
-                self._gap("cut_text", f=field)
+                self.cuts.append(f"{field} {entry_cap}")
+                self._gap("cut_text", f=field, cap=entry_cap)
             if line:
                 out.append(line)
         if left:

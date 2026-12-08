@@ -117,7 +117,7 @@ GAP_FIELD = {
     "not_text": "wrong type: {f} is not a text, read as missing",
     "not_list": "wrong type: {f} is not a list, read as empty",
     "invisible": "{f}: invisible or control characters were removed",
-    "cut_text": "cut: {f} is longer than 1000 characters",
+    "cut_text": "cut: {f} is longer than {cap} characters",
     "bad_entries": "{f}: entries that are not texts were left out",
     "not_table": "wrong type: {f} is not a table, read as missing",
 }

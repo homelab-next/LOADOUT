@@ -116,8 +116,8 @@ def _vocabulary():
     pinned |= {"library-answer/1", "library-describe/1", "library-catalogue/1"}
     pinned |= set(model.NOTES.values()) | set(model.DEFAULT_ROWS.values())
     fields = (*model.COMMON, *(k for keys in model.OWN.values() for k in keys), *model.STEP_KEYS, "steps", "item")
-    pinned |= {row.format(x="x", name="x", d="2026-01-01", f="x") for row in model.GAP.values()}
-    pinned |= {row.format(f=field) for row in model.GAP_FIELD.values() for field in fields}
+    pinned |= {row.format(x="x", name="x", d="2026-01-01", f="x", cap=1000) for row in model.GAP.values()}
+    pinned |= {row.format(f=field, cap=cap) for row in model.GAP_FIELD.values() for field in fields for cap in (100, 200, 1000)}
     pinned |= {row.format(t=t, n=n) for row in model.REF_GAP.values() for t in model.LIBRARIES for n in range(2, 22)}
     pinned |= {row.format(t=t) for row in model.REF_DEFAULT.values() for t in model.LIBRARIES}
     return frozenset(pinned)

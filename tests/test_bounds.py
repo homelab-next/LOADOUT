@@ -38,14 +38,18 @@ class Caps(unittest.TestCase):
     def test_a_text_of_1000_characters_is_whole_and_1001_is_cut_and_noted(self):
         code, found, f = self.one({"prerequisites": "a" * 1000})
         self.assertEqual((len(f["prerequisites"]), "cut: prerequisites is longer than 1000 characters" in f["gap_notes"]), (1000, False))
+        self.assertEqual((code, found["cut"]), (0, False))
         code, found, f = self.one({"prerequisites": "a" * 1001})
         self.assertEqual((len(f["prerequisites"]), "cut: prerequisites is longer than 1000 characters" in f["gap_notes"]), (1000, True))
+        self.assertEqual((code, found["cut"], found["data"]["more"]), (3, True, 1))
+        self.assertIn("cut: prerequisites is longer than 1000 characters", found["notes"])
         code, found, f = self.one({"prerequisites": "a" * 10 ** 6})
-        self.assertEqual((len(f["prerequisites"]), code), (1000, 0))
+        self.assertEqual((len(f["prerequisites"]), code), (1000, 3))
 
     def test_a_title_a_list_entry_and_a_gap_note_are_held_to_one_printable_line(self):
-        code, _, f = self.one({"title": "t" * 5000, "tags": ["x" * 5000]})
-        self.assertEqual((len(f["title"]), len(f["tags"][0])), (1000, 200))
+        code, found, f = self.one({"title": "t" * 5000, "tags": ["x" * 5000]})
+        self.assertEqual((len(f["title"]), len(f["tags"][0]), code), (1000, 200, 3))
+        self.assertIn("cut: tags is longer than 200 characters", found["notes"])
 
     def test_steps_50_and_51(self):
         files, data = tmp(self), tmp(self)
