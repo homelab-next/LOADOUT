@@ -8,7 +8,7 @@ text, the IDs, the derived states and the caution tables are all stated again he
     derive_states(path)                          -> {"<id>@<version>": state}
     derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None) -> dict
     check_answer(document, path, as_of=None, catalogues=()) -> problems
-    check_kit(document, path, catalogues=(), overlay_gates=None) -> problems
+    check_kit(document, path, catalogues=(), overlay_gates=None, loop=None) -> problems
     python3 -m loadoutlib.lint --data DIR [--catalogue FILE]... [--as-of D] [--json]
 
 A problem is a break of something the design or a family ruling says plainly. A note is a point the design leaves open, an
