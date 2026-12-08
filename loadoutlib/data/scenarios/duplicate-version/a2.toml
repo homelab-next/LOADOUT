@@ -1,0 +1,7 @@
+schema = "loadout-record/1"
+kind = "action"
+id = "action.look"
+version = 2
+title = "Look again"
+action_effect = "read-only"
+gate = "approve"

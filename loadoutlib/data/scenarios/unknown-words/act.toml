@@ -1,0 +1,6 @@
+schema = "loadout-record/1"
+kind = "action"
+id = "action.odd"
+title = "Odd"
+action_effect = "sideways"
+gate = "maybe"

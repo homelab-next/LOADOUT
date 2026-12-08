@@ -1,0 +1,5 @@
+schema = "loadout-record/1"
+kind = "utility"
+id = "util.fine"
+title = "Fine"
+description = "A fine helper."

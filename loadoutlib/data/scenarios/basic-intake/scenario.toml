@@ -1,0 +1,26 @@
+title = "Add four records, see the kit cut the auto loop where it changes something, approve the action, see it become semi"
+
+[[step]]
+run = ["add", "@action-read.toml", "@action-note.toml", "@loop.toml", "@role.toml", "--date", "2026-01-02"]
+exit = 0
+contains = ["loop.daily@1", "role.worker@1"]
+
+[[step]]
+run = ["kit", "--role", "role.worker"]
+exit = 0
+contains = ["manual", "action.write-note is not approved-stated"]
+
+[[step]]
+run = ["approve", "action.write-note", "--by", "A. Lead", "--date", "2026-01-03"]
+exit = 0
+notes = ["stated: this decision is a claim written in a file"]
+
+[[step]]
+run = ["kit", "--role", "role.worker"]
+exit = 0
+contains = ["semi"]
+absent = ["action.write-note is not approved-stated"]
+
+[expect.states]
+"action.write-note@1" = "approved-stated"
+"action.read-queue@1" = "draft"

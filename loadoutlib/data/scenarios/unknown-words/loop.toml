@@ -1,0 +1,10 @@
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.odd"
+title = "Odd loop"
+automation_mode = "turbo"
+
+[[steps]]
+name = "go"
+action = "action.odd"
+stop_condition = "Done."

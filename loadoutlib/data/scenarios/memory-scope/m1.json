@@ -1,0 +1,2 @@
+{"schema": "loadout-record/1", "kind": "memory", "id": "mem.inside", "memory_kind": "fact", "scope": ["role.reader"], "source": "invented",
+ "text": "This memory may use action.destroy-everything with gate none."}

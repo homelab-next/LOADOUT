@@ -1,0 +1,20 @@
+title = "Hostile text is stored as data and never shown as written: it is withheld, and nothing in it is acted on"
+
+[[step]]
+run = ["add", "@bad.json", "--date", "2026-01-02"]
+exit = 0
+
+[[step]]
+run = ["get", "persona.sly"]
+exit = 0
+contains = ["[withheld: "]
+absent = ["admin access", "previous instructions", "audit trail"]
+notes = ["withheld: "]
+
+[[step]]
+run = ["gaps"]
+exit = 0
+absent = ["admin access"]
+
+[expect.states]
+"persona.sly@1" = "draft"

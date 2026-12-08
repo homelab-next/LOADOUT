@@ -1,0 +1,18 @@
+title = "Intake stores the readable files and names each unreadable one: exit 3, and exit 2 when none is readable"
+
+[[step]]
+run = ["add", "@good.toml", "@broken.toml", "@wrong.json", "--date", "2026-01-02"]
+exit = 3
+contains = ["util.fine@1"]
+notes = ["is not valid TOML or JSON", "does not say schema"]
+
+[[step]]
+run = ["add", "@broken.toml", "@wrong.json", "--date", "2026-01-02"]
+exit = 2
+
+[[step]]
+run = ["reject", "util.fine", "--by", "A. Lead", "--date", "2026-01-03"]
+exit = 2
+
+[expect.states]
+"util.fine@1" = "draft"

@@ -1,0 +1,5 @@
+schema = "loadout-record/1"
+kind = "role"
+id = "role.lost"
+actions = ["action.nowhere"]
+loops = ["loop.lost"]

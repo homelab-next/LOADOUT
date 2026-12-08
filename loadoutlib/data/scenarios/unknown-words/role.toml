@@ -1,0 +1,5 @@
+schema = "loadout-record/1"
+kind = "role"
+id = "role.odd"
+actions = ["action.odd"]
+loops = ["loop.odd"]

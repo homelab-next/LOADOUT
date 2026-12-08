@@ -1,0 +1,8 @@
+schema = "loadout-record/1"
+kind = "action"
+id = "action.read-queue"
+title = "Read the queue"
+action_effect = "read-only"
+gate = "none"
+authority = "role.lead"
+prerequisites = "Read access."

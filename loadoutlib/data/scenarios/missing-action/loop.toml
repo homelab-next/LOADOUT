@@ -1,0 +1,14 @@
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.lost"
+title = "A loop with a step whose action is not stored"
+automation_mode = "auto"
+
+[[steps]]
+name = "act"
+action = "action.nowhere"
+stop_condition = "Done."
+
+[[steps]]
+name = "wait"
+action = "action.nowhere"

@@ -1,0 +1,6 @@
+schema = "loadout-record/1"
+kind = "action"
+id = "action.look"
+title = "Look"
+action_effect = "read-only"
+gate = "none"

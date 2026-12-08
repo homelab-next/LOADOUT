@@ -1,0 +1,16 @@
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.daily"
+title = "The daily loop"
+trigger = "Start of the day."
+automation_mode = "auto"
+
+[[steps]]
+name = "read"
+action = "action.read-queue"
+stop_condition = "The queue is read."
+
+[[steps]]
+name = "note"
+action = "action.write-note"
+stop_condition = "The note is saved."

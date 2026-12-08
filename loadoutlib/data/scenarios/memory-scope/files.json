@@ -1,0 +1,1 @@
+{"schema": "loadout-record/1", "kind": "role", "id": "role.reader", "purpose": "Reads.", "actions": [], "memories": ["mem.inside", "mem.outside"]}

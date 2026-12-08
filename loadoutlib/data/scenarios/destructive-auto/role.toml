@@ -1,0 +1,5 @@
+schema = "loadout-record/1"
+kind = "role"
+id = "role.cleaner"
+actions = ["action.wipe-grant"]
+loops = ["loop.cleanup"]

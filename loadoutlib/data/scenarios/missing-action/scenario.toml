@@ -1,0 +1,16 @@
+title = "A missing action record is a gap, never an error: the step is manual and two-person"
+
+[[step]]
+run = ["add", "@loop.toml", "@role.toml", "--date", "2026-01-02"]
+exit = 0
+
+[[step]]
+run = ["kit", "--role", "role.lost"]
+exit = 3
+contains = ["step act names action action.nowhere but no action record is stored", "step wait has no stop condition",
+            "role role.lost uses action action.nowhere but no action record defines it"]
+
+[[step]]
+run = ["gaps"]
+exit = 0
+contains = ["step act names action action.nowhere but no action record is stored"]

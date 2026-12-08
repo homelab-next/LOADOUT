@@ -1,0 +1,7 @@
+schema = "loadout-record/1"
+kind = "role"
+id = "role.worker"
+title = "Worker"
+purpose = "Does the daily loop."
+actions = ["action.read-queue", "action.write-note"]
+loops = ["loop.daily"]

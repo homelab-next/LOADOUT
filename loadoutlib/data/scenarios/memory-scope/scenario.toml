@@ -1,0 +1,11 @@
+title = "A memory in scope is carried and never grants an action; one out of scope is left out with a gap"
+
+[[step]]
+run = ["add", "@files.json", "@m1.json", "@m2.json", "--date", "2026-01-02"]
+exit = 0
+
+[[step]]
+run = ["kit", "--role", "role.reader"]
+exit = 0
+contains = ["mem.inside", "memories", "its scope does not include the role or a loop of the kit"]
+absent = ["\"actions\": [{"]

@@ -1,0 +1,8 @@
+schema = "loadout-record/1"
+kind = "action"
+id = "action.wipe-grant"
+title = "Remove a grant"
+action_effect = "destructive"
+gate = "none"
+authority = "role.lead"
+prerequisites = "Two people agree."

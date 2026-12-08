@@ -1,0 +1,10 @@
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.cleanup"
+title = "Clean up"
+automation_mode = "auto"
+
+[[steps]]
+name = "remove"
+action = "action.wipe-grant"
+stop_condition = "Done."

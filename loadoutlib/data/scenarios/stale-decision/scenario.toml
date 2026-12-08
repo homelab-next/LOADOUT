@@ -1,0 +1,28 @@
+title = "A hand edit of an approved record makes the decision stale: it counts for nothing and is served with a note"
+
+[[step]]
+run = ["add", "@a.toml", "--date", "2026-01-02"]
+exit = 0
+
+[[step]]
+run = ["approve", "action.look", "--by", "A. Lead", "--date", "2026-01-03"]
+exit = 0
+
+[[step]]
+edit = { file = "records/action.look@1.json", old = "\"gate\": \"none\"", new = "\"gate\": \"two-person\"" }
+
+[[step]]
+run = ["get", "action.look"]
+exit = 3
+notes = ["stale: the decision was written against a different version of the record"]
+
+[[step]]
+run = ["get", "DEC-0001"]
+exit = 3
+contains = ["stale"]
+
+[expect.states]
+"action.look@1" = "draft"
+
+[expect.standing]
+"DEC-0001" = "stale"

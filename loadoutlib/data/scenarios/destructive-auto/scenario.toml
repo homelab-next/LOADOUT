@@ -1,0 +1,18 @@
+title = "A destructive action is never auto, even when a person has approved it, and a gate of none stays none"
+
+[[step]]
+run = ["add", "@act.toml", "@loop.toml", "@role.toml", "--date", "2026-01-02"]
+exit = 0
+
+[[step]]
+run = ["approve", "action.wipe-grant", "--by", "A. Lead", "--date", "2026-01-03"]
+exit = 0
+
+[[step]]
+run = ["kit", "--role", "role.cleaner"]
+exit = 0
+contains = ["manual"]
+absent = ["\"effective_mode\": \"auto\""]
+
+[expect.states]
+"action.wipe-grant@1" = "approved-stated"

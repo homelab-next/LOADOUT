@@ -1,0 +1,32 @@
+title = "A record is written once: the same version again is refused, a new version supersedes the old"
+
+[[step]]
+run = ["add", "@a1.toml", "--date", "2026-01-02"]
+exit = 0
+
+[[step]]
+run = ["approve", "action.look@1", "--by", "A. Lead", "--date", "2026-01-03"]
+exit = 0
+
+[[step]]
+run = ["add", "@a1.toml", "--date", "2026-01-04"]
+exit = 1
+contains = ["is already stored"]
+
+[[step]]
+run = ["add", "@a2.toml", "--date", "2026-01-05"]
+exit = 0
+
+[[step]]
+run = ["approve", "action.look@1", "--by", "A. Lead", "--date", "2026-01-06"]
+exit = 1
+contains = ["superseded"]
+
+[[step]]
+run = ["get", "action.look@1"]
+exit = 0
+contains = ["superseded"]
+
+[expect.states]
+"action.look@1" = "superseded"
+"action.look@2" = "draft"

@@ -1,0 +1,19 @@
+title = "Unknown words are kept with the cautious default: destructive, two-person, manual"
+
+[[step]]
+run = ["add", "@act.toml", "@loop.toml", "@role.toml", "--date", "2026-01-02"]
+exit = 0
+
+[[step]]
+run = ["action_effect", "action.odd"]
+exit = 0
+contains = ["destructive", "two-person"]
+
+[[step]]
+run = ["kit", "--role", "role.odd"]
+exit = 0
+contains = ["two-person", "manual"]
+absent = ["\"effective_mode\": \"auto\"", "\"effective_mode\": \"semi\""]
+
+[expect.states]
+"action.odd@1" = "draft"
