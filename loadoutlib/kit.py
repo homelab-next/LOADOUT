@@ -10,14 +10,14 @@ import re
 
 from . import __version__, answer as view, snapshot, text
 from .library import Refusal
-from .model import GAP, KIT, TOKEN
+from .model import GAP, KIT, NOTES, TOKEN
 from .rules import effective_gate, effective_mode, read_effect, read_gate, read_mode
 
 LISTS = (("actions", "action"), ("loops", "loop"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
          ("memories", "memory"))
 STANDARD_NOTE = ("a kit is a description: LOADOUT runs nothing, the host decides and may only be stricter; a memory or a persona "
                  "never grants an action, an authority or a gate")
-STATED_NOTE = "approved-stated is a claim written in a file by someone who typed a name, not an authenticated record"
+STATED_NOTE = NOTES["stated"]
 NOT_CHECKED = "review dates and authority limits were not checked: no --as-of date was given"
 # the stored gap notes the kit states in its own, longer words (with the ID) instead
 _COMPUTED = (GAP["points_at"], GAP["scope"])

@@ -239,7 +239,8 @@ def hash_(library, ident, snaps=None):
     else:
         data = {"id": found.rid, "kind": found.kind, "version": found.version, "content_hash": found.sha,
                 "sha256": found.bind, "state": library.derived.state[found.rid]}
-    return contract.answer("hash", data, notes=_notes(library), private=library.private), \
+    notes = [NOTES["stated"]] if data["state"] in ("approved-stated", "rejected-stated") else []
+    return contract.answer("hash", data, notes=_notes(library, notes), private=library.private), \
         library.incomplete() or library.overlay.problem
 
 
@@ -258,6 +259,8 @@ def action_effect(library, ident, snaps=None):
         notes.append(f"{found.id} is a {found.kind} and has no action_effect: it is read as destructive")
     data = {"id": found.rid, "action_effect": effect, "reversible": f.get("reversible"), "gate": gate,
             "state": library.derived.state[found.rid]}
+    if data["state"] in ("approved-stated", "rejected-stated"):
+        notes.append(NOTES["stated"])
     return contract.answer("action_effect", data, notes=_notes(library, notes), private=library.private), \
         library.incomplete() or library.overlay.problem
 

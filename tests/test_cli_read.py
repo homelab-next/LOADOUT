@@ -141,6 +141,13 @@ class Others(unittest.TestCase):
         self.assertTrue(any("has no action_effect" in n for n in found["notes"]))
         self.assertEqual(inproc(["action_effect", "DEC-0001"])[0], 2)
 
+    def test_a_stated_state_is_never_shown_without_saying_it_is_a_claim(self):
+        claim = "stated: this decision is a claim written in a file, not an authenticated record"
+        for argv in (["hash", "action.collect-evidence"], ["action_effect", "action.collect-evidence"],
+                     ["get", "action.collect-evidence"], ["list", "--status", "approved-stated"], ["gaps"],
+                     ["kit", "--role", "role.evidence-clerk"]):
+            self.assertIn(claim, " ".join(inproc(argv)[1]["notes"]) , argv)
+
     def test_template_reads_no_data_folder_and_each_kind_round_trips_through_add(self):
         from loadoutlib.model import KINDS
         for kind in KINDS:

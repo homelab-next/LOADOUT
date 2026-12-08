@@ -235,7 +235,7 @@ class Carries(unittest.TestCase):
     def test_a_stated_approval_is_said_to_be_a_claim(self):
         a = action()
         root = put(tmp(self), a, role(actions=["action.look"]), decision(1, a))
-        self.assertTrue(any("approved-stated is a claim written in a file" in n for n in kit(root)[1]["notes"]))
+        self.assertTrue(any("a claim written in a file" in n for n in kit(root)[1]["notes"]))
 
     def test_the_same_bytes_every_time(self):
         root = self.build()
