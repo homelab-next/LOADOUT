@@ -1,0 +1,44 @@
+# An invented loop that also carries the step keys the family's hub reads: id, phase, hand_in, arguments, doer, needs_back, ask, next.
+# A doer shape is a request to whoever runs the loop; LOADOUT starts nothing. No step here names a command or a path.
+schema = "loadout-record/1"
+kind = "loop"
+id = "loop.hub-weekly-plan"
+title = "Plan the week's reviews, then learn from them"
+trigger = "The first working day of the week."
+automation_mode = "manual"
+
+[[steps]]
+name = "set the goals"
+id = "goals-1"
+phase = "goals"
+hand_in = ["own-latest", "inputs:lines", "latest:learn"]
+arguments = ["--period", "the coming week"]
+doer = { role = "role.triage-analyst", shape = "single-agent" }
+needs_back = []
+next = ["plans-1"]
+action = "action.read-alert-queue"
+stop_condition = "The goals are written down."
+
+[[steps]]
+name = "make the plan"
+id = "plans-1"
+phase = "plans"
+hand_in = ["own-latest", "latest:goals", "catalogues:*", "records:outcomes", "ledger:latest"]
+doer = { role = "role.triage-analyst", shape = "person" }
+needs_back = ["outcomes"]
+ask = { path = true }
+next = ["learn-1"]
+action = "action.read-alert-queue"
+waits_for = "Every step of the plan has an outcome, or a reason there is none."
+stop_condition = "The plan is written down."
+
+[[steps]]
+name = "learn from the week"
+id = "learn-1"
+phase = "learn"
+hand_in = ["own-latest", "earlier:learn", "latest:plans", "records:decisions"]
+doer = { role = "role.evidence-clerk", shape = "curated-swarm" }
+needs_back = ["decisions"]
+action = "action.read-alert-queue"
+waits_for = "The owner has decided each proposal."
+stop_condition = "Each proposal is decided."

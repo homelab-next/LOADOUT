@@ -288,3 +288,36 @@ The two lists above were written apart. Set side by side (2026-12-08) they agree
 Other disagreements found by running the checker over everything the library prints: the answer's `text` holds line feeds (R17); a
 kit lists a gap withheld by the screen once (R10); a decider's name that is also a design word is not a leak (the checker's NAME rule
 skips words of the design and words a record holds); the checker takes the snapshots of a read (R18).
+
+## Loop steps the hub reads
+
+One loop format exists: `loadout-record/1`, kind `loop`, and LOADOUT is its home. The hub (HUB, docs/slice-2.md section 3) reads
+that record and no second one; its eight step keys are LOADOUT's too: `id`, `phase`, `hand_in`, `arguments`, `doer`,
+`needs_back`, `ask`, `next`, beside LOADOUT's own (`name`, `action`, `sop`, `item`, `inputs`, `outputs`, `waits_for`,
+`stop_condition`, `gate`). Value shapes are in docs/design.md 1.2 and in `loadout describe` (`vocab.loop_step_keys`, `phases`,
+`hand_in_forms`, `doer_shapes`, `needs_back`, `ask`). Every key is optional and kept as given by `add`, `get`, `list`,
+`catalogue --json` and `kit`; a step without them is stored and hashed exactly as before.
+
+What the checker does with them:
+
+| Odd thing | Reading |
+|---|---|
+| a key of the wrong type, a `doer` that is not `{role, shape}`, an `ask` that is not a table of `true` | a problem (the write is refused) |
+| an `arguments` entry that looks like a path or holds a shell character (`/ \ ~ .. ; | & $ ` < > ( ) { } [ ] * ? ! " '` or a drive letter) | a problem, `ARGS`: a loop file never names a command or a path |
+| a `phase` that is no module token; a `hand_in` rule of no known form; a `needs_back` word not known | a note, kept as written |
+| a `next` naming no step of the loop (a step is its `id`, else its `name`); two steps with one `id` | a note |
+| a `doer.role` that names no stored role record (`role.x`, or the bare slug `x`) | a gap, never a refusal; the kit says so and is served incomplete (exit 3) |
+| a `doer.shape` that is not known | read as `person`, with a gap note (`add` stores `person`) |
+| an `ask` token other than `path`, or `path` on a step that is not `plans` | a note |
+
+A doer is a request. The kit shows each step's `doer` as `{role, shape, role_found}` and says plainly that the shape is a request to
+whoever runs the loop, that LOADOUT starts nothing, and that a doer role never grants an action, an authority or a gate (the rule
+for a memory or a persona): the step's effective gate and mode come from its action as before.
+
+A bare long option in `arguments` (`--period`) is shown as it is: by itself it names no command, and the danger screen would
+otherwise withhold every such argument as command-shaped. Any other text of an argument is screened as any text is.
+
+Where the hub's reader and LOADOUT differ: the hub refuses what LOADOUT keeps with a note (an unknown `phase`, a `hand_in` rule, a
+`needs_back` word, a `doer.shape`, a `next` that names no step) and the hub also refuses an argument that names a runner-owned
+flag (`--case`, `--out`, ...) which LOADOUT does not know; a loop LOADOUT accepts with notes may therefore still be refused by the
+hub. The hub requires `id` and `phase` on every step; LOADOUT does not (a step may be only LOADOUT's own keys).

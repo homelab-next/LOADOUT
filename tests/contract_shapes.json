@@ -212,6 +212,56 @@
    "str"
   ]
  },
+ "library-answer/1 check": {
+  "": [
+   "dict"
+  ],
+  "command": [
+   "str"
+  ],
+  "cut": [
+   "bool"
+  ],
+  "data": [
+   "dict"
+  ],
+  "data.more": [
+   "int"
+  ],
+  "data.notes": [
+   "int"
+  ],
+  "data.problems": [
+   "int"
+  ],
+  "data.text": [
+   "str"
+  ],
+  "library": [
+   "str"
+  ],
+  "notes": [
+   "list"
+  ],
+  "notes[]": [
+   "str"
+  ],
+  "ok": [
+   "bool"
+  ],
+  "private": [
+   "bool"
+  ],
+  "schema": [
+   "str"
+  ],
+  "trust": [
+   "NoneType"
+  ],
+  "version": [
+   "str"
+  ]
+ },
  "library-answer/1 gaps": {
   "": [
    "dict"
@@ -514,6 +564,9 @@
   "notes": [
    "list"
   ],
+  "notes[]": [
+   "str"
+  ],
   "ok": [
    "bool"
   ],
@@ -698,6 +751,9 @@
    "dict"
   ],
   "data.scenarios[].answers_checked": [
+   "int"
+  ],
+  "data.scenarios[].breaks_refused": [
    "int"
   ],
   "data.scenarios[].name": [
@@ -1088,6 +1144,12 @@
   "vocab.action_effects[]": [
    "str"
   ],
+  "vocab.ask": [
+   "dict"
+  ],
+  "vocab.ask.path": [
+   "str"
+  ],
   "vocab.automation_modes": [
    "list"
   ],
@@ -1100,6 +1162,12 @@
   "vocab.decisions[]": [
    "str"
   ],
+  "vocab.doer_shapes": [
+   "list"
+  ],
+  "vocab.doer_shapes[]": [
+   "str"
+  ],
   "vocab.flags": [
    "list"
   ],
@@ -1110,6 +1178,12 @@
    "list"
   ],
   "vocab.gates[]": [
+   "str"
+  ],
+  "vocab.hand_in_forms": [
+   "list"
+  ],
+  "vocab.hand_in_forms[]": [
    "str"
   ],
   "vocab.id_prefixes": [
@@ -1160,10 +1234,37 @@
   "vocab.libraries[]": [
    "str"
   ],
+  "vocab.loop_step_keys": [
+   "dict"
+  ],
+  "vocab.loop_step_keys.hub": [
+   "list"
+  ],
+  "vocab.loop_step_keys.hub[]": [
+   "str"
+  ],
+  "vocab.loop_step_keys.loadout": [
+   "list"
+  ],
+  "vocab.loop_step_keys.loadout[]": [
+   "str"
+  ],
   "vocab.memory_kinds": [
    "list"
   ],
   "vocab.memory_kinds[]": [
+   "str"
+  ],
+  "vocab.needs_back": [
+   "list"
+  ],
+  "vocab.needs_back[]": [
+   "str"
+  ],
+  "vocab.phases": [
+   "list"
+  ],
+  "vocab.phases[]": [
    "str"
   ],
   "vocab.reversible": [
@@ -1368,6 +1469,12 @@
   ],
   "knowledge[].version": [
    "int"
+  ],
+  "knowledge[].via_skills": [
+   "list"
+  ],
+  "knowledge[].via_skills[]": [
+   "str"
   ],
   "library": [
    "str"
@@ -1647,6 +1754,12 @@
   ],
   "tools[].version": [
    "int"
+  ],
+  "tools[].via_skills": [
+   "list"
+  ],
+  "tools[].via_skills[]": [
+   "str"
   ],
   "version": [
    "str"

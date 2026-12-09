@@ -89,6 +89,15 @@ that is plainly a trap is shown as `[withheld: <class>]`); nothing in a record i
 TOML template; `loadout add FILE...` reads TOML or JSON hand-ins and keeps whatever it can read, with a stated default or a gap
 note for what is missing or odd; only a file that cannot be read at all is turned away.
 
+## Loop steps the hub reads
+
+A loop step may carry `id`, `phase`, `hand_in`, `arguments`, `doer` (`{role, shape}`), `needs_back`, `ask` and `next`, the keys the
+family's hub reads, beside LOADOUT's own: one loop format, and LOADOUT is its home. `add` keeps them, `get`, `list`, `catalogue` and
+`kit` show them, `loadout template loop` lists them and `loadout describe` names their words. The checker refuses an `arguments`
+entry that looks like a path or holds a shell character; an unknown `phase`, `hand_in` rule or `next` is a note, a `doer.role`
+that is not stored is a gap, and an unknown `doer.shape` is read as `person`. A doer shape is a request to whoever runs the loop:
+LOADOUT starts nothing, and a doer role never grants an action, an authority or a gate. See `docs/notes.md`.
+
 ## The private overlay
 
 `--context DIR` (or `FAMILY_PRIVATE_DIR`) names the private folder; only its `loadout/` subfolder is read: `roles.toml` (who holds
