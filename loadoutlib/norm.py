@@ -11,8 +11,8 @@ import datetime
 import re
 
 from . import text
-from .model import (COMMON, DEFAULT_ROWS, EFFECTS, GAP, GAP_FIELD, GATES, KINDS, MEMORY_KINDS, MODES, OWN, REFS_PER_STEP_CAP,
-                    REVERSIBLE, ROLE_LIST_CAP, SKILL_LIST_CAP, STEPS_CAP, TAGS_CAP, TEXT_CAP, VERSION_MAX)
+from .model import (COMMON, DEFAULT_ROWS, DOER_SHAPES, EFFECTS, GAP, GAP_FIELD, GATES, KINDS, MEMORY_KINDS, MODES, OWN,
+                    REFS_PER_STEP_CAP, REVERSIBLE, ROLE_LIST_CAP, SKILL_LIST_CAP, STEPS_CAP, TAGS_CAP, TEXT_CAP, VERSION_MAX)
 
 REPLACES = re.compile(r"[a-z]+\.[a-z0-9][a-z0-9-]{0,59}(@[0-9]{1,6})?")
 REFERENCE = re.compile(r"[a-z][a-z0-9]{1,15}:\S+")
@@ -244,6 +244,8 @@ class Reading:
 
     def step(self, entry, number, kind):
         name = self.text("name", entry)
+        if name is None and kind == "loop" and isinstance(entry.get("id"), str) and text.one_line(entry["id"], 60)[0]:
+            name = text.one_line(entry["id"], 60)[0]      # a step the hub knows by its id is called by it
         if name is None:
             name = f"step {number}"
             if not self.stored:
@@ -266,7 +268,46 @@ class Reading:
             out[field] = self.text(field, entry)
         for field in ("inputs", "outputs", "waits_for", "stop_condition"):
             out[field] = self.text(field, entry) or ""
+        self.hub_keys(entry, out)
         return out
+
+    def hub_keys(self, entry, out):
+        """The keys the hub reads: each is kept only where the step has it, so a step without them is stored as it always was.
+        A word that is not known is kept as written (the checker notes it); a doer shape that is not known is read as person."""
+        for field, cap in (("id", 60), ("phase", 100)):
+            value = self.text(field, entry, cap)
+            if value is not None:
+                out[field] = value
+        for field, count, cap in (("hand_in", 40, 200), ("arguments", 40, 200), ("needs_back", 10, 100), ("next", 50, 60)):
+            if entry.get(field) is not None:
+                out[field] = self.list(field, count, cap, row=entry)
+        doer = entry.get("doer")
+        if doer is not None:
+            if not isinstance(doer, dict):
+                self.bad.append("doer")
+                self._gap_text("doer_not_table")
+            else:
+                role, shape = self.text("role", doer, 100), self.text("shape", doer, 100)
+                if role is None:
+                    self._gap_text("doer_no_role")
+                if shape is None or text.fold(shape) not in DOER_SHAPES:
+                    self.bad.append("doer")
+                    self._gap_text("doer_shape_unknown")
+                out["doer"] = {"role": role, "shape": text.fold(shape) if shape and text.fold(shape) in DOER_SHAPES else "person"}
+        ask = entry.get("ask")
+        if ask is not None:
+            if not isinstance(ask, dict):
+                self.bad.append("ask")
+                self._gap_text("ask_not_table")
+            else:
+                out["ask"] = {text.one_line(str(k), 60)[0]: True for k, v in ask.items() if v is True}
+                if len(out["ask"]) != len(ask):
+                    self.bad.append("ask")
+                    self._gap_text("ask_not_table")
+
+    def _gap_text(self, key):
+        if not self.stored:
+            self.gaps.append(GAP[key])
 
     def empty_gaps(self):
         """The gap notes the design names for what is not stated (design 2.4)."""

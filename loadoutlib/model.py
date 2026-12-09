@@ -70,6 +70,16 @@ OWN = {
 }
 DECISION_KEYS = ("schema", "id", "target", "target_version", "target_sha256", "decision", "by", "date", "reason")
 STEP_KEYS = ("name", "action", "sop", "item", "inputs", "outputs", "waits_for", "stop_condition", "gate")
+# the step keys the family's hub reads; a step holds one only when it was given one, so a loop without them hashes as before
+HUB_STEP_KEYS = ("id", "phase", "hand_in", "arguments", "doer", "needs_back", "ask", "next")
+PHASES = ("hunt", "clear", "harden", "assess", "s2t", "learn", "asq", "goals", "loadout", "detect", "publish", "plans", "dissect",
+          "eval", "path", "case", "hub", "notes")
+DOER_SHAPES = ("person", "single-agent", "curated-swarm", "graph")
+NEEDS_BACK = ("outcomes", "ledger", "decisions")
+HAND_IN_FORMS = ("own-latest", "latest:<token>", "inputs:<name>", "catalogues:<token>", "catalogues:*", "records:<kind>",
+                 "ledger:latest", "ledger:blank", "earlier:<token>")
+HUB_NOTE = ("a doer shape is a request to whoever runs the loop: LOADOUT starts nothing, and a doer role never grants an action, "
+            "an authority or a gate")
 SOP_STEP_KEYS = ("name", "text", "references")
 
 # what the one-line reading and the checks say; one wording each, so a reader sees the same words
@@ -105,6 +115,10 @@ GAP = {
     "reversible_unknown": "reversible not in the known list, read as unknown",
     "step_stop": "step {name} has no stop condition",
     "step_no_name": "a step has no name",
+    "doer_shape_unknown": "a doer shape not in the known list, read as person",
+    "doer_not_table": "a step doer is not a table of a role and a shape, left out",
+    "doer_no_role": "a step doer names no role",
+    "ask_not_table": "a step ask is not a table of tokens set to true, left out",
     "step_not_table": "an entry of steps is not a table and was left out",
     "body_missing": "body file cannot be read, so no body is stored",
     "body_name": "body_file is not a plain file name beside the record, so no body is stored",

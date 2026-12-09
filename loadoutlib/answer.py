@@ -3,9 +3,12 @@
 record's text for showing.
 """
 
+import re
+
 from . import text
 from .model import LIST_CAP, TEXT_CAP
 
+OPTION = re.compile(r"--[a-z][a-z0-9-]{0,58}")
 TITLES = {"summary": "Summary", "trigger": "Trigger", "steps": "Steps", "gaps": "Gaps and defaults", "prerequisites": "Prerequisites",
           "purpose": "Purpose", "equipment": "What the role carries", "text": "Text", "needs": "Needs", "source": "Source",
           "body": "Body", "statement": "Statement", "description": "Description", "interface": "Interface", "scope": "Scope",
@@ -46,6 +49,13 @@ class Shown:
         if withheld:
             self.note(f"withheld: {label} ({withheld})")
         return line
+
+    def argument(self, value, label):
+        """A fixed argument of a step: a bare long option (`--period`) is shown as it is, since by itself it names no command and the
+        checker refuses an argument with a path or a shell character; every other text is read as any text is."""
+        if isinstance(value, str) and OPTION.fullmatch(value):
+            return value
+        return self.line(value, label, 200)
 
     def lines(self, values, label, cap=TEXT_CAP):
         """The entries of a list, each one line; no more than LIST_CAP of them."""
@@ -92,9 +102,29 @@ def step_lines(shown, ident, steps, kind):
                 out.append(f"   {key}: " + shown.line(step[key], label))
         if step["gate"]:
             out.append(f"   gate: {step['gate']}")
+        out += hub_lines(shown, step, label)
         for key in ("inputs", "outputs", "waits_for", "stop_condition"):
             if step[key]:
                 out.append(f"   {key}: " + shown.line(step[key], label))
+    return out
+
+
+def hub_lines(shown, step, label):
+    """The keys the hub reads, for a step that has them: one line each, in the order the hub documents them."""
+    out = []
+    for key in ("id", "phase"):
+        if key in step:
+            out.append(f"   {key}: " + shown.line(step[key], label))
+    for key in ("hand_in", "needs_back", "next"):
+        if key in step:
+            out.append(f"   {key}: " + ", ".join(shown.line(x, label, 200) for x in step[key]))
+    if "arguments" in step:
+        out.append("   arguments: " + ", ".join(shown.argument(x, label) for x in step["arguments"]))
+    if "doer" in step:
+        doer = step["doer"]
+        out.append(f"   doer: {shown.line(doer['role'] or '', label, 100)} ({doer['shape']}), a request to whoever runs the loop")
+    if "ask" in step:
+        out.append("   ask: " + ", ".join(shown.line(k, label, 60) for k in sorted(step["ask"])))
     return out
 
 
@@ -220,7 +250,15 @@ def decision_sections(decision, derived, shown):
 
 def safe_record(record, shown):
     """The record as a form that holds only lines, numbers and booleans."""
-    fields = {key: shown.value(value, f"{key} of {record.id}") for key, value in sorted(record.fields.items())}
+    given = dict(record.fields)
+    if record.kind == "loop":
+        # a bare long option of a step's `arguments` is not withheld as a command (see Shown.argument)
+        given["steps"] = [{k: v for k, v in step.items() if k != "arguments"} for step in given["steps"]]
+    fields = {key: shown.value(value, f"{key} of {record.id}") for key, value in sorted(given.items())}
+    if record.kind == "loop":
+        for step, safe in zip(record.fields["steps"], fields["steps"]):
+            if "arguments" in step:
+                safe["arguments"] = [shown.argument(a, f"arguments of {record.id}") for a in step["arguments"]]
     fields["id"] = record.id
     return fields
 

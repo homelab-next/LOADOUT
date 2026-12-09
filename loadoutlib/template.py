@@ -27,7 +27,16 @@ inputs = ""
 outputs = ""
 waits_for = ""
 stop_condition = ""               # a step with no stop condition is a gap
-# gate = "approve"                # none, approve or two-person: the step's own gate (the strictest of all gates counts)''',
+# gate = "approve"                # none, approve or two-person: the step's own gate (the strictest of all gates counts)
+# The keys the family's hub reads (all optional; a doer shape is a request, LOADOUT starts nothing):
+# id = "first-step"               # the step's name in the loop; `next` names steps by it
+# phase = "plans"                 # a module token: hunt, clear, harden, assess, s2t, learn, asq, goals, loadout, detect, publish, plans, dissect, eval, path, case, hub, notes
+# hand_in = ["own-latest", "latest:goals", "inputs:strategy", "catalogues:*", "records:outcomes", "ledger:latest", "earlier:learn"]
+# arguments = ["--period", "the first quarter"]   # plain words only: never a command, a path or a shell character
+# doer = { role = "role.<slug>", shape = "person" }   # shape: person, single-agent, curated-swarm or graph
+# needs_back = ["outcomes"]       # outcomes, ledger or decisions: what the case must hold before the next step
+# ask = { path = true }           # only a plans step may ask path
+# next = ["second-step"]          # step ids of this loop''',
     "sop": '''
 [[steps]]
 name = "first step"
