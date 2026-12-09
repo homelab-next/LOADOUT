@@ -14,6 +14,7 @@ COMMENT = {
     "utility": "A helper defined in words: an output format, a comparison rule or a check routine.",
     "tool": "An index entry that points at the scripts library. No tool code and no command line goes here.",
     "memory": "What an agent carries between runs. A memory never grants an action, an authority or a gate.",
+    "group": "A named set of members: roles, normally, or personas. A group grants nothing; it says who works together.",
     "unknown": "",
 }
 BODY = {
@@ -71,12 +72,21 @@ memories = []
     "utility": 'description = ""\n# format = ""\n# check_routine = ""',
     "tool": 'interface = ""\naction_effect = "read-only"\nprerequisites = ""\npoints_at = ""               # "scripts:<id>@<version>"',
     "memory": 'memory_kind = "fact"             # fact, preference, correction or pointer\nscope = []                   # role or loop IDs that may read it\nsource = ""\n# date = "YYYY-MM-DD"\ntext = ""',
+    "group": '''purpose = ""                     # one line: what the group is for
+type = "team"                     # an OPEN word: team, swarm, graph, cell and rotation are examples; a new word is kept
+# lead = "role.<slug>"            # one of the members, by the same ref
+# notes = ""
+
+[[members]]
+ref = "role.<slug>"               # a role or a persona record, by ID; one not yet held is only a note
+# count = 1                       # a whole number, 1 or more (a ref is never written twice: use count)
+# why = ""                        # one line''',
     "unknown": "",
 }
 
 
 def build(kind):
-    """The TOML text of a template for a kind, or None where the kind is not one of the eleven."""
+    """The TOML text of a template for a kind, or None where the kind is not one of the twelve."""
     if kind not in KINDS:
         return None
     prefix = KINDS[kind]

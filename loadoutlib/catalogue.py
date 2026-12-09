@@ -19,6 +19,9 @@ def build(library):
         effect = read_effect(record.fields["action_effect"]) if item.kind in ("action", "tool") else "read-only"
         items.append({"id": item.id, "kind": item.kind, "title": item.title, "sections": list(item.sections),
                       "status": item.status, "state": item.state, "action_effect": effect, "sha256": item.sha256})
-    found = {"schema": contract.CATALOGUE, "library": TOKEN, "version": __version__, "items": items, "vocab": {}}
+    # a group type is an open word: the catalogue lists the types it holds, and only when it holds a group
+    types = sorted({r.fields["type"] for r in library.records() if r.kind == "group" and r.fields["type"]})
+    found = {"schema": contract.CATALOGUE, "library": TOKEN, "version": __version__, "items": items,
+             "vocab": {"group_types": types} if types else {}}
     found["content_sha256"] = sha256(found)
     return found, library.incomplete()

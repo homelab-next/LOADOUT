@@ -1,0 +1,22 @@
+schema = "loadout-record/1"
+kind = "group"
+id = "group.sweep-cell"
+title = "Sweep cell"
+purpose = "One analyst leads a number of clerks that sweep a long list of alerts in parallel."
+type = "swarm"
+lead = "role.triage-analyst"
+notes = "The lead hands out the list; a clerk never changes a case."
+
+[[members]]
+ref = "role.triage-analyst"
+count = 1
+why = "Hands out the list and reads what comes back."
+
+[[members]]
+ref = "role.evidence-clerk"
+count = 4
+why = "Each takes a slice of the list."
+
+[[members]]
+ref = "persona.calm-triager"
+why = "How the lead speaks to the others."

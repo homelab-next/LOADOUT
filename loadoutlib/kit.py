@@ -10,7 +10,7 @@ import re
 
 from . import __version__, answer as view, snapshot, text
 from .library import Refusal
-from .model import GAP, HUB_NOTE, KIT, NOTES, TOKEN, hub_refusals
+from .model import GAP, GROUP_KIT, GROUP_MEMBER_KINDS, GROUP_NOTE, GROUP_OF_ONE, HUB_NOTE, KIT, NOTES, NOT_YET, TOKEN, hub_refusals
 from .rules import effective_gate, effective_mode, read_effect, read_gate, read_mode
 
 LISTS = (("actions", "action"), ("loops", "loop"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
@@ -68,6 +68,15 @@ def computed_gaps(lib, record):
     elif kind == "persona":
         if f["role"] and lookup(lib, f["role"], "role") is None:
             out.append((f"persona {ident} names role {_id(f['role'])} but no role record is stored", True))
+    elif kind == "group":
+        for m in f["members"]:
+            held = lib.store.find(m["ref"])
+            if held is None:
+                out.append((f"group {ident} names member {_id(m['ref'])}: {NOT_YET}", False))
+            elif held.kind not in GROUP_MEMBER_KINDS:
+                out.append((f"group {ident} names member {_id(m['ref'])}, which is a {held.kind} record, not a role or a persona", False))
+        if len(f["members"]) == 1 and f["members"][0]["count"] == 1:
+            out.append((f"group {ident}: {GROUP_OF_ONE}", False))
     elif kind == "tool" and not f["points_at"]:
         out.append((f"tool {ident} has no points_at", False))
     elif kind == "memory" and not f["scope"]:
@@ -311,3 +320,83 @@ def build(lib, role_id, loop_id=None, snaps=None):
     kit["private"] = lib.private or any(r.private for r in included)
     kit["complete"] = not incomplete
     return kit, incomplete or snaps.problem or lib.incomplete() or lib.overlay.problem or kit["cut"]
+
+
+def _member(lib, group, entry, shown, snaps):
+    """(the row of one member of a group, its gaps, the records it brings): the kit of a role, the text of a persona, or what is
+    wrong with the ref; each text through `shown`."""
+    ref = entry["ref"]
+    label = f"member of {group.id}"
+    row = {"ref": shown.line(ref, label, 100), "count": entry["count"], "why": shown.line(entry["why"], label),
+           "lead": ref == group.fields["lead"], "held": False, "kind": None, "note": None, "kit": None, "persona": None}
+    held = lib.store.find(ref)
+    if held is None:
+        row["note"] = NOT_YET
+        return row, [(f"member {row['ref']}: {NOT_YET}", True)], [], False
+    row.update(held=True, kind=held.kind)
+    if held.kind == "role":
+        kit, incomplete = build(lib, held.id, None, snaps)
+        row["kit"] = kit
+        return row, [], [], incomplete
+    if held.kind == "persona":
+        row["persona"] = {**_row(lib, held, shown), "text": shown.line(held.fields["text"], f"text of {held.id}")}
+        return row, _not_approved(lib, held) + stale_gaps(lib, held, snaps), [held], False
+    row["note"] = f"a {held.kind} record, not a role or a persona"
+    return row, [(f"member {row['ref']} is a {held.kind} record, not a role or a persona", True)], [], False
+
+
+def build_group(lib, group_id, snaps=None):
+    """(the group kit document, whether it is served incomplete): the group, and under each member's ref the kit of that member where
+    LOADOUT holds it. A group is a description: it grants nothing, and nothing here reads it for a permission."""
+    snaps = snaps or snapshot.load([])
+    if not isinstance(group_id, str) or not text.TOKEN.fullmatch(group_id):
+        raise Refusal("bad-input", "group must be a plain token: letters, digits and . _ : @ - (at most 100)")
+    group = lookup(lib, group_id, "group") or (lookup(lib, "group." + group_id, "group") if "." not in group_id else None)
+    if group is None:
+        near = [i for i in lib.nearest(group_id) if i.startswith("group.")]
+        raise Refusal("unknown-id", f"unknown group {text.safe_id(group_id)}"
+                      + (f"; nearest valid IDs: {', '.join(near)}" if near else ""), near)
+    f = group.fields
+    shown = view.Shown()
+    gaps = [(g, False) for g, _ in computed_gaps(lib, group) if GROUP_OF_ONE in g]
+    gaps += _not_approved(lib, group) + stale_gaps(lib, group, snaps)
+    kit = {"schema": GROUP_KIT, "library": TOKEN, "version": __version__, "group": group.id,
+           "title": shown.line(f["title"], f"the title of {group.id}"), "type": shown.line(f["type"], f"type of {group.id}", 60),
+           "purpose": shown.line(f["purpose"], f"purpose of {group.id}"), "lead": f["lead"] and shown.line(f["lead"], f"lead of {group.id}", 100),
+           "group_notes": shown.line(f["notes"] or "", f"notes of {group.id}") or None,
+           "state": lib.derived.state[group.rid], "label": _label(lib, group)}
+    included, rows, member_kits = [group], [], []
+    incomplete = False
+    for entry in f["members"]:
+        row, said, brought, bad = _member(lib, group, entry, shown, snaps)
+        rows.append(row)
+        gaps += said
+        incomplete = incomplete or bad or any(b for _, b in said)
+        included += brought
+        if row["kit"] is not None:
+            member_kits.append(row["kit"])
+    kit["members"] = rows
+    ordered, seen = [], set()
+    for said, _ in gaps:
+        line = shown.line(said, "a gap", 1000)
+        if line not in seen:
+            seen.add(line)
+            ordered.append(line)
+    for member_kit in member_kits:
+        for said in member_kit["gaps"]:
+            line = f"member {member_kit['role']}: {said}"
+            if line not in seen:
+                seen.add(line)
+                ordered.append(line)
+    kit["gaps"] = ordered
+    kit["as_of"] = lib.as_of
+    notes = [GROUP_NOTE] + snaps.notes + lib.folder_notes() + lib.overlay.notes + shown.notes
+    if lib.derived.state[group.rid] == "approved-stated":
+        notes.append(STATED_NOTE)
+    if lib.as_of is None:
+        notes.append(NOT_CHECKED)
+    kit["notes"] = list(dict.fromkeys(notes))
+    kit["cut"] = any(n.startswith("cut:") for n in kit["notes"])
+    kit["private"] = lib.private or any(r.private for r in included) or any(k["private"] for k in member_kits)
+    kit["complete"] = not incomplete and all(k["complete"] for k in member_kits)
+    return kit, (not kit["complete"]) or snaps.problem or lib.incomplete() or lib.overlay.problem or kit["cut"]

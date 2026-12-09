@@ -68,7 +68,9 @@ def parser():
     sub.add_parser("check", parents=[common, snaps, asof],
                    help="the independent checker over the data folder: problems and notes (exit 0, 3, 1 or 2)")
     kit = sub.add_parser("kit", parents=[common, snaps, asof], help="everything an agent in a role carries")
-    kit.add_argument("--role", required=True)
+    one_of = kit.add_mutually_exclusive_group(required=True)
+    one_of.add_argument("--role", help="a role: the kit of everything the role carries")
+    one_of.add_argument("--group", help="a group: the kit of each member LOADOUT holds, under the member's ref")
     kit.add_argument("--loop")
     only = Parser(add_help=False)
     only.add_argument("--json", action="store_true", help="print the library-answer/1 document")
@@ -147,6 +149,27 @@ def _fail(command, code, message, as_json, private=False, nearest=()):
     return contract.exit_of(document)
 
 
+def group_kit_text(kit):
+    out = [f"kit for group {kit['group']} ({kit['type']})"] + [f"note: {n}" for n in kit["notes"]]
+    if kit["purpose"]:
+        out.append(f"purpose: {kit['purpose']}")
+    for member in kit["members"]:
+        head = f"member {member['ref']}  x{member['count']}" + ("  lead" if member["lead"] else "")
+        if member["why"]:
+            head += f"  why: {member['why']}"
+        if member["note"] is not None:
+            out.append(f"{head}: {member['note']}")
+            continue
+        out.append(head)
+        if member["kit"] is not None:
+            out += ["  " + line for line in kit_text(member["kit"]).splitlines()]
+        elif member["persona"] is not None:
+            out.append(f"  persona {member['persona']['id']}  {member['persona']['label']}")
+            out.append(f"    text: {member['persona']['text']}")
+    out += [f"gap: {g}" for g in kit["gaps"]]
+    return "\n".join(out) + "\n"
+
+
 def _print(document, as_json):
     if as_json:
         _emit(dumps(document))
@@ -155,6 +178,8 @@ def _print(document, as_json):
             print(f"{TOKEN}: {said}", file=sys.stderr)
     elif document.get("schema") == "loadout-kit/1":
         _emit(kit_text(document))
+    elif document.get("schema") == "loadout-group-kit/1":
+        _emit(group_kit_text(document))
     else:
         _emit(text_of(document))
 
@@ -229,7 +254,8 @@ def main(argv=None):
         arguments = {"id": getattr(args, "id", None), "section": getattr(args, "section", None),
                      "kind": getattr(args, "kind", None), "status": getattr(args, "status", None),
                      "query": getattr(args, "query", None), "limit": _limit(getattr(args, "limit", None)),
-                     "role": getattr(args, "role", None), "loop": getattr(args, "loop", None)}
+                     "role": getattr(args, "role", None), "loop": getattr(args, "loop", None),
+                     "group": getattr(args, "group", None)}
         document, code = serve.run(library, command, snaps=snaps, **arguments)
         if document.get("ok", True) and document.get("schema") == contract.ANSWER:
             contract.add_notes(document, extra)

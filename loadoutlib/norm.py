@@ -11,7 +11,8 @@ import datetime
 import re
 
 from . import text
-from .model import (COMMON, DEFAULT_ROWS, DOER_SHAPES, EFFECTS, GAP, GAP_FIELD, GATES, KINDS, MEMORY_KINDS, MODES, ORIENT_KEYS, ORIENT_KEYS_CAP, OWN,
+from .model import (COMMON, COUNT_CAP, DEFAULT_ROWS, DOER_SHAPES, EFFECTS, GAP, GAP_FIELD, GATES, KINDS, MEMBERS_CAP, MEMBER_KEYS, MEMORY_KINDS, MODES,
+                    ORIENT_KEYS, ORIENT_KEYS_CAP, OWN,
                     REFS_PER_STEP_CAP, RULES_CAP, RULE_KEYS, REVERSIBLE, ROLE_LIST_CAP, SKILL_LIST_CAP, STEPS_CAP, TAGS_CAP, TEXT_CAP, VERSION_MAX)
 
 REPLACES = re.compile(r"[a-z]+\.[a-z0-9][a-z0-9-]{0,59}(@[0-9]{1,6})?")
@@ -22,14 +23,16 @@ LISTS = {"role": (("actions", ROLE_LIST_CAP), ("loops", ROLE_LIST_CAP), ("skills
          "memory": (("scope", ROLE_LIST_CAP),)}
 TEXTS = {"loop": ("trigger",), "action": ("prerequisites",), "role": ("purpose",), "persona": ("text",), "skill": ("needs",),
          "knowledge": ("source",), "objective": ("statement",), "utility": ("description",), "tool": ("interface", "prerequisites"),
-         "memory": ("source", "text")}
+         "memory": ("source", "text"), "group": ("purpose",)}
 NULLABLE = {"action": ("authority",), "role": ("framework_ref",), "persona": ("role",), "objective": ("goals_ref",),
-            "utility": ("format", "check_routine"), "tool": ("points_at",), "knowledge": ("body_file",)}
+            "utility": ("format", "check_routine"), "tool": ("points_at",), "knowledge": ("body_file",),
+            "group": ("lead", "notes")}
 # the gap note of a text that is empty, where the design names one
 EMPTY_GAP = {("loop", "trigger"): "loop_trigger", ("action", "prerequisites"): "prerequisites", ("role", "purpose"): "purpose",
              ("persona", "text"): "persona_text", ("skill", "needs"): "needs", ("knowledge", "source"): "source",
              ("objective", "statement"): "statement", ("utility", "description"): "description",
-             ("tool", "interface"): "interface", ("memory", "text"): "memory_text"}
+             ("tool", "interface"): "interface", ("memory", "text"): "memory_text", ("group", "purpose"): "group_purpose",
+             ("group", "type"): "group_type"}
 
 
 def slug_of(value):
@@ -60,6 +63,9 @@ class Reading:
             self.loop_tables(f)
         elif kind == "sop":
             f["steps"] = self.steps(self.row.get("steps"), "sop")
+        elif kind == "group":
+            f["type"] = self.group_type()
+            f["members"] = self.members()
         elif kind == "action":
             f["action_effect"] = self.effect("action_effect", "action_effect")
             f["gate"] = self.word("gate", GATES, "two-person", "gate_unknown", "gate")
@@ -219,6 +225,48 @@ class Reading:
         if not self.stored:
             self.gaps.append(GAP["memory_kind_unknown"])
         return text.one_line(value, 100)[0]
+
+    def group_type(self):
+        """The type of a group: one lower case word, and an OPEN one: any word is kept, none is refused."""
+        value = self.text("type", cap=60)
+        return text.fold(value) if value else ""
+
+    def members(self):
+        """The members of a group: tables of a ref, a count and a why. An entry that is no table or names no ref is left out, a count
+        that is no whole number of 1 or more is read as 1, each with a gap note. A ref twice is kept twice: the checker says it."""
+        value = self.row.get("members")
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            self.bad.append("members")
+            self._gap("not_list", f="members")
+            return []
+        out = []
+        for entry in value:
+            if not isinstance(entry, dict):
+                self.bad.append("members")
+                self._gap_text("member_not_table")
+                continue
+            ref = self.text("ref", entry, 100)
+            if ref is None:
+                self.bad.append("members")
+                self._gap_text("member_no_ref")
+                continue
+            count = entry.get("count")
+            if count is None:
+                count = 1
+            elif type(count) is not int or not 1 <= count <= COUNT_CAP:
+                self.bad.append("members")
+                self._gap_text("member_count")
+                count = 1
+            if any(k not in MEMBER_KEYS for k in entry):
+                self.bad.append("members")
+                self._gap_text("member_key")
+            out.append({"ref": ref, "count": count, "why": self.text("why", entry) or ""})
+        if len(out) > MEMBERS_CAP:
+            self.cuts.append(f"{len(out) - MEMBERS_CAP} members")
+            out = out[:MEMBERS_CAP]
+        return out
 
     def steps(self, value, kind):
         """The steps of a loop or an SOP: tables, each read by its own closed rule; no more than STEPS_CAP are kept."""
@@ -402,6 +450,8 @@ class Reading:
             self.gaps.append(GAP["authority"])
         if kind == "role" and not f["actions"]:
             self.gaps.append(GAP["role_actions"])
+        if kind == "group" and not f["members"]:
+            self.gaps.append(GAP["group_members"])
         if kind == "tool" and not f["points_at"]:
             self.gaps.append(GAP["points_at"])
         if kind == "memory" and not f["scope"]:

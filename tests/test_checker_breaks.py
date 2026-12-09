@@ -7,6 +7,7 @@ from loadoutlib import breaks, lint, verify
 from .support import EXAMPLES, examples_copy, inproc, tmp
 
 EXPECTED_NOTES = (
+    "member role.nice-og-wrl-013 is not yet in this loadout",
     "names action.not-yet-written, but no record of that ID is stored",
     "names sop.not-yet-written, but no record of that ID is stored",
     "names know.not-yet-written, but no record of that ID is stored",

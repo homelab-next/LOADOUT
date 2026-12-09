@@ -30,7 +30,7 @@ import unicodedata
 # ---- the design's words, stated again -------------------------------------------------------------------------------
 
 PREFIX = {"loop": "loop", "sop": "sop", "action": "action", "role": "role", "persona": "persona", "skill": "skill",
-          "knowledge": "know", "objective": "obj", "utility": "util", "tool": "tool", "memory": "mem"}
+          "knowledge": "know", "objective": "obj", "utility": "util", "tool": "tool", "memory": "mem", "group": "group"}
 KIND_OF_PREFIX = {v: k for k, v in PREFIX.items()}
 KINDS = tuple(PREFIX)
 STATES = ("draft", "approved-stated", "rejected-stated", "superseded")
@@ -58,10 +58,10 @@ STATED_NOTE = "stated: this decision is a claim written in a file, not an authen
 STALE_NOTE = "stale: the decision was written against a different version of the record"
 
 SLUG = r"[a-z0-9][a-z0-9-]{0,59}"
-ID_RE = re.compile(r"(loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\.(" + SLUG + r")\Z")
-REC_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\." + SLUG +
+ID_RE = re.compile(r"(loop|sop|action|role|persona|skill|know|obj|util|tool|mem|group|unknown)\.(" + SLUG + r")\Z")
+REC_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|group|unknown)\." + SLUG +
                       r")@(0|[1-9][0-9]*)\.json\Z")
-BODY_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\." + SLUG +
+BODY_FILE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|group|unknown)\." + SLUG +
                        r")@(0|[1-9][0-9]*)-body\.md\Z")
 DEC_FILE = re.compile(r"DEC-(\d{4})\.json\Z")
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
@@ -85,7 +85,14 @@ KIND_FIELDS = {
     "utility": ("description", "format", "check_routine"),
     "tool": ("interface", "action_effect", "prerequisites", "points_at"),
     "memory": ("memory_kind", "scope", "source", "date", "text"),
+    "group": ("purpose", "type", "members", "lead", "notes"),
 }
+MEMBER_KEYS = ("ref", "count", "why")
+GROUP_MEMBER_KINDS = ("role", "persona")
+COUNT_CAP = 1_000_000
+NOT_YET = "not yet in this loadout"
+GROUP_OF_ONE = "a group of one member may be a profile rather than a group"
+TYPE_WORD = re.compile(r"[a-z0-9][a-z0-9._-]{0,59}\Z")
 LOOP_STEP = ("name", "action", "sop", "item", "inputs", "outputs", "waits_for", "stop_condition", "gate")
 HUB_STEP = ("id", "phase", "hand_in", "arguments", "argument_files", "doer", "needs_back", "ask", "next")
 PHASE_TOKENS = ("hunt", "clear", "harden", "assess", "s2t", "learn", "asq", "goals", "loadout", "detect", "publish", "plans",
@@ -114,6 +121,9 @@ ABSENT_GAP = {
     ("role", "purpose"): "role states no purpose",
     ("role", "actions"): "role names no actions",
     ("persona", "text"): "persona states no text",
+    ("group", "purpose"): "group states no purpose",
+    ("group", "type"): "group states no type",
+    ("group", "members"): "group has no members",
     ("skill", "needs"): "skill states no needs",
     ("knowledge", "source"): "knowledge names no source",
     ("objective", "statement"): "objective states no statement",
@@ -418,7 +428,7 @@ def _number(did):
     return int(m.group(1)) if m else -1
 
 
-REPLACES_RE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|unknown)\." + SLUG +
+REPLACES_RE = re.compile(r"((?:loop|sop|action|role|persona|skill|know|obj|util|tool|mem|group|unknown)\." + SLUG +
                          r")(?:@([1-9][0-9]*))?\Z")
 
 
@@ -565,6 +575,16 @@ def _ok_reversible(x):
     return _isstr(x)
 
 
+def _ok_count(x):
+    return type(x) is int and 1 <= x <= COUNT_CAP
+
+
+def _ok_members(x):
+    return isinstance(x, list) and len(x) <= 50 and all(
+        isinstance(m, dict) and _isstr(m.get("ref")) and bool(m["ref"].strip()) and ("count" not in m or _ok_count(m["count"]))
+        and ("why" not in m or _isstr(m["why"])) for m in x)
+
+
 def _ok_steps(x):
     return isinstance(x, list) and len(x) <= 50 and all(isinstance(s, dict) for s in x)
 
@@ -579,6 +599,7 @@ KIND_SPEC = {
              "tools": _ok_liststr(50), "knowledge": _ok_liststr(50), "memories": _ok_liststr(50),
              "framework_ref": _ok_strn},
     "persona": {"text": _isstr, "role": _ok_strn},
+    "group": {"purpose": _isstr, "type": _isstr, "members": _ok_members, "lead": _ok_strn, "notes": _ok_strn},
     "skill": {"needs": _isstr, "tools": _ok_liststr(20), "knowledge": _ok_liststr(20)},
     "knowledge": {"body_file": _ok_strn, "body_sha256": _ok_hexn, "source": _isstr, "date": _ok_datn},
     "objective": {"statement": _isstr, "goals_ref": _ok_strn},
@@ -718,7 +739,7 @@ def _check_common(rep, file, rec, key):
             if field not in rec and (kk, field) not in ABSENT_GAP and (kk, field) not in DEFAULT_ROW \
                     and field not in ("reversible", "format", "check_routine", "framework_ref", "goals_ref",
                                       "body_file", "body_sha256", "date", "role", "authority", "tools",
-                                      "knowledge", "skills", "loops", "memories", "actions", "scope", "orient", "rule"):
+                                      "knowledge", "skills", "loops", "memories", "actions", "scope", "orient", "rule", "lead", "notes"):
                 if not any(field in g for g in gaps):
                     rep.soft(file, f"missing key `{field}` and no gap note names it", "K26")
     defaults = [d for d in _list(rec.get("defaults")) if _isstr(d)]
@@ -994,10 +1015,37 @@ def _check_kind(rep, file, rec, kind):
         for k in rec:
             if _isstr(k) and k.lower() in GRANT_KEYS:
                 rep.hard("K41", file, f"a persona holds `{k}`: it never grants an action")
+    if kind == "group":
+        _check_group(rep, file, rec)
     if kind == "memory" and isinstance(rec.get("scope"), list):
         for s in rec["scope"]:
             if _isstr(s) and not re.match(r"(role|loop)\.", s):
                 rep.soft(file, f"scope entry `{_short(s)}` is not a role or loop ID", "NOTE")
+
+
+def _check_group(rep, file, rec):
+    """A group never grants; a member is named once (a count says how many); a lead is one of the members; a type is an open word."""
+    for k in rec:
+        if _isstr(k) and k.lower() in GRANT_KEYS:
+            rep.hard("K41", file, f"a group holds `{k}`: it never grants an action, an authority or a gate")
+    t = rec.get("type")
+    if _isstr(t) and t.strip() and not TYPE_WORD.match(t):
+        rep.soft(file, f"type `{_short(t)}` is not one lower case word (letters, digits, . _ -)", "NOTE")
+    members = rec.get("members")
+    if not _ok_members(members):
+        return
+    refs = [m["ref"] for m in members]
+    for ref in sorted({r for r in refs if refs.count(r) > 1}):
+        rep.hard("GROUP", file, f"member {_short(ref)} appears {refs.count(ref)} times: name it once and use count")
+    for m in members:
+        for k in m:
+            if k not in MEMBER_KEYS:
+                rep.soft(file, f"a member holds the unknown key `{_short(k)}`", "NOTE")
+    lead = rec.get("lead")
+    if _isstr(lead) and lead.strip() and lead not in refs:
+        rep.hard("GROUP", file, f"lead {_short(lead)} is not one of the members")
+    if len(members) == 1 and members[0].get("count", 1) == 1:
+        rep.soft(file, GROUP_OF_ONE, "NOTE")
 
 
 def _check_knowledge_body(fold, rep, file, rid, ver, rec, named):
@@ -1289,6 +1337,24 @@ def check_folder(path, catalogues=(), as_of=None, view=None):
                     for i in _list(rec.get(f)):
                         if _isstr(i) and i not in live_ids:
                             rep.soft(file, f"names {i}, but no record of that ID is stored", "GAP")
+            if kind == "group" and _ok_members(rec.get("members")):
+                seen = set()
+                for m in rec["members"]:
+                    ref = m["ref"]
+                    if ref in seen:
+                        continue
+                    seen.add(ref)
+                    base, _, at = ref.partition("@")
+                    held = fold.live(base) if base in live_ids and (not at or (at.isdigit() and (base, int(at)) in fold.recs)) \
+                        else None
+                    if at and held:
+                        held = fold.recs[(base, int(at))][1] if (base, int(at)) in fold.recs else None
+                        held = (0, held) if held else None
+                    if not held:
+                        rep.soft(file, f"member {_short(ref)} is {NOT_YET}", "NOTE")
+                    elif held[1].get("kind") not in GROUP_MEMBER_KINDS:
+                        rep.soft(file, f"member {_short(ref)} is a {_short(held[1].get('kind'))} record, not a role or a persona",
+                                 "NOTE")
             if kind == "persona" and _isstr(rec.get("role")) and rec["role"] not in live_ids:
                 rep.soft(file, f"names {rec['role']}, but no record of that ID is stored", "GAP")
             if kind == "memory":

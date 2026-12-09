@@ -1,4 +1,4 @@
-"""The constants of the design: tokens, words, caps, the eleven kinds and what each stores."""
+"""The constants of the design: tokens, words, caps, the twelve kinds and what each stores."""
 import re
 
 TOKEN = "loadout"
@@ -26,6 +26,8 @@ SKILL_LIST_CAP = 20
 STEPS_CAP = 50
 REFS_PER_STEP_CAP = 20
 TAGS_CAP = 20
+MEMBERS_CAP = 50
+COUNT_CAP = 1_000_000
 GAP_NOTES_CAP = 20
 BODY_BYTES = 100_000
 ROWS_CAP = 200
@@ -45,12 +47,13 @@ NOTES = {
 # kind -> (ID prefix, schema-specific keys in the order the template shows them)
 KINDS = {
     "loop": "loop", "sop": "sop", "action": "action", "role": "role", "persona": "persona", "skill": "skill",
-    "knowledge": "know", "objective": "obj", "utility": "util", "tool": "tool", "memory": "mem",
+    "knowledge": "know", "objective": "obj", "utility": "util", "tool": "tool", "memory": "mem", "group": "group",
 }
 UNKNOWN = "unknown"
 RECORD = "loadout-record/1"
 DECISION = "loadout-decision/1"
 KIT = "loadout-kit/1"
+GROUP_KIT = "loadout-group-kit/1"
 
 COMMON = ("schema", "id", "kind", "title", "version", "replaces", "tags", "defaults", "gap_notes", "created", "review_date",
           "reference_checks", "content_hash")
@@ -67,6 +70,7 @@ OWN = {
     "utility": ("description", "format", "check_routine"),
     "tool": ("interface", "action_effect", "prerequisites", "points_at"),
     "memory": ("memory_kind", "scope", "source", "date", "text"),
+    "group": ("purpose", "type", "members", "lead", "notes"),
     "unknown": (),
 }
 DECISION_KEYS = ("schema", "id", "target", "target_version", "target_sha256", "decision", "by", "date", "reason")
@@ -84,6 +88,14 @@ PHASES = ("hunt", "clear", "harden", "assess", "s2t", "learn", "asq", "goals", "
           "eval", "path", "case", "hub", "notes")
 # PHASES is a copy of the module tokens of the hub's registry (HUB hublib/data/registry.toml, the source, in its order); a test
 # compares the two where the hub is beside this repository, so a copy that drifts is found
+# the keys of one member of a group, and the words a group is described with: a type is an OPEN word, so these are only examples
+MEMBER_KEYS = ("ref", "count", "why")
+GROUP_TYPE_EXAMPLES = ("team", "swarm", "graph", "cell", "rotation")
+GROUP_MEMBER_KINDS = ("role", "persona")
+NOT_YET = "not yet in this loadout"
+GROUP_OF_ONE = "a group of one member may be a profile rather than a group"
+GROUP_NOTE = ("a group names who works together: it grants no action, no authority and no gate, LOADOUT starts nothing, and a person "
+              "or a hub decides who does what")
 DOER_SHAPES = ("person", "single-agent", "curated-swarm", "graph")
 # the options the hub's runner supplies itself: copied from RUNNER_OWNED of HUB hublib/loop.py (compared by a test where HUB is beside)
 RUNNER_OWNED = ("--case", "--made-at", "--out", "--context", "--json", "--ask", "--help", "-h")
@@ -166,6 +178,13 @@ GAP = {
     "purpose": "role states no purpose",
     "role_actions": "role names no actions",
     "persona_text": "persona states no text",
+    "group_purpose": "group states no purpose",
+    "group_type": "group states no type",
+    "group_members": "group has no members",
+    "member_not_table": "an entry of members is not a table and was left out",
+    "member_no_ref": "a member names no ref (a text), left out",
+    "member_count": "a member count is not a whole number of 1 or more, read as 1",
+    "member_key": "a member holds a key that is not ref, count or why: left out",
     "needs": "skill states no needs",
     "source": "knowledge names no source",
     "statement": "objective states no statement",

@@ -34,7 +34,7 @@ class Derived:
         """The trust word of a record: nothing is above `drafted` here, and `skeleton` is a record with no title and no text,
         list or step of its own. `reviewed` and `tested` wait for an authenticated record from the host, which a file cannot be."""
         f, kind = record.fields, record.kind
-        names = ("title", "steps", *norm.TEXTS.get(kind, ()), *norm.NULLABLE.get(kind, ()), *(n for n, _ in norm.LISTS.get(kind, ())))
+        names = ("title", "steps", "members", *norm.TEXTS.get(kind, ()), *norm.NULLABLE.get(kind, ()), *(n for n, _ in norm.LISTS.get(kind, ())))
         return "drafted" if any(f.get(n) for n in names) else "skeleton"
 
 

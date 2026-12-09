@@ -13,7 +13,8 @@ OWN = {"loop": ("trigger", "automation_mode", "steps"), "sop": ("steps",),
        "persona": ("text", "role"), "skill": ("needs", "tools", "knowledge"),
        "knowledge": ("body_file", "body_sha256", "source", "date"), "objective": ("statement", "goals_ref"),
        "utility": ("description", "format", "check_routine"), "tool": ("interface", "action_effect", "prerequisites", "points_at"),
-       "memory": ("memory_kind", "scope", "source", "date", "text"), "unknown": ()}
+       "memory": ("memory_kind", "scope", "source", "date", "text"),
+       "group": ("purpose", "type", "members", "lead", "notes"), "unknown": ()}
 GATE_RANK = {"none": 0, "approve": 1, "two-person": 2}
 MODE_RANK = {"manual": 0, "semi": 1, "auto": 2}
 

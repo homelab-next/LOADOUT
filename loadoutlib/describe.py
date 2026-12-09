@@ -7,7 +7,8 @@ MCP server (design 11.2): none of them writes, and none takes a person's name.
 
 from . import __version__, contract
 from .answer import SECTIONS
-from .model import (BODY_BYTES, CONTRACT, DECISION, DECISION_WORDS, DOER_SHAPES, EFFECTS, FLAGS, GATES, HAND_IN_FORMS, HUB_STEP_KEYS, ORIENT_KEYS, RULE_KEYS, KIT,
+from .model import (BODY_BYTES, CONTRACT, DECISION, DECISION_WORDS, DOER_SHAPES, EFFECTS, FLAGS, GATES, GROUP_KIT, GROUP_MEMBER_KINDS,
+                    GROUP_TYPE_EXAMPLES, HAND_IN_FORMS, HUB_STEP_KEYS, ORIENT_KEYS, RULE_KEYS, KIT,
                     KINDS, LIBRARIES, LIST_CAP, MEMORY_KINDS, MODES, NEEDS_BACK, PHASES, RECORD, REVERSIBLE, ROWS_CAP, STANDINGS,
                     STATES, STEP_KEYS, TEXT_CAP, TOKEN)
 
@@ -26,6 +27,7 @@ SCHEMAS = {
     RECORD: {"private": True, "form": "json", "hash": {"field": "content_hash", "without": ["content_hash"]}},
     DECISION: {"private": True, "form": "json", "hash": None},
     KIT: {"private": True, "form": "json", "hash": None},
+    GROUP_KIT: {"private": True, "form": "json", "hash": None},
 }
 
 DATA_EXAMPLES = "loadoutlib/data/inbox"
@@ -48,7 +50,7 @@ COMMANDS = (
     {"name": "action_effect", "emits": contract.ANSWER, "arguments": ["id"], "action_effect": "read-only",
      "example": ["action_effect", "action.update-ticket-priority", "--json"],
      "unknown": ["action_effect", "action.no-such-action", "--json"]},
-    {"name": "kit", "emits": KIT, "arguments": ["role", "loop", "as-of", "catalogue"], "action_effect": "read-only",
+    {"name": "kit", "emits": KIT, "arguments": ["role", "group", "loop", "as-of", "catalogue"], "action_effect": "read-only",
      "example": ["kit", "--role", "role.triage-analyst", "--as-of", "2026-12-01", "--json"],
      "unknown": ["kit", "--role", "role.no-such-role", "--json"]},
     {"name": "check", "emits": contract.ANSWER, "arguments": ["as-of", "catalogue"], "action_effect": "read-only",
@@ -104,6 +106,10 @@ def build():
             "needs_back": list(NEEDS_BACK),
             "ask": {"path": "plans"},
             "libraries": list(LIBRARIES),
+            # a group type is an OPEN word: these are examples in use, the checker refuses no other and the catalogue lists the
+            # types it holds; a member is the ID of a record LOADOUT holds, normally one of these kinds
+            "group_type_examples": list(GROUP_TYPE_EXAMPLES),
+            "group_member_kinds": list(GROUP_MEMBER_KINDS),
         },
         "common_arguments": ["json", "data", "context"],
         "private_inputs": ["--data", "--context", "FAMILY_PRIVATE_DIR"],

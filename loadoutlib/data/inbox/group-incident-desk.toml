@@ -1,0 +1,19 @@
+schema = "loadout-record/1"
+kind = "group"
+id = "group.incident-desk"
+title = "Incident desk"
+purpose = "Three roles that work one incident together, each in its own part of it."
+type = "team"
+
+[[members]]
+ref = "role.triage-analyst"
+why = "Reads the alert and decides what the incident is."
+
+[[members]]
+ref = "role.evidence-clerk"
+why = "Collects what the analyst asks for."
+
+# a work role of a framework that this loadout does not hold yet: only a note, never an error
+[[members]]
+ref = "role.nice-og-wrl-013"
+why = "Owns the incident record. Not yet written here."

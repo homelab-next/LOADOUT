@@ -12,7 +12,7 @@ OPTION = re.compile(r"--[a-z][a-z0-9-]{0,58}")
 TITLES = {"summary": "Summary", "trigger": "Trigger", "steps": "Steps", "gaps": "Gaps and defaults", "prerequisites": "Prerequisites",
           "purpose": "Purpose", "equipment": "What the role carries", "text": "Text", "needs": "Needs", "source": "Source",
           "body": "Body", "statement": "Statement", "description": "Description", "interface": "Interface", "scope": "Scope",
-          "reason": "Reason", "references": "References"}
+          "reason": "Reason", "references": "References", "members": "Members"}
 _BASE = ("summary",)
 SECTIONS = {
     "loop": ("summary", "trigger", "steps", "references", "gaps"),
@@ -26,6 +26,7 @@ SECTIONS = {
     "utility": ("summary", "description", "gaps"),
     "tool": ("summary", "interface", "prerequisites", "references", "gaps"),
     "memory": ("summary", "text", "scope", "gaps"),
+    "group": ("summary", "purpose", "members", "gaps"),
     "unknown": ("summary", "gaps"),
     "decision": ("summary", "reason"),
 }
@@ -240,6 +241,11 @@ def sections(record, derived, shown):
         say("summary", "format", f["format"] or "")
     elif kind == "role":
         say("summary", "framework_ref", f["framework_ref"] or "")
+    elif kind == "group":
+        say("summary", "type", f["type"])
+        say("summary", "lead", f["lead"] or "")
+        if f["notes"]:
+            say("summary", "notes", f["notes"])
     for name, key in (("trigger", "trigger"), ("prerequisites", "prerequisites"), ("purpose", "purpose"), ("text", "text"),
                       ("needs", "needs"), ("source", "source"), ("statement", "statement"), ("description", "description"),
                       ("interface", "interface")):
@@ -252,6 +258,9 @@ def sections(record, derived, shown):
         for key in lists:
             for item in shown.lines(f[key], f"{key} of {ident}"):
                 out.setdefault("equipment", []).append(f"{key}: {item}")
+    if kind == "group" and f["members"]:
+        out["members"] = [f"{shown.line(m['ref'], f'members of {ident}', 100)}  x{m['count']}"
+                          + (": " + shown.line(m["why"], f"members of {ident}") if m["why"] else "") for m in f["members"]]
     if kind == "memory" and f["scope"]:
         out["scope"] = shown.lines(f["scope"], f"scope of {ident}")
     if kind == "knowledge":

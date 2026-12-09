@@ -1,0 +1,39 @@
+{
+ "content_hash": "003fbed1a4079257a44df7ae510d74843447b0e4f0a17100ef797bf6310f02f8",
+ "created": "2026-01-05",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-01-05 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "group.incident-desk",
+ "kind": "group",
+ "lead": null,
+ "members": [
+  {
+   "count": 1,
+   "ref": "role.triage-analyst",
+   "why": "Reads the alert and decides what the incident is."
+  },
+  {
+   "count": 1,
+   "ref": "role.evidence-clerk",
+   "why": "Collects what the analyst asks for."
+  },
+  {
+   "count": 1,
+   "ref": "role.nice-og-wrl-013",
+   "why": "Owns the incident record. Not yet written here."
+  }
+ ],
+ "notes": null,
+ "purpose": "Three roles that work one incident together, each in its own part of it.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [],
+ "title": "Incident desk",
+ "type": "team",
+ "version": 1
+}
