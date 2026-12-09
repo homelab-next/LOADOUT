@@ -343,6 +343,9 @@ class Reading:
                     self.bad.append("doer")
                     self._gap_text("doer_shape_unknown")
                 out["doer"] = {"role": role, "shape": text.fold(shape) if shape and text.fold(shape) in DOER_SHAPES else "person"}
+                group = self.text("group", doer, 100)        # kept only where the doer has one, so a doer without it hashes as before
+                if group is not None:
+                    out["doer"]["group"] = group
         files = entry.get("argument_files")
         if files is not None:
             if not isinstance(files, dict):

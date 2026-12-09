@@ -149,6 +149,8 @@ def hub_lines(shown, step, label):
     if "doer" in step:
         doer = step["doer"]
         out.append(f"   doer: {shown.line(doer['role'] or '', label, 100)} ({doer['shape']}), a request to whoever runs the loop")
+        if "group" in doer:
+            out.append(f"   doer group: {shown.line(doer['group'], label, 100)}")
     if "ask" in step:
         out.append("   ask: " + ", ".join(shown.line(k, label, 60) for k in sorted(step["ask"])))
     return out

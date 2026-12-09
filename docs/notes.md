@@ -390,3 +390,5 @@ member is only a note that it may be one.
 not given a version bump for this: it has none that changes (`0.1.0` is the release of every output), so no existing record or
 output changed; the shipped examples gained two groups, `group.incident-desk` (a team of three roles, one of them a work role this loadout
 does not hold yet) and `group.sweep-cell` (a swarm with a lead and counts).
+
+A loop step's `doer` may also name a `group` (`doer = { role = "role.triage-analyst", shape = "curated-swarm", group = "group.sweep-cell" }`); `role` stays required and is the role that answers for the step. The reader keeps the key only where given. A group not held is a note ("not yet in this loadout"), a record of another kind is a problem, and a group on a step whose shape is `person` or `single-agent` is a note ("a group on a step done by one doer"). `loop.hub-weekly-plan` carries one on its swarm step.

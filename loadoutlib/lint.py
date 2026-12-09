@@ -888,10 +888,14 @@ def _check_hub_keys(rep, where, s):
     _hub_list(rep, where, s, "next", 50)
     if "doer" in s:
         doer = s["doer"]
-        if not (isinstance(doer, dict) and _isstr(doer.get("role")) and _isstr(doer.get("shape")) and set(doer) == {"role", "shape"}):
-            rep.hard("SCHEMA", where, "`doer` is not a table of a role and a shape, both texts")
-        elif doer["shape"] not in DOER_SHAPES:
-            rep.soft(where, f"`doer.shape` word `{_short(doer['shape'])}` is not in the vocabulary, read as person" + REFUSED, "NOTE")
+        if not (isinstance(doer, dict) and _isstr(doer.get("role")) and _isstr(doer.get("shape"))
+                and set(doer) <= {"role", "shape", "group"} and ("group" not in doer or _isstr(doer["group"]))):
+            rep.hard("SCHEMA", where, "`doer` is not a table of a role and a shape, and perhaps a group, all texts")
+        else:
+            if doer["shape"] not in DOER_SHAPES:
+                rep.soft(where, f"`doer.shape` word `{_short(doer['shape'])}` is not in the vocabulary, read as person" + REFUSED, "NOTE")
+            if "group" in doer and doer["shape"] in ("person", "single-agent"):
+                rep.soft(where, "a group on a step done by one doer", "NOTE")
     if "ask" in s:
         ask = s["ask"]
         if not (isinstance(ask, dict) and all(_isstr(k) and v is True for k, v in ask.items())):
@@ -951,6 +955,13 @@ def _check_hub_links(fold, rep, file, rec, live_ids):
         role = doer.get("role") if isinstance(doer, dict) else None
         if _isstr(role) and doer_role_id(fold, role) is None:
             rep.soft(file, f"names role {_short(role)} as doer, but no record of that ID is stored", "GAP")
+        group = doer.get("group") if isinstance(doer, dict) else None
+        if _isstr(group) and group.strip():
+            hit = fold.live(group) if group in live_ids else None
+            if hit is None:
+                rep.soft(file, f"doer group {_short(group)} is {NOT_YET}", "NOTE")
+            elif hit[1].get("kind") != "group":
+                rep.hard("GROUP", file, f"doer group {_short(group)} names a {_short(hit[1].get('kind'))} record, not a group")
 
 
 def doer_role_id(fold, role):

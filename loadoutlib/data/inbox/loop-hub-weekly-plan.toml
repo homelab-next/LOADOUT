@@ -51,7 +51,7 @@ name = "learn from the week"
 id = "learn-1"
 phase = "learn"
 hand_in = ["own-latest", "earlier:learn", "latest:plans", "records:decisions"]
-doer = { role = "role.evidence-clerk", shape = "curated-swarm" }
+doer = { role = "role.evidence-clerk", shape = "curated-swarm", group = "group.sweep-cell" }
 needs_back = ["decisions"]
 action = "action.read-alert-queue"
 waits_for = "The owner has decided each proposal."

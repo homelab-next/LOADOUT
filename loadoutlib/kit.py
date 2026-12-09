@@ -132,6 +132,10 @@ def hub_keys(lib, step, shown, label):
         role = step["doer"]["role"]
         found = bool(role) and (lookup(lib, role, "role") or (lookup(lib, "role." + role, "role") if "." not in role else None)) is not None
         out["doer"] = {"role": shown.line(role or "", label, 100) or None, "shape": step["doer"]["shape"], "role_found": found}
+        if "group" in step["doer"]:
+            group = step["doer"]["group"]
+            out["doer"]["group"] = shown.line(group, label, 100)
+            out["doer"]["group_found"] = lookup(lib, group, "group") is not None
     return out
 
 

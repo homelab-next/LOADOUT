@@ -1,6 +1,6 @@
 {
  "automation_mode": "manual",
- "content_hash": "20abe412db7ff2c7f889123ef4827bb4f6aa8aa55de6a2c05c487e85c5139689",
+ "content_hash": "8c79c9fc7e8a0da6dc4078943b2188d6fc7978dbbf841223c999d7ead05790d7",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -97,6 +97,7 @@
   {
    "action": "action.read-alert-queue",
    "doer": {
+    "group": "group.sweep-cell",
     "role": "role.evidence-clerk",
     "shape": "curated-swarm"
    },
