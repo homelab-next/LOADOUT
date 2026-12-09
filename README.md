@@ -8,8 +8,8 @@ more permissive. `approved-stated` is a claim written in a file by someone who t
 and nothing is done because of it.
 
 **Status: usable for exercises only. It has not been reviewed by a person.** Stages A and B of the design (`docs/design.md`,
-overridden where `docs/decisions.md` says so) are built. Built: `loadout-record/1` with all eleven kinds (loop, sop, action, role,
-persona, skill, knowledge with its Markdown body, objective, utility, tool with `points_at`, memory); IDs `<prefix>.<slug>` and
+overridden where `docs/decisions.md` says so) are built. Built: `loadout-record/1` with all twelve kinds (loop, sop, action, role,
+persona, skill, knowledge with its Markdown body, objective, utility, tool with `points_at`, memory, group); IDs `<prefix>.<slug>` and
 write-once versions `<id>@<version>`; `loadout-decision/1` bound to the hash of one record version; the derived states `draft`,
 `approved-stated`, `rejected-stated`, `superseded`; the caution rules (the strictest gate wins, `destructive` is never `auto`, a
 `changes` action that is not approved-stated makes an `auto` or `semi` step `manual`, unknown words are read cautiously);
@@ -63,6 +63,15 @@ folder: exit 0 clean, 3 only notes, 1 a problem (listed), 2 a folder that cannot
 it would be before `add`, `approve` or `reject` keeps a write, and a write that would bring a problem is refused (exit 1, nothing
 written). It is also `python3 -m loadoutlib.lint --data DIR`. A traceback never
 reaches standard output.
+
+## Groups
+
+A `group` record names who works together: members (`{ref, count, why}`, normally a `role` or a `persona`), a `type` that is an open
+word (`team`, `swarm`, `graph`, `cell`, `rotation` are words in use; the catalogue lists the types it holds), an optional `lead` that is
+one of the members, and `notes`. A member that LOADOUT does not hold yet is a note ("not yet in this loadout"), never an error; the same
+member twice and a lead that is no member are problems; a group of one member is a note that it may be a profile (a profile is a later
+design, not made here). A group grants nothing. `loadout kit --group ID` prints the kit of each member that LOADOUT holds, under the
+member's ref. The shipped examples are `group.incident-desk` and `group.sweep-cell`.
 
 ## What a kit says
 

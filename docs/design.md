@@ -68,7 +68,7 @@ Every record is a JSON document with schema `loadout-record/1`. Common fields:
 |---|---|---|
 | `schema` | string | `"loadout-record/1"` |
 | `id` | string | `<prefix>.<slug>`, e.g. `loop.intel-cycle`; slug is `[a-z0-9][a-z0-9-]{0,59}` |
-| `kind` | string | one of: `loop`, `sop`, `action`, `role`, `persona`, `skill`, `knowledge`, `objective`, `utility`, `tool`, `memory` |
+| `kind` | string | one of: `loop`, `sop`, `action`, `role`, `persona`, `skill`, `knowledge`, `objective`, `utility`, `tool`, `memory`, `group` |
 | `title` | string | max 1000 characters, folded to a single printable line |
 | `version` | integer | 1, 2, ...; a change is a NEW version; the highest version is live |
 | `replaces` | string or null | `<id>@<version>` (that version of a record) or `<id>` (every stored version of that ID except this record and the later versions of its own ID) that this version replaces, or null |
@@ -272,7 +272,7 @@ One set of names for a resolved step of a loop, in this order of meaning: `name`
 An ID is `<prefix>.<slug>` where the prefix is determined by kind. The prefixes are: `loop.` for loop records,
 `sop.` for SOP records, `action.` for action records, `role.` for role records, `persona.` for persona records,
 `skill.` for skill records, `know.` for knowledge records, `obj.` for objective records, `util.` for utility
-records, `tool.` for tool records, and `mem.` for memory records.
+records, `tool.` for tool records, `mem.` for memory records, and `group.` for group records.
 
 | Kind | Prefix |
 |---|---|
@@ -287,11 +287,33 @@ records, `tool.` for tool records, and `mem.` for memory records.
 | `utility` | `util.` |
 | `tool` | `tool.` |
 | `memory` | `mem.` |
+| `group` | `group.` |
 | `unknown` (a kind not in the list, kept as `unknown`) | `unknown.` |
 
 The slug is `[a-z0-9][a-z0-9-]{0,59}`. IDs are unique within the data folder. A record is written once as
 `<id>@<version>` with an integer `version` (1, 2, ...): a change is a NEW version; the highest version is
 live and earlier ones are `superseded`.
+
+### 1.17 `group`
+
+A group names who works together: members that are, normally, `role` records (a work role) or `persona` records. It describes;
+it grants no action, no authority and no gate, and LOADOUT starts nothing. A hub reads a group's members to put them in a brief.
+
+| Field | Type | Rule |
+|---|---|---|
+| `purpose` | string | what the group is for, one line, max 1000 characters |
+| `type` | string | an OPEN word: `team`, `swarm`, `graph`, `cell` and `rotation` are words in use, and any other word is kept; the checker refuses none, and the catalogue lists the types it holds (`vocab.group_types`) |
+| `members` | list of tables | at least one (a group with none has a gap note); at most 50; each `{ref, count, why}` |
+| `members[].ref` | string | the ID of another record, written as LOADOUT writes IDs (`role.<slug>`, `persona.<slug>`, or `<id>@<version>`) |
+| `members[].count` | whole number | 1 or more; absent is 1 |
+| `members[].why` | string | one line, optional |
+| `lead` | string or null | a `ref` that is also one of the members |
+| `notes` | string or null | one line |
+
+A ref that names no record LOADOUT holds is a NOTE ("not yet in this loadout"), never an error: a group may be written before its roles
+arrive. A ref that names a record that is neither a role nor a persona is a note that says which kind. The same ref twice is a
+problem (name it once and use `count`); a `lead` that is not a member is a problem. A group of exactly one member with count 1
+is a note: "a group of one member may be a profile rather than a group". (A profile is not designed here.)
 
 ### 1.16 Versions and storage under `--data DIR`
 
@@ -309,7 +331,7 @@ one it replaces via the `replaces` field.
 ### 2.1 `loadout template KIND`
 
 `loadout template KIND --json` prints a commented TOML skeleton a person fills. It reads no data folder.
-KIND is one of the eleven kinds. An unknown KIND produces exit 2 with `error.code` `"unknown-id"`.
+KIND is one of the twelve kinds. An unknown KIND produces exit 2 with `error.code` `"unknown-id"`.
 
 ### 2.2 `loadout add FILE...`
 
@@ -656,6 +678,15 @@ Every gap with its exact wording:
 | A record of the kit that is not `approved-stated` (every kind: the role, loops, SOPs, actions, skills, tools, knowledge, memories, personas) | `"<kind> <id> is not approved-stated (state: <state>)"` |
 | A reference no snapshot item matches, stored on a record of the kit | `"<id>: names no item of the <token> catalogue"` (or `names <N> items ...`), the record's ID first |
 
+### 7.1a `loadout kit --group ID`: `loadout-group-kit/1`
+
+The kit of a group is the group (`group`, `type`, `purpose`, `lead`, `state`, `label`) and, in the order the group lists them, one
+row per member: `ref`, `count`, `why`, `lead`, `held`, `kind`, `note`, and under the member's ref the thing LOADOUT holds: `kit` (the
+`loadout-kit/1` of a role member), `persona` (the row and text of a persona member), or `note` where there is none ("not yet in this
+loadout", or the kind that is neither a role nor a persona). A member not held makes `complete` false and exit 3; it is never an
+error. Every text is hostile data as in any kit, and the group kit holds no gate, no authority and no action of its own. `--role`
+and `--group` are one or the other.
+
 ### 7.2 Order
 
 Each section of the kit is sorted by ID; the order of a role record's lists decides nothing. The sections are those of 1.14.
@@ -678,7 +709,7 @@ withholds is shown as its placeholder (listed once).
 | `add` | `FILE... [--catalogue FILE] [--json]` | `library-answer/1` | done | some files unreadable, or cuts | refused (all unreadable, or duplicate ID) | no file readable |
 | `approve` | `ID --by N --date D [--json]` | `library-answer/1` | done | — | refused (duplicate ID) | unknown ID |
 | `reject` | `ID --by N --date D --reason R [--json]` | `library-answer/1` | done | — | refused (duplicate ID) | unknown ID |
-| `kit` | `--role ROLE [--loop ID] [--as-of D] [--json]` | `loadout-kit/1` | done | gaps found | refused | unknown role |
+| `kit` | `--role ROLE [--loop ID] [--as-of D] [--json]` or `--group ID [--as-of D] [--json]` | `loadout-kit/1`, or `loadout-group-kit/1` | done | gaps found | refused | unknown role |
 | `action_effect` | `ID [--json]` | `library-answer/1` | done | — | refused | unknown ID |
 
 ### 8.2 Exit codes
@@ -707,7 +738,8 @@ Returns the `library-describe/1` document. Reads no data folder. Lists:
 ### 8.4 `catalogue --json`
 
 Returns a `library-catalogue/1` document listing every record and decision. Each item has `id`, `kind`,
-`title`, `sections`, `status`, `sha256`. Exit 3 when any part is rejected.
+`title`, `sections`, `status`, `sha256`. Exit 3 when any part is rejected. `vocab` is `{}`, or, where the folder holds a group,
+`{"group_types": [...]}`: the sorted types the groups use (a type is an open word, so this is what has been seen).
 
 ### 8.5 The `library-answer/1` envelope
 
@@ -817,7 +849,7 @@ argument.
 
 ## 12. Invariants
 
-K01. A record's `id` matches `<prefix>.<slug>` where prefix is one of the eleven kind prefixes (or `unknown` for a kind kept as `unknown`) and slug is `[a-z0-9][a-z0-9-]{0,59}`.
+K01. A record's `id` matches `<prefix>.<slug>` where prefix is one of the twelve kind prefixes (or `unknown` for a kind kept as `unknown`) and slug is `[a-z0-9][a-z0-9-]{0,59}`.
 K02. A record's `content_hash` is the SHA-256 of the canonical JSON of every key its schema defines EXCEPT `content_hash` (family ruling 1).
 K03. No record holds a `state`, `trust_status`, `status`, `effective_gate` or `effective_mode` field; these are computed on every read.
 K04. A state shown in an output equals the state derived from the records present.

@@ -119,7 +119,7 @@ checker. A problem line starts with the K-number it concerns, or `FILE`, `SCHEMA
 
 | K | Where | How, or why not |
 |---|---|---|
-| K01 | R | the ID is matched against `<prefix>.<slug>` (prefix one of the eleven, slug `[a-z0-9][a-z0-9-]{0,59}`) and the prefix against the kind. A kind that is not in the list (`unknown`) may carry any of the eleven prefixes. |
+| K01 | R | the ID is matched against `<prefix>.<slug>` (prefix one of the twelve, slug `[a-z0-9][a-z0-9-]{0,59}`) and the prefix against the kind. A kind that is not in the list (`unknown`) may carry any of the twelve prefixes. |
 | K02 | R | `content_hash` is recomputed by family ruling 1 (every key the schema defines but `content_hash`); a float anywhere is refused at reading. The older "excluding `taken`" wording is not used: a key the schema does not define is a note. |
 | K03 | R | a `state`, `trust_status`, `status`, `effective_gate` or `effective_mode` key at any depth of a record or decision is a hard problem (R14). |
 | K04 | A, K | a state shown beside an `id` (with `@version`, a `version` key, or else the live version) must equal the derived one; in a kit every entry's `state` must equal it. |
@@ -366,3 +366,27 @@ them. `loadout describe` names the keys under `vocab.loop_tables`, and `loadout 
 
 A `next` that names no step of the loop is a note, as before, and its words now say what follows: "a hub will refuse to run a loop
 holding it". `loop.hub-weekly-plan` is the shipped loop that carries both tables; HUB ships its own loop file and does not copy it.
+
+## Groups, and what a group is not
+
+A `group` record (design 1.17) names members, normally roles or personas, with a type that is an open word; `team`, `swarm`,
+`graph`, `cell` and `rotation` are words in use, and a new word is kept, never refused, and listed by the catalogue. A group is not a
+profile: many things called groups are really profiles, and a profile is a later design that LOADOUT does not make, so a group of one
+member is only a note that it may be one.
+
+| Odd thing | Reading |
+|---|---|
+| a member `ref` that names no record LOADOUT holds | a note, "not yet in this loadout" (a group may be written before its roles arrive) |
+| a member `ref` that names a record that is neither a role nor a persona | a note that says which kind |
+| the same `ref` twice | a problem: name it once and use `count` |
+| a `lead` that is not one of the members | a problem |
+| exactly one member, with count 1 | a note: a group of one member may be a profile rather than a group |
+| a group with no purpose, no type or no members | a gap note, as for any record |
+| a `count` that is no whole number of 1 or more, an entry that is no table or names no `ref` | the library reads the count as 1 or leaves the entry out, each with a gap note |
+| a group holding a key that grants (`gate`, `actions`, `authority`, ...) | a problem (K41): a group grants nothing |
+
+`loadout kit --group ID` prints `loadout-group-kit/1`: under each member's ref, the kit of the member where LOADOUT holds it (a role's
+`loadout-kit/1`, a persona's text), else "not yet in this loadout". Every text is hostile data, as in every record. The library was
+not given a version bump for this: it has none that changes (`0.1.0` is the release of every output), so no existing record or
+output changed; the shipped examples gained two groups, `group.incident-desk` (a team of three roles, one of them a work role this loadout
+does not hold yet) and `group.sweep-cell` (a swarm with a lead and counts).

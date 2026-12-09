@@ -17,6 +17,7 @@ every test makes its folders through `tests/support.py`, which removes each by i
 | `test_intake` | every row of design 2.4 and 2.6, the three unreadable cases, hostile input, the body file, the reference check, duplicates and the order of files |
 | `test_act` | approve and reject: bound to the hash, never written twice, refusals |
 | `test_kit` | each step's effective gate and mode, every gap with its exact wording, memory scope, personas, tools and knowledge as pointers |
+| `test_group` | the `group` kind: reading a member, the open type word, the checker's notes and problems (a ref not held, a repeated ref, a lead that is no member, a group of one), `get`, the catalogue's types, `kit --group` and its hostile text |
 | `test_context`, `test_mcp` | the private overlay (only caution, private answers), the read-only MCP server |
 | `test_cli_read`, `test_contract` | the read commands and their exits; the family's shared contract test (copied from ASQ with `RUN` set), with `contract_shapes.json` |
 | `test_examples`, `make_examples.py` | the shipped example folder is made by running the library; a test makes it again and compares the bytes; it covers every kind, state, caution row and gap |
