@@ -87,6 +87,15 @@ KIND_FIELDS = {
     "memory": ("memory_kind", "scope", "source", "date", "text"),
 }
 LOOP_STEP = ("name", "action", "sop", "item", "inputs", "outputs", "waits_for", "stop_condition", "gate")
+HUB_STEP = ("id", "phase", "hand_in", "arguments", "doer", "needs_back", "ask", "next")
+PHASE_TOKENS = ("hunt", "clear", "harden", "assess", "s2t", "learn", "asq", "goals", "loadout", "detect", "publish", "plans",
+                "dissect", "eval", "path", "case", "hub", "notes")
+DOER_SHAPES = ("person", "single-agent", "curated-swarm", "graph")
+NEEDS_BACK = ("outcomes", "ledger", "decisions")
+RECORD_KINDS = ("outcomes", "issues", "decisions", "proposals", "notices", "ledgers")
+HAND_IN_SLOT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}\Z")
+ARG_METACHARS = frozenset(";|&$`<>(){}[]*?!\\\"'")
+STEP_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,59}\Z")
 SOP_STEP = ("name", "text", "references")
 DECISION_KEYS = ("schema", "id", "target", "target_version", "target_sha256", "decision", "by", "date", "reason")
 
@@ -744,7 +753,7 @@ def _check_steps(rep, file, rec, kind):
             if f not in s:
                 rep.soft(where, f"missing key `{f}`", "NOTE")
         for f in s:
-            if f not in spec:
+            if f not in spec and not (kind == "loop" and f in HUB_STEP):
                 rep.soft(where, f"unknown key `{_short(f)}`", "NOTE")
         for f in ("name", "inputs", "outputs", "waits_for", "stop_condition", "text"):
             if f in s and not _isstr(s[f]):
@@ -761,6 +770,7 @@ def _check_steps(rep, file, rec, kind):
                 rep.soft(where, "`item` is not a <token>:<id> reference", "NOTE")
             if s.get("gate") is not None:
                 _vocab_note(rep, where, "gate", s["gate"], GATES, "two-person")
+            _check_hub_keys(rep, where, s)
         else:
             refs = s.get("references")
             if "references" in s and not (isinstance(refs, list) and len(refs) <= 20 and all(_isstr(r) for r in refs)):
@@ -774,6 +784,97 @@ def _check_steps(rep, file, rec, kind):
             names.append(s["name"])
     if len(set(names)) != len(names):
         rep.soft(file, "two steps of one record share a name (a step gap names its step by name)", "NOTE")
+
+
+def _hub_list(rep, where, s, key, cap):
+    """The entries of a list key of a step, or None where the key is absent or is not a list of at most `cap` texts."""
+    if key not in s:
+        return None
+    value = s[key]
+    if not (isinstance(value, list) and len(value) <= cap and all(_isstr(x) for x in value)):
+        rep.hard("SCHEMA", where, f"`{key}` is not a list of at most {cap} texts")
+        return None
+    return value
+
+
+def _known_hand_in(rule):
+    if rule in ("own-latest", "ledger:latest", "ledger:blank", "catalogues:*"):
+        return True
+    head, _, tail = rule.partition(":")
+    if head in ("latest", "earlier"):
+        return tail in PHASE_TOKENS
+    if head in ("inputs", "catalogues"):
+        return bool(HAND_IN_SLOT.match(tail)) and ".." not in tail
+    return head == "records" and tail in RECORD_KINDS
+
+
+def _looks_like_a_path_or_a_command(arg):
+    return ("/" in arg or "\\" in arg or arg.startswith("~") or ".." in arg or bool(re.match(r"[A-Za-z]:", arg))
+            or any(c in ARG_METACHARS for c in arg) or any(ord(c) < 32 for c in arg))
+
+
+def _check_hub_keys(rep, where, s):
+    """The keys the family's hub reads in a loop step (docs/notes.md, "Loop steps the hub reads"). A word that is not known is a
+    note, read cautiously; a wrong type, and an argument that looks like a path or a command, are problems."""
+    for key in ("id", "phase"):
+        if key in s and not _isstr(s[key]):
+            rep.hard("SCHEMA", where, f"`{key}` is not a text")
+    if _isstr(s.get("id")) and not STEP_ID.match(s["id"]):
+        rep.soft(where, f"`id` `{_short(s['id'])}` is not one plain token of at most 60 characters", "NOTE")
+    if _isstr(s.get("phase")) and s["phase"] not in PHASE_TOKENS:
+        rep.soft(where, f"`phase` `{_short(s['phase'])}` is not a known module token", "NOTE")
+    for rule in _hub_list(rep, where, s, "hand_in", 40) or ():
+        if not _known_hand_in(rule):
+            rep.soft(where, f"`hand_in` rule `{_short(rule)}` is of no known form", "NOTE")
+    for word in _hub_list(rep, where, s, "needs_back", 10) or ():
+        if word not in NEEDS_BACK:
+            rep.soft(where, f"`needs_back` word `{_short(word)}` is not in the vocabulary, read as it is written", "NOTE")
+    for arg in _hub_list(rep, where, s, "arguments", 40) or ():
+        if _looks_like_a_path_or_a_command(arg):
+            rep.hard("ARGS", where, "an `arguments` entry looks like a path or holds a shell character: a loop file never names "
+                     "a command or a path")
+    _hub_list(rep, where, s, "next", 50)
+    if "doer" in s:
+        doer = s["doer"]
+        if not (isinstance(doer, dict) and _isstr(doer.get("role")) and _isstr(doer.get("shape")) and set(doer) == {"role", "shape"}):
+            rep.hard("SCHEMA", where, "`doer` is not a table of a role and a shape, both texts")
+        elif doer["shape"] not in DOER_SHAPES:
+            rep.soft(where, f"`doer.shape` word `{_short(doer['shape'])}` is not in the vocabulary, read as person", "NOTE")
+    if "ask" in s:
+        ask = s["ask"]
+        if not (isinstance(ask, dict) and all(_isstr(k) and v is True for k, v in ask.items())):
+            rep.hard("SCHEMA", where, "`ask` is not a table of tokens set to true")
+        else:
+            for token in sorted(ask):
+                if not (token == "path" and s.get("phase") == "plans"):
+                    rep.soft(where, f"`ask` names `{_short(token)}`: only plans may ask path", "NOTE")
+
+
+def _check_hub_links(fold, rep, file, rec, live_ids):
+    """What a step's keys name in the loop and in the folder: `next` names steps of this loop, a doer role is a stored role."""
+    steps = [s for s in _list(rec.get("steps")) if isinstance(s, dict)]
+    ids = [s["id"] if _isstr(s.get("id")) else s.get("name") for s in steps]
+    ids = [i for i in ids if _isstr(i)]
+    for dup in sorted({i for i in ids if ids.count(i) > 1 and any(_isstr(s.get("id")) and s["id"] == i for s in steps)}):
+        rep.soft(file, f"two steps of one loop share the id `{_short(dup)}`", "NOTE")
+    for s in steps:
+        nxt = s.get("next")
+        for target in nxt if isinstance(nxt, list) else ():
+            if _isstr(target) and target not in ids:
+                rep.soft(file, f"`next` names `{_short(target)}`, which is no step of the loop", "NOTE")
+        doer = s.get("doer")
+        role = doer.get("role") if isinstance(doer, dict) else None
+        if _isstr(role) and doer_role_id(fold, role) is None:
+            rep.soft(file, f"names role {_short(role)} as doer, but no record of that ID is stored", "GAP")
+
+
+def doer_role_id(fold, role):
+    """The ID of the stored role a doer names (`role.x` or the bare slug `x`), or None."""
+    for ident in (role, "role." + role if "." not in role else None):
+        hit = fold.live(ident) if ident else None
+        if hit is not None and hit[1].get("kind") == "role":
+            return ident
+    return None
 
 
 def _check_kind(rep, file, rec, kind):
@@ -1117,6 +1218,7 @@ def check_folder(path, catalogues=(), as_of=None, view=None):
                         for f in ("action", "sop"):
                             if _isstr(s.get(f)) and s[f] not in live_ids:
                                 rep.soft(file, f"names {s[f]}, but no record of that ID is stored", "GAP")
+                _check_hub_links(fold, rep, file, rec, live_ids)
             if kind in ("skill",):
                 for f in ("tools", "knowledge"):
                     for i in _list(rec.get(f)):
@@ -1287,6 +1389,10 @@ def derive_kit(path, role, loop=None, catalogues=(), overlay_gates=None):
                     unchecked.add(sp[0])
             if _empty(s.get("stop_condition")):
                 gaps.add(f"step {name} has no stop condition")
+            doer = s.get("doer") if isinstance(s.get("doer"), dict) else None
+            if doer is not None and _isstr(doer.get("role")):
+                if doer_role_id(fold, doer["role"]) is None:
+                    gaps.add(f"step {name} of loop {lid} names doer role {doer['role']} but no role record is stored", doer["role"])
             steps.append({"name": name, "action": aid, "sop": sid, "item": item, "own_gate": own,
                           "stop_condition": s.get("stop_condition"), "action_effect": effect, "action_gate": agate,
                           "action_state": astate, "action_found": found, "requested_mode": lmode,
