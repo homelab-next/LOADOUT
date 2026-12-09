@@ -7,7 +7,7 @@ MCP server (design 11.2): none of them writes, and none takes a person's name.
 
 from . import __version__, contract
 from .answer import SECTIONS
-from .model import (BODY_BYTES, CONTRACT, DECISION, DECISION_WORDS, DOER_SHAPES, EFFECTS, FLAGS, GATES, HAND_IN_FORMS, HUB_STEP_KEYS, KIT,
+from .model import (BODY_BYTES, CONTRACT, DECISION, DECISION_WORDS, DOER_SHAPES, EFFECTS, FLAGS, GATES, HAND_IN_FORMS, HUB_STEP_KEYS, ORIENT_KEYS, RULE_KEYS, KIT,
                     KINDS, LIBRARIES, LIST_CAP, MEMORY_KINDS, MODES, NEEDS_BACK, PHASES, RECORD, REVERSIBLE, ROWS_CAP, STANDINGS,
                     STATES, STEP_KEYS, TEXT_CAP, TOKEN)
 
@@ -97,6 +97,7 @@ def build():
             "memory_kinds": list(MEMORY_KINDS),
             # the loop step keys the family's hub reads: optional, kept as given, a shape is a request and starts nothing
             "loop_step_keys": {"loadout": list(STEP_KEYS), "hub": list(HUB_STEP_KEYS)},
+            "loop_tables": {"orient": list(ORIENT_KEYS), "rule": list(RULE_KEYS)},
             "phases": list(PHASES),
             "hand_in_forms": list(HAND_IN_FORMS),
             "doer_shapes": list(DOER_SHAPES),

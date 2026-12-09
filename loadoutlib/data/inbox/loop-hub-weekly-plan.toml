@@ -1,4 +1,5 @@
-# An invented loop that also carries the step keys the family's hub reads: id, phase, hand_in, arguments, argument_files, doer, needs_back, ask, next.
+# An invented loop that also carries the step keys the family's hub reads: id, phase, hand_in, arguments, argument_files, doer, needs_back, ask, next,
+# and the two tables it reads beside the steps: [orient] (ranks) and [[rule]] (a text, and what checks it).
 # A doer shape is a request to whoever runs the loop; LOADOUT starts nothing. No step here names a command or a path.
 schema = "loadout-record/1"
 kind = "loop"
@@ -6,6 +7,18 @@ id = "loop.hub-weekly-plan"
 title = "Plan the week's reviews, then learn from them"
 trigger = "The first working day of the week."
 automation_mode = "manual"
+
+[orient]
+ask_at = 1
+tell_at = 3
+
+[[rule]]
+text = "Every item of the plan names the goal it serves."
+checked_by = "item-serves-a-current-goal"
+
+[[rule]]
+text = "The owner reads the plan before the week starts."
+checked_by = "nothing"
 
 [[steps]]
 name = "set the goals"

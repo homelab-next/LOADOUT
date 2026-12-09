@@ -99,7 +99,10 @@ that is not stored is a gap, and an unknown `doer.shape` is read as `person`. A 
 LOADOUT starts nothing, and a doer role never grants an action, an authority or a gate.
 The library is tolerant and the hub is strict: a word LOADOUT keeps with a note (an unknown `phase`, `hand_in` rule, `needs_back` word
 or `doer.shape`, an option the runner supplies itself, an `ask` that is not `path` on a `plans` step) is a word a hub will refuse to
-run, and the note says so; `loadout kit` lists such a step as a gap. See `docs/notes.md`.
+run, and the note says so; `loadout kit` lists such a step as a gap. A `next` that names no step of the loop is such a note too.
+A loop may also carry an `[orient]` table (`ask_at`, `tell_at`: ranks, 1 the most important, `ask_at` not above `tell_at`) and any number
+of `[[rule]]` tables (`text`, and `checked_by`: a token or `nothing`); `get` and `kit` show them, a rule checked by nothing as
+`advisory: checked by nothing`, and LOADOUT never calls a rule enforced. See `docs/notes.md`.
 
 ## The private overlay
 

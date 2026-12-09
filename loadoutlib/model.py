@@ -56,7 +56,7 @@ COMMON = ("schema", "id", "kind", "title", "version", "replaces", "tags", "defau
           "reference_checks", "content_hash")
 # the keys each kind defines beyond the common ones
 OWN = {
-    "loop": ("trigger", "automation_mode", "steps"),
+    "loop": ("trigger", "automation_mode", "steps", "orient", "rule"),
     "sop": ("steps",),
     "action": ("action_effect", "reversible", "gate", "authority", "prerequisites", "valid_until"),
     "role": ("purpose", "actions", "loops", "skills", "tools", "knowledge", "memories", "framework_ref"),
@@ -73,6 +73,13 @@ DECISION_KEYS = ("schema", "id", "target", "target_version", "target_sha256", "d
 STEP_KEYS = ("name", "action", "sop", "item", "inputs", "outputs", "waits_for", "stop_condition", "gate")
 # the step keys the family's hub reads; a step holds one only when it was given one, so a loop without them hashes as before
 HUB_STEP_KEYS = ("id", "phase", "hand_in", "arguments", "argument_files", "doer", "needs_back", "ask", "next")
+# the two tables of a loop record that the hub reads beside the steps; a loop holds one only when it was given one, so a loop
+# without them hashes as before
+LOOP_TABLE_KEYS = ("orient", "rule")
+ORIENT_KEYS = ("ask_at", "tell_at")
+RULE_KEYS = ("text", "checked_by")
+ORIENT_KEYS_CAP = 10
+RULES_CAP = 50
 PHASES = ("hunt", "clear", "harden", "assess", "s2t", "learn", "asq", "goals", "loadout", "detect", "publish", "plans", "dissect",
           "eval", "path", "case", "hub", "notes")
 # PHASES is a copy of the module tokens of the hub's registry (HUB hublib/data/registry.toml, the source, in its order); a test
@@ -183,6 +190,11 @@ GAP = {
     "doer_not_table": "a step doer is not a table of a role and a shape, left out",
     "doer_no_role": "a step doer names no role",
     "files_not_table": "a step argument_files is not a table of at most 10 options, each with one rule text, the other entries left out",
+    "orient_not_table": "a loop orient is not a table, left out",
+    "orient_value": "a loop orient holds a value that is no whole number (a rank), a text or a boolean, or more than 10 keys: left out",
+    "rule_not_table": "an entry of a loop rule is not a table and was left out",
+    "rule_value": "a loop rule holds a key that is not text or checked_by, or a value that is not a text: left out",
+    "rules_cut": "a loop holds more than 50 rules; the rest were left out",
     "ask_not_table": "a step ask is not a table of tokens set to true, left out",
     "step_not_table": "an entry of steps is not a table and was left out",
     "body_missing": "body file cannot be read, so no body is stored",

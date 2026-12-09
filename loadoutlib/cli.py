@@ -117,6 +117,9 @@ def kit_text(kit):
     out = [f"kit for {kit['role']}"] + [f"note: {n}" for n in kit["notes"]]
     for loop in kit["loops"]:
         out.append(f"loop {loop['id']}  {loop['label']}  requested mode: {loop['automation_mode']}")
+        if "orient" in loop:
+            out.append("  orient: " + (", ".join(f"{k} {v}" for k, v in loop["orient"].items()) or "no ranks stated"))
+        out += [f"  rule: {rule['text']} ({rule['status']})" for rule in loop.get("rules", ())]
         for step in loop["steps"]:
             out.append(f"  step {step['name']}: gate {step['effective_gate']}, mode {step['effective_mode']}")
             if "doer" in step:

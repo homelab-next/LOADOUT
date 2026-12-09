@@ -106,6 +106,13 @@ notes), `hand_in` (a list of at most 40 rules: `own-latest`, `latest:<token>`, `
 `ledger`, `decisions`), `ask` (`{token = true}`; only a `plans` step asks `path`) and `next` (step ids of this loop). The
 step's id is its `id`, else its `name`. See docs/notes.md, "Loop steps the hub reads".
 
+A loop may also carry two tables the hub reads beside the steps, each optional and stored only where given (a loop without them
+is stored and hashed as before). `[orient]`: `ask_at` and `tell_at`, each a whole number of 1 or more (a rank; 1 is the most
+important); `ask_at` must not be greater than `tell_at` when both are given; any other key is kept and noted. `[[rule]]`, any
+number (at most 50): `text` (one line, the usual limits) and `checked_by` (a token, or the word `nothing`; required). LOADOUT does
+not know which checks a hub has and does not judge the name; a rule checked by `nothing` is shown as `advisory: checked by
+nothing`, and no rule is ever called enforced. See docs/notes.md, "Loop tables the hub reads".
+
 ### 1.3 `sop`
 
 | Field | Type | Rule |

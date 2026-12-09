@@ -76,6 +76,28 @@ class Shown:
         return value
 
 
+def rule_status(checked_by):
+    """What a loop's rule says about its checking. A rule checked by nothing is advisory; a name is the loop file's word, which LOADOUT
+    cannot vouch for. LOADOUT never calls a rule enforced."""
+    if checked_by == "nothing":
+        return "advisory: checked by nothing"
+    return f"checked by {checked_by}, as the loop states (LOADOUT does not know that check)"
+
+
+def loop_tables(shown, f, label):
+    """(orient, rules) of a loop as lines, numbers and booleans; None where the loop has none."""
+    orient = rules = None
+    if "orient" in f:
+        orient = {shown.line(k, label, 60): (v if isinstance(v, (bool, int)) else shown.line(v, label, 200))
+                  for k, v in sorted(f["orient"].items())}
+    if "rule" in f:
+        rules = []
+        for rule in f["rule"]:
+            checked = shown.line(rule.get("checked_by", ""), label, 60)
+            rules.append({"text": shown.line(rule.get("text", ""), label), "checked_by": checked, "status": rule_status(checked)})
+    return orient, rules
+
+
 def title(record, shown):
     f = record.fields
     return shown.line(f["title"], f"the title of {record.id}") or "(no title)"
@@ -189,6 +211,11 @@ def sections(record, derived, shown):
         say("summary", "private", "yes")
     if kind == "loop":
         say("summary", "automation_mode", f["automation_mode"])
+        orient, rules = loop_tables(shown, f, f"tables of {ident}")
+        if orient is not None:
+            say("summary", "orient", ", ".join(f"{k} {v}" for k, v in orient.items()) or "no ranks stated")
+        for rule in rules or ():
+            say("summary", "rule", f"{rule['text']} ({rule['status']})")
     elif kind == "action":
         for key in ("action_effect", "reversible", "gate"):
             say("summary", key, f[key])

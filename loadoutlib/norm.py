@@ -11,8 +11,8 @@ import datetime
 import re
 
 from . import text
-from .model import (COMMON, DEFAULT_ROWS, DOER_SHAPES, EFFECTS, GAP, GAP_FIELD, GATES, KINDS, MEMORY_KINDS, MODES, OWN,
-                    REFS_PER_STEP_CAP, REVERSIBLE, ROLE_LIST_CAP, SKILL_LIST_CAP, STEPS_CAP, TAGS_CAP, TEXT_CAP, VERSION_MAX)
+from .model import (COMMON, DEFAULT_ROWS, DOER_SHAPES, EFFECTS, GAP, GAP_FIELD, GATES, KINDS, MEMORY_KINDS, MODES, ORIENT_KEYS, ORIENT_KEYS_CAP, OWN,
+                    REFS_PER_STEP_CAP, RULES_CAP, RULE_KEYS, REVERSIBLE, ROLE_LIST_CAP, SKILL_LIST_CAP, STEPS_CAP, TAGS_CAP, TEXT_CAP, VERSION_MAX)
 
 REPLACES = re.compile(r"[a-z]+\.[a-z0-9][a-z0-9-]{0,59}(@[0-9]{1,6})?")
 REFERENCE = re.compile(r"[a-z][a-z0-9]{1,15}:\S+")
@@ -57,6 +57,7 @@ class Reading:
         if kind == "loop":
             f["automation_mode"] = self.mode()
             f["steps"] = self.steps(self.row.get("steps"), "loop")
+            self.loop_tables(f)
         elif kind == "sop":
             f["steps"] = self.steps(self.row.get("steps"), "sop")
         elif kind == "action":
@@ -321,6 +322,59 @@ class Reading:
                 if len(out["ask"]) != len(ask):
                     self.bad.append("ask")
                     self._gap_text("ask_not_table")
+
+    def loop_tables(self, f):
+        """`orient` and `rule`, each kept only where the loop has it. A rank is kept if it is a whole number (the checker says whether
+        it is a rank, and whether ask_at is the stricter); an unknown key of `orient` is kept when its value is a text, a number or
+        a boolean. The name in `checked_by` is a text and nothing more: LOADOUT does not know which checks a hub has."""
+        orient = self.row.get("orient")
+        if orient is not None:
+            if not isinstance(orient, dict):
+                self.bad.append("orient")
+                self._gap_text("orient_not_table")
+            else:
+                kept = {}
+                for key, value in list(orient.items())[:ORIENT_KEYS_CAP]:
+                    name = text.one_line(key, 60)[0] if isinstance(key, str) else ""
+                    if isinstance(value, bool) or isinstance(value, int):
+                        kept[name] = value
+                    elif isinstance(value, str) and name not in ORIENT_KEYS:
+                        kept[name] = text.one_line(value, 200)[0]
+                    else:
+                        self.bad.append("orient")
+                        self._gap_text("orient_value")
+                if len(orient) > ORIENT_KEYS_CAP:
+                    self.bad.append("orient")
+                    self._gap_text("orient_value")
+                f["orient"] = kept
+        rules = self.row.get("rule")
+        if rules is not None:
+            if not isinstance(rules, list):
+                self.bad.append("rule")
+                self._gap_text("rule_not_table")
+            else:
+                kept = []
+                for entry in rules:
+                    if not isinstance(entry, dict):
+                        self.bad.append("rule")
+                        self._gap_text("rule_not_table")
+                        continue
+                    one = {}
+                    for key in RULE_KEYS:
+                        value = entry.get(key)
+                        if isinstance(value, str):
+                            one[key] = text.one_line(value, TEXT_CAP if key == "text" else 60)[0]
+                        elif key in entry:
+                            self.bad.append("rule")
+                            self._gap_text("rule_value")
+                    if any(k not in RULE_KEYS for k in entry):
+                        self.bad.append("rule")
+                        self._gap_text("rule_value")
+                    kept.append(one)
+                if len(kept) > RULES_CAP:
+                    self.cuts.append(f"{len(kept) - RULES_CAP} rules")
+                    kept = kept[:RULES_CAP]
+                f["rule"] = kept
 
     def _gap_text(self, key):
         if not self.stored:

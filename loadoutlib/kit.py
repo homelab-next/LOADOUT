@@ -203,6 +203,11 @@ def build(lib, role_id, loop_id=None, snaps=None):
     for loop in loops:
         row = {**_row(lib, loop, shown), "trigger": shown.line(loop.fields["trigger"], f"trigger of {loop.id}"),
                "automation_mode": read_mode(loop.fields["automation_mode"]), "steps": []}
+        orient, rules = view.loop_tables(shown, loop.fields, f"tables of {loop.id}")
+        if orient is not None:
+            row["orient"] = orient
+        if rules is not None:
+            row["rules"] = rules
         for step in loop.fields["steps"]:
             resolved = resolve_step(lib, loop, step, shown)
             row["steps"].append(resolved)

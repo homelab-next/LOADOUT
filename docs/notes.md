@@ -307,7 +307,8 @@ What the checker does with them:
 | an `argument_files` that is not a table of at most 10 option names, each with one rule text; an option that is not `--` and a plain token (letters, digits, `-`) | a problem (`ARGS` for the option name) |
 | a `phase` that is no module token; a `hand_in` rule of no known form; a `needs_back` word not known | a note, kept as written; the note says a hub will refuse to run a loop holding it |
 | an `arguments` entry or an `argument_files` option that the runner supplies itself (`--case`, `--made-at`, `--out`, `--context`, `--json`, `--ask`, `--help`, `-h`); an `argument_files` option also in `arguments`; an `argument_files` rule of no known form, or one that cannot name one file (`records:*`, `catalogues:*`, `ledger:blank`) | a note, with the same words |
-| a `next` naming no step of the loop (a step is its `id`, else its `name`); two steps with one `id` | a note |
+| a `next` naming no step of the loop (a step is its `id`, else its `name`) | a note, which says a hub will refuse to run the loop |
+| two steps with one `id` | a note |
 | a `doer.role` that names no stored role record (`role.x`, or the bare slug `x`) | a gap, never a refusal; the kit says so and is served incomplete (exit 3) |
 | a `doer.shape` that is not known | read as `person`, with a gap note (`add` stores `person`) that says a hub will refuse the shape as given |
 | an `ask` token other than `path`, or `path` on a step that is not `plans` | a note, with the same words |
@@ -337,4 +338,31 @@ compared the same way.
 Where the hub's reader and LOADOUT differ: the hub refuses what LOADOUT keeps with a note (an unknown `phase`, a `hand_in` rule, a
 `needs_back` word, a `doer.shape`, a `next` that names no step) and the hub also refuses an argument that names a runner-owned
 flag (`--case`, `--out`, ...); LOADOUT now notes that last one too. A loop LOADOUT accepts with notes may still be refused by the
-hub, and the notes say so; a `next` that names no step is the one such note that does not yet say it. The hub requires `id` and `phase` on every step; LOADOUT does not (a step may be only LOADOUT's own keys).
+hub, and the notes say so, a `next` that names no step included. The hub requires `id` and `phase` on every step; LOADOUT does not (a step may be only LOADOUT's own keys).
+
+## Loop tables the hub reads
+
+Beside the step keys, a loop record may hold two optional tables that the hub reads (HUB docs/orient.md sections 2 and 5): `[orient]`
+and `[[rule]]`. Both are stored only where given, in the record as `orient` (a table) and `rule` (a list of tables), and both are
+among the keys the content hash covers; a loop with neither is read, stored, hashed, checked and printed exactly as before (the
+shipped loops other than `loop.hub-weekly-plan` are unchanged, byte for byte). Both are hostile data like any text of a record.
+
+| Odd thing | Reading |
+|---|---|
+| `orient` that is not a table; `ask_at` or `tell_at` that is not a whole number of 1 or more (0, a negative number, a text, a boolean, a fraction) | a problem (the write is refused) |
+| `ask_at` greater than `tell_at` when both are given | a problem: a finding asked at rank N or more important and told at M or more important makes asked the stricter, so `ask_at` must not exceed `tell_at` |
+| an unknown key inside `orient` | kept (a text, a number or a boolean; at most 10 keys), and a note |
+| a `rule` that is not a list of tables; a rule with no `text`, or a `text` that is not one printable line | a problem |
+| a rule with no `checked_by`, or a `checked_by` that is not a token (lower case letters, digits, `.`, `_`, `-`, at most 60) | a problem; `nothing` is a token |
+| an unknown key inside a rule | a note (the library leaves it out of the stored rule, with a gap note) |
+
+The library is tolerant where it can be: it keeps a whole-number rank as given, drops a value it cannot keep (a fraction, a list) with
+a gap note, and leaves it to the checker to say whether a kept rank is a rank. LOADOUT does not know which checks a hub has and does
+not judge the name in `checked_by`. Where LOADOUT shows a loop record to a person (`get`, `kit`, printed or as data) a rule with
+`checked_by = "nothing"` reads `advisory: checked by nothing`; a rule with a name reads `checked by <name>, as the loop states
+(LOADOUT does not know that check)`. LOADOUT never calls a rule enforced: only a check of the hub that runs the loop can enforce one.
+The kit carries the tables as `orient` and `rules` (each rule `{text, checked_by, status}`) in the loop's row, only where the loop has
+them. `loadout describe` names the keys under `vocab.loop_tables`, and `loadout template loop` shows them.
+
+A `next` that names no step of the loop is a note, as before, and its words now say what follows: "a hub will refuse to run a loop
+holding it". `loop.hub-weekly-plan` is the shipped loop that carries both tables; HUB ships its own loop file and does not copy it.

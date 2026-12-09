@@ -1,6 +1,6 @@
 {
  "automation_mode": "manual",
- "content_hash": "4517ed8141f8f15acab94dc386a5fcec3dab8086dd67b8d38a6ba8eed809fb6b",
+ "content_hash": "20abe412db7ff2c7f889123ef4827bb4f6aa8aa55de6a2c05c487e85c5139689",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -9,9 +9,23 @@
  "gap_notes": [],
  "id": "loop.hub-weekly-plan",
  "kind": "loop",
+ "orient": {
+  "ask_at": 1,
+  "tell_at": 3
+ },
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
+ "rule": [
+  {
+   "checked_by": "item-serves-a-current-goal",
+   "text": "Every item of the plan names the goal it serves."
+  },
+  {
+   "checked_by": "nothing",
+   "text": "The owner reads the plan before the week starts."
+  }
+ ],
  "schema": "loadout-record/1",
  "steps": [
   {

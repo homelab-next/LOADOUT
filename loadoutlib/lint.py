@@ -74,7 +74,7 @@ COMMON = ("schema", "id", "kind", "title", "version", "replaces", "tags", "defau
           "review_date", "reference_checks", "content_hash")
 REFKEYS = ()
 KIND_FIELDS = {
-    "loop": ("trigger", "automation_mode", "steps"),
+    "loop": ("trigger", "automation_mode", "steps", "orient", "rule"),
     "sop": ("steps",),
     "action": ("action_effect", "reversible", "gate", "authority", "prerequisites", "valid_until"),
     "role": ("purpose", "actions", "loops", "skills", "tools", "knowledge", "memories", "framework_ref"),
@@ -570,7 +570,8 @@ def _ok_steps(x):
 
 
 KIND_SPEC = {
-    "loop": {"trigger": _isstr, "automation_mode": _isstr, "steps": _ok_steps},
+    "loop": {"trigger": _isstr, "automation_mode": _isstr, "steps": _ok_steps, "orient": lambda x: isinstance(x, dict),
+             "rule": lambda x: isinstance(x, list) and len(x) <= 50 and all(isinstance(r, dict) for r in x)},
     "sop": {"steps": _ok_steps},
     "action": {"action_effect": _isstr, "reversible": _ok_reversible, "gate": _isstr, "authority": _ok_strn,
                "prerequisites": _isstr},
@@ -717,7 +718,7 @@ def _check_common(rep, file, rec, key):
             if field not in rec and (kk, field) not in ABSENT_GAP and (kk, field) not in DEFAULT_ROW \
                     and field not in ("reversible", "format", "check_routine", "framework_ref", "goals_ref",
                                       "body_file", "body_sha256", "date", "role", "authority", "tools",
-                                      "knowledge", "skills", "loops", "memories", "actions", "scope"):
+                                      "knowledge", "skills", "loops", "memories", "actions", "scope", "orient", "rule"):
                 if not any(field in g for g in gaps):
                     rep.soft(file, f"missing key `{field}` and no gap note names it", "K26")
     defaults = [d for d in _list(rec.get("defaults")) if _isstr(d)]
@@ -880,6 +881,39 @@ def _check_hub_keys(rep, where, s):
                     rep.soft(where, f"`ask` names `{_short(token)}`: only plans may ask path" + REFUSED, "NOTE")
 
 
+CHECK_TOKEN = re.compile(r"[a-z0-9][a-z0-9._-]{0,59}\Z")
+
+
+def _check_loop_tables(rep, file, rec):
+    """`[orient]` and `[[rule]]` of a loop (docs/notes.md, "Loop tables the hub reads"): a rank is a whole number of 1 or more and
+    ask_at (the stricter) is not above tell_at; a rule has a text and a `checked_by`, a token or the word `nothing`. The name of a
+    check is not judged: LOADOUT does not know which checks a hub has."""
+    orient = rec.get("orient")
+    if isinstance(orient, dict):
+        for key in ("ask_at", "tell_at"):
+            if key in orient and not (_isint(orient[key]) and orient[key] >= 1):
+                rep.hard("SCHEMA", file, f"`orient.{key}` is not a whole number of 1 or more (a rank; 1 is the most important)")
+        ask, tell = orient.get("ask_at"), orient.get("tell_at")
+        if _isint(ask) and _isint(tell) and ask > tell:
+            rep.hard("SCHEMA", file, "`orient.ask_at` is above `orient.tell_at`: asked is the stricter, so ask_at must not be "
+                     "greater than tell_at")
+        for key in orient:
+            if key not in ("ask_at", "tell_at"):
+                rep.soft(file, f"unknown key `{_short(key)}` in `orient`", "NOTE")
+    rules = rec.get("rule")
+    for n, rule in enumerate(rules if isinstance(rules, list) else (), 1):
+        if not isinstance(rule, dict):
+            continue
+        where = f"{file} rule {n}"
+        if not (_isstr(rule.get("text")) and rule["text"].strip()):
+            rep.hard("SCHEMA", where, "a rule has no `text` (one line of words)")
+        if not (_isstr(rule.get("checked_by")) and CHECK_TOKEN.match(rule["checked_by"])):
+            rep.hard("SCHEMA", where, "a rule has no `checked_by`: a token naming what checks it, or the word `nothing`")
+        for key in rule:
+            if key not in ("text", "checked_by"):
+                rep.soft(where, f"unknown key `{_short(key)}`", "NOTE")
+
+
 def _check_hub_links(fold, rep, file, rec, live_ids):
     """What a step's keys name in the loop and in the folder: `next` names steps of this loop, a doer role is a stored role."""
     steps = [s for s in _list(rec.get("steps")) if isinstance(s, dict)]
@@ -891,7 +925,7 @@ def _check_hub_links(fold, rep, file, rec, live_ids):
         nxt = s.get("next")
         for target in nxt if isinstance(nxt, list) else ():
             if _isstr(target) and target not in ids:
-                rep.soft(file, f"`next` names `{_short(target)}`, which is no step of the loop", "NOTE")
+                rep.soft(file, f"`next` names `{_short(target)}`, which is no step of the loop" + REFUSED, "NOTE")
         doer = s.get("doer")
         role = doer.get("role") if isinstance(doer, dict) else None
         if _isstr(role) and doer_role_id(fold, role) is None:
@@ -915,6 +949,7 @@ def _check_kind(rep, file, rec, kind):
     if kind in ("loop", "sop"):
         _check_steps(rep, file, rec, kind)
     if kind == "loop":
+        _check_loop_tables(rep, file, rec)
         if "automation_mode" in rec:
             _vocab_note(rep, file, "automation_mode", rec["automation_mode"], MODES, "manual")
     if kind == "action":

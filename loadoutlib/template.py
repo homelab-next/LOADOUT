@@ -37,7 +37,14 @@ stop_condition = ""               # a step with no stop condition is a gap
 # doer = { role = "role.<slug>", shape = "person" }   # shape: person, single-agent, curated-swarm or graph
 # needs_back = ["outcomes"]       # outcomes, ledger or decisions: what the case must hold before the next step
 # ask = { path = true }           # only a plans step may ask path
-# next = ["second-step"]          # step ids of this loop''',
+# next = ["second-step"]          # step ids of this loop
+# Two tables the hub reads beside the steps (optional; put them after the last step):
+# [orient]                        # ranks: 1 is the most important; ask_at must not be greater than tell_at
+# ask_at = 1
+# tell_at = 3
+# [[rule]]                        # any number: one line of words, and what checks it (a token, or the word nothing)
+# text = "Every item of the plan names the goal it serves."
+# checked_by = "nothing"          # nothing is shown as advisory''',
     "sop": '''
 [[steps]]
 name = "first step"
