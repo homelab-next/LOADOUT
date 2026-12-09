@@ -10,7 +10,7 @@ import re
 
 from . import __version__, answer as view, snapshot, text
 from .library import Refusal
-from .model import GAP, KIT, NOTES, TOKEN
+from .model import GAP, HUB_NOTE, KIT, NOTES, TOKEN
 from .rules import effective_gate, effective_mode, read_effect, read_gate, read_mode
 
 LISTS = (("actions", "action"), ("loops", "loop"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
@@ -18,6 +18,7 @@ LISTS = (("actions", "action"), ("loops", "loop"), ("skills", "skill"), ("tools"
 STANDARD_NOTE = ("a kit is a description: LOADOUT runs nothing, the host decides and may only be stricter; a memory or a persona "
                  "never grants an action, an authority or a gate")
 STATED_NOTE = NOTES["stated"]
+DOER_NOTE = HUB_NOTE
 NOT_CHECKED = "review dates and authority limits were not checked: no --as-of date was given"
 # the stored gap notes the kit states in its own, longer words (with the ID) instead
 _COMPUTED = (GAP["points_at"], GAP["scope"])
@@ -102,6 +103,27 @@ def _not_approved(lib, record):
     return [(f"{record.kind} {record.id} is not approved-stated (state: {state})", False)]
 
 
+def hub_keys(lib, step, shown, label):
+    """The keys the hub reads, as the kit shows them, for a step that has them. A doer is a request: it names a role and a shape
+    and nothing else, and the role is looked up only to say whether it is stored."""
+    out = {}
+    for key in ("id", "phase"):
+        if key in step:
+            out[key] = shown.line(step[key], label, 100)
+    for key in ("hand_in", "needs_back", "next"):
+        if key in step:
+            out[key] = shown.lines(step[key], label, 200)
+    if "arguments" in step:
+        out["arguments"] = [shown.argument(a, label) for a in step["arguments"]]
+    if "ask" in step:
+        out["ask"] = {shown.line(k, label, 60): True for k in sorted(step["ask"])}
+    if "doer" in step:
+        role = step["doer"]["role"]
+        found = bool(role) and (lookup(lib, role, "role") or (lookup(lib, "role." + role, "role") if "." not in role else None)) is not None
+        out["doer"] = {"role": shown.line(role or "", label, 100) or None, "shape": step["doer"]["shape"], "role_found": found}
+    return out
+
+
 def resolve_step(lib, loop, step, shown):
     """One step of a loop as the kit shows it, with its effective gate and mode (design 3.1, 4.1, 4.2, 4.3)."""
     overlay = lib.overlay
@@ -112,6 +134,7 @@ def resolve_step(lib, loop, step, shown):
            "inputs": shown.line(step["inputs"], label), "outputs": shown.line(step["outputs"], label),
            "waits_for": shown.line(step["waits_for"], label), "stop_condition": shown.line(step["stop_condition"], label),
            "own_gate": step["gate"], "requested_mode": read_mode(loop.fields["automation_mode"])}
+    row.update(hub_keys(lib, step, shown, label))
     if action is None:
         # no action record, or none named: nothing says what this step does, so it is read as destructive and two-person
         row.update({"action_effect": "destructive", "action_gate": "two-person", "action_state": None,
@@ -174,13 +197,18 @@ def build(lib, role_id, loop_id=None, snaps=None):
         loops = [wanted]
         kit["loop"] = wanted.id
     role_actions = {r.id for r in found["actions"]}
-    loop_rows, sop_ids = [], {}
+    loop_rows, sop_ids, has_doer = [], {}, False
     for loop in loops:
         row = {**_row(lib, loop, shown), "trigger": shown.line(loop.fields["trigger"], f"trigger of {loop.id}"),
                "automation_mode": read_mode(loop.fields["automation_mode"]), "steps": []}
         for step in loop.fields["steps"]:
             resolved = resolve_step(lib, loop, step, shown)
             row["steps"].append(resolved)
+            if "doer" in resolved:
+                has_doer = True
+                if resolved["doer"]["role"] and not resolved["doer"]["role_found"]:
+                    gaps.append((f"step {resolved['name']} of loop {loop.id} names doer role {resolved['doer']['role']} "
+                                 "but no role record is stored", True))
             action = lookup(lib, step["action"], "action") if step["action"] else None
             if step["action"] and action is None:
                 gaps.append((f"role {role.id} uses action {_id(step['action'])} but no action record defines it", True))
@@ -257,7 +285,7 @@ def build(lib, role_id, loop_id=None, snaps=None):
             ordered.append(line)
         incomplete = incomplete or bad
     kit["gaps"] = ordered
-    notes = [STANDARD_NOTE] + snaps.notes + lib.folder_notes() + lib.overlay.notes + shown.notes
+    notes = [STANDARD_NOTE] + ([DOER_NOTE] if has_doer else []) + snaps.notes + lib.folder_notes() + lib.overlay.notes + shown.notes
     if any(r["state"] == "approved-stated" for key in ("loops", "sops", "actions", "skills", "tools", "knowledge", "memories", "personas")
            for r in kit[key]) or lib.derived.state[role.rid] == "approved-stated":
         notes.append(STATED_NOTE)

@@ -119,6 +119,9 @@ def kit_text(kit):
         out.append(f"loop {loop['id']}  {loop['label']}  requested mode: {loop['automation_mode']}")
         for step in loop["steps"]:
             out.append(f"  step {step['name']}: gate {step['effective_gate']}, mode {step['effective_mode']}")
+            if "doer" in step:
+                doer = step["doer"]
+                out.append(f"    doer {doer['role']} ({doer['shape']}): a request to whoever runs the loop; LOADOUT starts nothing")
     for key, word in (("sops", "sop"), ("actions", "action"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
                       ("memories", "memory"), ("personas", "persona")):
         out += [f"{word} {row['id']}  {row['label']}" for row in kit[key]]
