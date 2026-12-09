@@ -10,7 +10,7 @@ import re
 
 from . import __version__, answer as view, snapshot, text
 from .library import Refusal
-from .model import GAP, HUB_NOTE, KIT, NOTES, TOKEN
+from .model import GAP, HUB_NOTE, KIT, NOTES, TOKEN, hub_refusals
 from .rules import effective_gate, effective_mode, read_effect, read_gate, read_mode
 
 LISTS = (("actions", "action"), ("loops", "loop"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
@@ -115,6 +115,8 @@ def hub_keys(lib, step, shown, label):
             out[key] = shown.lines(step[key], label, 200)
     if "arguments" in step:
         out["arguments"] = [shown.argument(a, label) for a in step["arguments"]]
+    if "argument_files" in step:
+        out["argument_files"] = {shown.argument(o, label): shown.line(r, label, 200) for o, r in step["argument_files"].items()}
     if "ask" in step:
         out["ask"] = {shown.line(k, label, 60): True for k in sorted(step["ask"])}
     if "doer" in step:
@@ -204,6 +206,8 @@ def build(lib, role_id, loop_id=None, snaps=None):
         for step in loop.fields["steps"]:
             resolved = resolve_step(lib, loop, step, shown)
             row["steps"].append(resolved)
+            for why in hub_refusals(step):
+                gaps.append((f"step {resolved['name']} of loop {loop.id}: a hub will refuse this step: {why}", False))
             if "doer" in resolved:
                 has_doer = True
                 if resolved["doer"]["role"] and not resolved["doer"]["role_found"]:

@@ -87,10 +87,14 @@ KIND_FIELDS = {
     "memory": ("memory_kind", "scope", "source", "date", "text"),
 }
 LOOP_STEP = ("name", "action", "sop", "item", "inputs", "outputs", "waits_for", "stop_condition", "gate")
-HUB_STEP = ("id", "phase", "hand_in", "arguments", "doer", "needs_back", "ask", "next")
+HUB_STEP = ("id", "phase", "hand_in", "arguments", "argument_files", "doer", "needs_back", "ask", "next")
 PHASE_TOKENS = ("hunt", "clear", "harden", "assess", "s2t", "learn", "asq", "goals", "loadout", "detect", "publish", "plans",
                 "dissect", "eval", "path", "case", "hub", "notes")
 DOER_SHAPES = ("person", "single-agent", "curated-swarm", "graph")
+# copied from RUNNER_OWNED of the hub's reader (HUB hublib/loop.py): the options its runner supplies itself; a test compares them
+RUNNER_OWNED = ("--case", "--made-at", "--out", "--context", "--json", "--ask", "--help", "-h")
+ARG_OPTION = re.compile(r"--[A-Za-z0-9][A-Za-z0-9-]{0,39}")
+REFUSED = "; a hub will refuse to run a loop holding it"
 NEEDS_BACK = ("outcomes", "ledger", "decisions")
 RECORD_KINDS = ("outcomes", "issues", "decisions", "proposals", "notices", "ledgers")
 HAND_IN_SLOT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}\Z")
@@ -813,6 +817,29 @@ def _looks_like_a_path_or_a_command(arg):
             or any(c in ARG_METACHARS for c in arg) or any(ord(c) < 32 for c in arg))
 
 
+def _check_argument_files(rep, where, s):
+    """`argument_files`: a table of option name -> one hand_in rule; an option is `--` and a plain token."""
+    if "argument_files" not in s:
+        return
+    files = s["argument_files"]
+    if not (isinstance(files, dict) and len(files) <= 10 and all(_isstr(k) and _isstr(v) for k, v in files.items())):
+        rep.hard("SCHEMA", where, "`argument_files` is not a table of at most 10 options, each with one rule text")
+        return
+    fixed = {a.split("=")[0] for a in s.get("arguments", ()) if isinstance(s.get("arguments"), list) and _isstr(a)}
+    for option, rule in files.items():
+        if not ARG_OPTION.fullmatch(option):
+            rep.hard("ARGS", where, "an `argument_files` option is not `--` and a plain token of letters, digits and `-`")
+            continue
+        if option in RUNNER_OWNED:
+            rep.soft(where, f"`argument_files` option `{option}` is one the runner supplies itself" + REFUSED, "NOTE")
+        elif option in fixed:
+            rep.soft(where, f"`argument_files` option `{option}` is also in `arguments`" + REFUSED, "NOTE")
+        if not _known_hand_in(rule):
+            rep.soft(where, f"`argument_files` rule `{_short(rule)}` of `{option}` is of no known form" + REFUSED, "NOTE")
+        elif rule.startswith("records:") or rule in ("catalogues:*", "ledger:blank"):
+            rep.soft(where, f"`argument_files` rule `{_short(rule)}` of `{option}` cannot name one file" + REFUSED, "NOTE")
+
+
 def _check_hub_keys(rep, where, s):
     """The keys the family's hub reads in a loop step (docs/notes.md, "Loop steps the hub reads"). A word that is not known is a
     note, read cautiously; a wrong type, and an argument that looks like a path or a command, are problems."""
@@ -822,24 +849,27 @@ def _check_hub_keys(rep, where, s):
     if _isstr(s.get("id")) and not STEP_ID.match(s["id"]):
         rep.soft(where, f"`id` `{_short(s['id'])}` is not one plain token of at most 60 characters", "NOTE")
     if _isstr(s.get("phase")) and s["phase"] not in PHASE_TOKENS:
-        rep.soft(where, f"`phase` `{_short(s['phase'])}` is not a known module token", "NOTE")
+        rep.soft(where, f"`phase` `{_short(s['phase'])}` is not a known module token" + REFUSED, "NOTE")
     for rule in _hub_list(rep, where, s, "hand_in", 40) or ():
         if not _known_hand_in(rule):
-            rep.soft(where, f"`hand_in` rule `{_short(rule)}` is of no known form", "NOTE")
+            rep.soft(where, f"`hand_in` rule `{_short(rule)}` is of no known form" + REFUSED, "NOTE")
     for word in _hub_list(rep, where, s, "needs_back", 10) or ():
         if word not in NEEDS_BACK:
-            rep.soft(where, f"`needs_back` word `{_short(word)}` is not in the vocabulary, read as it is written", "NOTE")
+            rep.soft(where, f"`needs_back` word `{_short(word)}` is not in the vocabulary, read as it is written" + REFUSED, "NOTE")
     for arg in _hub_list(rep, where, s, "arguments", 40) or ():
         if _looks_like_a_path_or_a_command(arg):
             rep.hard("ARGS", where, "an `arguments` entry looks like a path or holds a shell character: a loop file never names "
                      "a command or a path")
+        elif arg.split("=")[0] in RUNNER_OWNED:
+            rep.soft(where, f"`arguments` entry `{_short(arg)}` is one the runner supplies itself" + REFUSED, "NOTE")
+    _check_argument_files(rep, where, s)
     _hub_list(rep, where, s, "next", 50)
     if "doer" in s:
         doer = s["doer"]
         if not (isinstance(doer, dict) and _isstr(doer.get("role")) and _isstr(doer.get("shape")) and set(doer) == {"role", "shape"}):
             rep.hard("SCHEMA", where, "`doer` is not a table of a role and a shape, both texts")
         elif doer["shape"] not in DOER_SHAPES:
-            rep.soft(where, f"`doer.shape` word `{_short(doer['shape'])}` is not in the vocabulary, read as person", "NOTE")
+            rep.soft(where, f"`doer.shape` word `{_short(doer['shape'])}` is not in the vocabulary, read as person" + REFUSED, "NOTE")
     if "ask" in s:
         ask = s["ask"]
         if not (isinstance(ask, dict) and all(_isstr(k) and v is True for k, v in ask.items())):
@@ -847,7 +877,7 @@ def _check_hub_keys(rep, where, s):
         else:
             for token in sorted(ask):
                 if not (token == "path" and s.get("phase") == "plans"):
-                    rep.soft(where, f"`ask` names `{_short(token)}`: only plans may ask path", "NOTE")
+                    rep.soft(where, f"`ask` names `{_short(token)}`: only plans may ask path" + REFUSED, "NOTE")
 
 
 def _check_hub_links(fold, rep, file, rec, live_ids):

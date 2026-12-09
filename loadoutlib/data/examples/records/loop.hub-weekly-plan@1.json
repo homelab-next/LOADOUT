@@ -1,6 +1,6 @@
 {
  "automation_mode": "manual",
- "content_hash": "b62e071da3423195defd16cce703e03e51d95cb9195d5d4ad2c5460db04fe323",
+ "content_hash": "4517ed8141f8f15acab94dc386a5fcec3dab8086dd67b8d38a6ba8eed809fb6b",
  "created": "2026-01-05",
  "defaults": [
   "version: 1 (default)",
@@ -46,6 +46,9 @@
   },
   {
    "action": "action.read-alert-queue",
+   "argument_files": {
+    "--incorporate": "latest:goals"
+   },
    "ask": {
     "path": true
    },

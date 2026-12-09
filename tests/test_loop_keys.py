@@ -14,9 +14,13 @@ from .records import action, loop, put, record, role
 from .support import REPO, inproc, run, tmp, write
 
 HUB = REPO.parent / "HUB"
-KEYS = ("id", "phase", "hand_in", "arguments", "doer", "needs_back", "ask", "next")
+if not (HUB / "hublib" / "loop.py").is_file():
+    print("test_loop_keys: the sibling HUB repository is not beside this one: the module-token, runner-owned-option and round-trip "
+          "tests are skipped", file=sys.stderr)
+KEYS = ("id", "phase", "hand_in", "arguments", "argument_files", "doer", "needs_back", "ask", "next")
 FULL = {"id": "plan-it", "phase": "plans", "hand_in": ["own-latest", "latest:goals", "inputs:limits.toml", "records:outcomes"],
-        "arguments": ["--period", "next quarter"], "doer": {"role": "role.planner", "shape": "single-agent"},
+        "arguments": ["--period", "next quarter"], "argument_files": {"--supersede": "latest:plans", "--incorporate": "inputs:limits.toml"},
+        "doer": {"role": "role.planner", "shape": "single-agent"},
         "needs_back": ["outcomes", "ledger"], "ask": {"path": True}, "next": ["plan-it", "learn-it"]}
 
 
@@ -122,6 +126,11 @@ class Checked(unittest.TestCase):
             ({"doer": {"role": "role.analyst", "shape": "swarm"}}, "`doer.shape` word `swarm` is not in the vocabulary"),
             ({"needs_back": ["vibes"]}, "`needs_back` word `vibes` is not in the vocabulary"),
             ({"ask": {"path": True}}, "`ask` names `path`: only plans may ask path"),
+            ({"argument_files": {"--supersede": "whatever"}}, "`argument_files` rule `whatever` of `--supersede` is of no known form"),
+            ({"argument_files": {"--supersede": "records:outcomes"}}, "`argument_files` rule `records:outcomes` of `--supersede` cannot name one file"),
+            ({"argument_files": {"--case": "own-latest"}}, "`argument_files` option `--case` is one the runner supplies itself"),
+            ({"arguments": ["--out"]}, "`arguments` entry `--out` is one the runner supplies itself"),
+            ({"arguments": ["--period"], "argument_files": {"--period": "own-latest"}}, "`argument_files` option `--period` is also in `arguments`"),
             ({"phase": "plans", "ask": {"other": True}}, "`ask` names `other`: only plans may ask path"),
         ]
         for extra, said in cases:
@@ -129,6 +138,30 @@ class Checked(unittest.TestCase):
                 problems, notes = self.check({**base, **extra})
                 self.assertEqual(problems, [])
                 self.assertTrue(any(said in n for n in notes), (said, notes))
+
+    def test_every_such_note_says_a_hub_will_refuse(self):
+        base = {"doer": {"role": "role.analyst", "shape": "person"}}
+        for extra in ({"phase": "nonsense"}, {"hand_in": ["whatever"]}, {"needs_back": ["vibes"]}, {"ask": {"path": True}},
+                      {"doer": {"role": "role.analyst", "shape": "swarm"}}, {"arguments": ["--json"]},
+                      {"argument_files": {"--out": "own-latest"}}, {"argument_files": {"--x": "records:*"}}):
+            with self.subTest(extra=extra):
+                _, notes = self.check({**base, **extra})
+                self.assertTrue(notes and all("a hub will refuse to run a loop holding it" in n for n in notes), notes)
+
+    def test_runner_owned_options_are_those_of_the_hub(self):
+        for option in sorted(lint.RUNNER_OWNED):
+            _, notes = self.check({"arguments": [option]})
+            self.assertTrue(any("supplies itself" in n for n in notes), option)
+        _, notes = self.check({"arguments": ["--case=3"]})
+        self.assertTrue(any("supplies itself" in n for n in notes), notes)
+
+    def test_an_argument_file_option_that_is_no_plain_option_is_a_problem(self):
+        for bad in ("supersede", "-s", "--a;b", "--a/b", "--", "--a b"):
+            with self.subTest(bad=bad):
+                problems, _ = self.check({"argument_files": {bad: "own-latest"}})
+                self.assertTrue(problems, bad)
+        for extra in ({"argument_files": ["x"]}, {"argument_files": {"--a": 4}}, {"argument_files": "x"}):
+            self.assertTrue(self.check(extra)[0], extra)
 
     def test_a_bare_role_token_names_the_role_record(self):
         problems, notes = self.check({"doer": {"role": "analyst", "shape": "person"}})
@@ -165,6 +198,46 @@ class Checked(unittest.TestCase):
         self.assertEqual(self.check({}), ([], []))
 
 
+class Refused(unittest.TestCase):
+    """The library keeps what a hub refuses, says so, and the kit lists the step as a gap."""
+    def kit(self, extra):
+        step = {"name": "plan", "action": "action.look", "stop_condition": "Done.", **extra}
+        root = put(tmp(self), action("action.look"), record("loop", "loop.hubby", title="L", trigger="Now.", automation_mode="manual", steps=[step]),
+                   role("role.r", loops=["loop.hubby"], actions=["action.look"]))
+        return inproc(["kit", "--role", "role.r", "--data", root])[1]
+
+    def test_each_refused_step_is_a_gap_of_the_kit(self):
+        cases = [({"phase": "nonsense"}, "phase 'nonsense' is no module of the registry"),
+                 ({"hand_in": ["whatever"]}, "hand_in rule 'whatever' is of no known form"),
+                 ({"needs_back": ["vibes"]}, "needs_back word 'vibes' is not known"),
+                 ({"phase": "eval", "ask": {"path": True}}, "ask 'path' is only for a plans step"),
+                 ({"ask": {"other": True}}, "ask 'other' is not 'path'"),
+                 ({"arguments": ["--case"]}, "argument '--case' is one the runner supplies itself"),
+                 ({"argument_files": {"--out": "own-latest"}}, "argument_files option '--out' is one the runner supplies itself"),
+                 ({"argument_files": {"--x": "ledger:blank"}}, "argument_files rule 'ledger:blank' cannot name one file")]
+        for extra, why in cases:
+            with self.subTest(why=why):
+                found = self.kit(extra)
+                self.assertIn(f"step plan of loop loop.hubby: a hub will refuse this step: {why}", found["gaps"])
+
+    def test_a_clean_step_has_no_such_gap(self):
+        found = self.kit({"phase": "plans", "hand_in": ["own-latest"], "arguments": ["--period"], "ask": {"path": True},
+                          "argument_files": {"--supersede": "latest:plans"}, "needs_back": ["outcomes"]})
+        self.assertFalse([g for g in found["gaps"] if "hub will refuse" in g], found["gaps"])
+
+    def test_the_library_keeps_the_unknown_word(self):
+        found = self.kit({"phase": "nonsense", "needs_back": ["vibes"]})
+        step = found["loops"][0]["steps"][0]
+        self.assertEqual((step["phase"], step["needs_back"]), ("nonsense", ["vibes"]))
+
+    def test_the_gap_note_of_an_unknown_shape_says_it(self):
+        root = tmp(self)
+        path = write(tmp(self), "in.json", hand_in([one({"doer": {"role": "role.planner", "shape": "robot-army"}})]))
+        inproc(["add", path, "--data", root, "--date", "2026-01-02"])
+        _, found, _ = inproc(["get", "loop.hubby", "--data", root])
+        self.assertTrue(any("a hub will refuse" in n for n in found["data"]["record"]["gap_notes"]))
+
+
 class Shown(unittest.TestCase):
     def folder(self):
         step = {"name": "plan", "action": "action.look", **FULL, "doer": {"role": "role.planner", "shape": "curated-swarm"},
@@ -179,7 +252,7 @@ class Shown(unittest.TestCase):
         code, found, _ = inproc(["kit", "--role", "role.r", "--data", self.folder()])
         step = found["loops"][0]["steps"][0]
         self.assertEqual(step["doer"], {"role": "role.planner", "shape": "curated-swarm", "role_found": True})
-        for key in ("id", "phase", "hand_in", "arguments", "needs_back", "ask", "next"):
+        for key in ("id", "phase", "hand_in", "arguments", "argument_files", "needs_back", "ask", "next"):
             self.assertEqual(step[key], FULL[key] if key != "next" else ["plan"], key)
         said = " ".join(found["notes"])
         self.assertIn("a doer shape is a request to whoever runs the loop", said)
@@ -232,6 +305,25 @@ class Examples(unittest.TestCase):
             self.assertTrue(any(key in s for s in steps), key)
 
 
+@unittest.skipUnless((HUB / "hublib" / "data" / "registry.toml").is_file(), "the sibling HUB repository is not beside this one: the module tokens are not compared")
+class Tokens(unittest.TestCase):
+    def test_the_module_tokens_are_those_of_the_hubs_registry(self):
+        import tomllib
+        registry = tomllib.loads((HUB / "hublib" / "data" / "registry.toml").read_text(encoding="utf-8"))
+        tokens = tuple(m["token"] for m in registry["module"])
+        self.assertEqual(tokens, model.PHASES)
+        self.assertEqual(tokens, lint.PHASE_TOKENS)
+
+    def test_the_runner_owned_options_are_those_of_the_hubs_reader(self):
+        import re
+        source = (HUB / "hublib" / "loop.py").read_text(encoding="utf-8")
+        found = re.search(r"^RUNNER_OWNED = \{([^}]*)\}", source, re.M)
+        self.assertTrue(found)
+        theirs = set(re.findall(r'"([^"]+)"', found.group(1)))
+        self.assertEqual(theirs, set(model.RUNNER_OWNED))
+        self.assertEqual(theirs, set(lint.RUNNER_OWNED))
+
+
 @unittest.skipUnless((HUB / "hublib" / "loop.py").is_file(), "the sibling HUB repository is not beside this one: the round trip is skipped")
 class RoundTrip(unittest.TestCase):
     def test_hubs_example_loop_goes_through_add_and_get_and_back_into_the_hubs_reader(self):
@@ -243,7 +335,7 @@ class RoundTrip(unittest.TestCase):
         record = got["data"]["record"]
         out = write(tmp(self), "back.json", {"schema": "loadout-record/1", "kind": "loop", **record})
         reader = ("import json,sys\nfrom hublib import loop\nl=loop.read(sys.argv[1])\n"
-                  "print(json.dumps([[s.id,s.phase,[r for r,_ in s.hand_in],s.arguments,s.doer,s.needs_back,s.ask,s.next] for s in l.steps]))")
+                  "print(json.dumps([[s.id,s.phase,[r for r,_ in s.hand_in],s.arguments,{o:r for o,(r,_) in s.argument_files.items()},s.doer,s.needs_back,s.ask,s.next] for s in l.steps]))")
         done = subprocess.run([sys.executable, "-B", "-c", reader, str(out)], capture_output=True, text=True, timeout=120,
                               env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(HUB)})
         self.assertEqual(done.returncode, 0, done.stderr)

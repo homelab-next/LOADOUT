@@ -294,6 +294,23 @@ class Reading:
                     self.bad.append("doer")
                     self._gap_text("doer_shape_unknown")
                 out["doer"] = {"role": role, "shape": text.fold(shape) if shape and text.fold(shape) in DOER_SHAPES else "person"}
+        files = entry.get("argument_files")
+        if files is not None:
+            if not isinstance(files, dict):
+                self.bad.append("argument_files")
+                self._gap_text("files_not_table")
+            else:
+                kept = {}
+                for option, rule in list(files.items())[:10]:
+                    if not isinstance(option, str) or not isinstance(rule, str):
+                        self.bad.append("argument_files")
+                        self._gap_text("files_not_table")
+                        continue
+                    kept[text.one_line(option, 60)[0]] = text.one_line(rule, 200)[0]
+                if len(files) > 10:
+                    self.bad.append("argument_files")
+                    self._gap_text("files_not_table")
+                out["argument_files"] = kept
         ask = entry.get("ask")
         if ask is not None:
             if not isinstance(ask, dict):

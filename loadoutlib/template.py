@@ -33,6 +33,7 @@ stop_condition = ""               # a step with no stop condition is a gap
 # phase = "plans"                 # a module token: hunt, clear, harden, assess, s2t, learn, asq, goals, loadout, detect, publish, plans, dissect, eval, path, case, hub, notes
 # hand_in = ["own-latest", "latest:goals", "inputs:strategy", "catalogues:*", "records:outcomes", "ledger:latest", "earlier:learn"]
 # arguments = ["--period", "the first quarter"]   # plain words only: never a command, a path or a shell character
+# argument_files = { "--supersede" = "latest:plans" }   # an option that names a FILE of the case, with the hand_in rule that says which
 # doer = { role = "role.<slug>", shape = "person" }   # shape: person, single-agent, curated-swarm or graph
 # needs_back = ["outcomes"]       # outcomes, ledger or decisions: what the case must hold before the next step
 # ask = { path = true }           # only a plans step may ask path

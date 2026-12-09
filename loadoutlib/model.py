@@ -1,4 +1,5 @@
 """The constants of the design: tokens, words, caps, the eleven kinds and what each stores."""
+import re
 
 TOKEN = "loadout"
 CONTRACT = 1
@@ -71,13 +72,76 @@ OWN = {
 DECISION_KEYS = ("schema", "id", "target", "target_version", "target_sha256", "decision", "by", "date", "reason")
 STEP_KEYS = ("name", "action", "sop", "item", "inputs", "outputs", "waits_for", "stop_condition", "gate")
 # the step keys the family's hub reads; a step holds one only when it was given one, so a loop without them hashes as before
-HUB_STEP_KEYS = ("id", "phase", "hand_in", "arguments", "doer", "needs_back", "ask", "next")
+HUB_STEP_KEYS = ("id", "phase", "hand_in", "arguments", "argument_files", "doer", "needs_back", "ask", "next")
 PHASES = ("hunt", "clear", "harden", "assess", "s2t", "learn", "asq", "goals", "loadout", "detect", "publish", "plans", "dissect",
           "eval", "path", "case", "hub", "notes")
+# PHASES is a copy of the module tokens of the hub's registry (HUB hublib/data/registry.toml, the source, in its order); a test
+# compares the two where the hub is beside this repository, so a copy that drifts is found
 DOER_SHAPES = ("person", "single-agent", "curated-swarm", "graph")
+# the options the hub's runner supplies itself: copied from RUNNER_OWNED of HUB hublib/loop.py (compared by a test where HUB is beside)
+RUNNER_OWNED = ("--case", "--made-at", "--out", "--context", "--json", "--ask", "--help", "-h")
+RECORD_KINDS = ("outcomes", "issues", "decisions", "proposals", "notices", "ledgers")
+REFUSE = "a hub will refuse to run a loop holding it"
 NEEDS_BACK = ("outcomes", "ledger", "decisions")
 HAND_IN_FORMS = ("own-latest", "latest:<token>", "inputs:<name>", "catalogues:<token>", "catalogues:*", "records:<kind>",
                  "ledger:latest", "ledger:blank", "earlier:<token>")
+
+
+def _slot(text):
+    return bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._@+-]{0,99}", text)) and ".." not in text
+
+
+def known_hand_in(rule):
+    """Whether a hand_in rule is of a form the hub reads."""
+    if rule in ("own-latest", "ledger:latest", "ledger:blank", "catalogues:*"):
+        return True
+    head, _, tail = rule.partition(":")
+    if head in ("latest", "earlier"):
+        return tail in PHASES
+    if head in ("inputs", "catalogues"):
+        return _slot(tail)
+    return head == "records" and tail in RECORD_KINDS
+
+
+def one_file_rule(rule):
+    """Whether a known rule can resolve to one file: records, all catalogues and a blank ledger cannot."""
+    return not (rule.startswith("records:") or rule in ("catalogues:*", "ledger:blank"))
+
+
+def hub_refusals(step):
+    """Why a hub would refuse a stored step, as short phrases; LOADOUT keeps such a step and a hub will not run a loop holding it.
+    (A `next` that names no step and a doer shape not known are noted elsewhere; a shape is read as person when it is kept.)"""
+    why = []
+    phase = step.get("phase")
+    if isinstance(phase, str) and phase not in PHASES:
+        why.append(f"phase '{phase}' is no module of the registry")
+    for rule in step.get("hand_in") or ():
+        if not known_hand_in(rule):
+            why.append(f"hand_in rule '{rule}' is of no known form")
+    for word in step.get("needs_back") or ():
+        if word not in NEEDS_BACK:
+            why.append(f"needs_back word '{word}' is not known")
+    for token in sorted(step.get("ask") or ()):
+        if token != "path":
+            why.append(f"ask '{token}' is not 'path'")
+        elif phase != "plans":
+            why.append("ask 'path' is only for a plans step")
+    fixed = {a.split("=")[0] for a in step.get("arguments") or ()}
+    for arg in step.get("arguments") or ():
+        if arg.split("=")[0] in RUNNER_OWNED:
+            why.append(f"argument '{arg}' is one the runner supplies itself")
+    for option, rule in (step.get("argument_files") or {}).items():
+        if option in RUNNER_OWNED:
+            why.append(f"argument_files option '{option}' is one the runner supplies itself")
+        elif option in fixed:
+            why.append(f"argument_files option '{option}' is also in arguments")
+        if not known_hand_in(rule):
+            why.append(f"argument_files rule '{rule}' is of no known form")
+        elif not one_file_rule(rule):
+            why.append(f"argument_files rule '{rule}' cannot name one file")
+    return why
+
+
 HUB_NOTE = ("a doer shape is a request to whoever runs the loop: LOADOUT starts nothing, and a doer role never grants an action, "
             "an authority or a gate")
 SOP_STEP_KEYS = ("name", "text", "references")
@@ -115,9 +179,10 @@ GAP = {
     "reversible_unknown": "reversible not in the known list, read as unknown",
     "step_stop": "step {name} has no stop condition",
     "step_no_name": "a step has no name",
-    "doer_shape_unknown": "a doer shape not in the known list, read as person",
+    "doer_shape_unknown": "a doer shape not in the known list, read as person (a hub will refuse to run a loop holding the shape as given)",
     "doer_not_table": "a step doer is not a table of a role and a shape, left out",
     "doer_no_role": "a step doer names no role",
+    "files_not_table": "a step argument_files is not a table of at most 10 options, each with one rule text, the other entries left out",
     "ask_not_table": "a step ask is not a table of tokens set to true, left out",
     "step_not_table": "an entry of steps is not a table and was left out",
     "body_missing": "body file cannot be read, so no body is stored",

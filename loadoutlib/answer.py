@@ -120,6 +120,9 @@ def hub_lines(shown, step, label):
             out.append(f"   {key}: " + ", ".join(shown.line(x, label, 200) for x in step[key]))
     if "arguments" in step:
         out.append("   arguments: " + ", ".join(shown.argument(x, label) for x in step["arguments"]))
+    if "argument_files" in step:
+        out.append("   argument_files: " + ", ".join(f"{shown.argument(o, label)} <- {shown.line(r, label, 200)}"
+                                                     for o, r in step["argument_files"].items()))
     if "doer" in step:
         doer = step["doer"]
         out.append(f"   doer: {shown.line(doer['role'] or '', label, 100)} ({doer['shape']}), a request to whoever runs the loop")
@@ -253,12 +256,15 @@ def safe_record(record, shown):
     given = dict(record.fields)
     if record.kind == "loop":
         # a bare long option of a step's `arguments` is not withheld as a command (see Shown.argument)
-        given["steps"] = [{k: v for k, v in step.items() if k != "arguments"} for step in given["steps"]]
+        given["steps"] = [{k: v for k, v in step.items() if k not in ("arguments", "argument_files")} for step in given["steps"]]
     fields = {key: shown.value(value, f"{key} of {record.id}") for key, value in sorted(given.items())}
     if record.kind == "loop":
         for step, safe in zip(record.fields["steps"], fields["steps"]):
             if "arguments" in step:
                 safe["arguments"] = [shown.argument(a, f"arguments of {record.id}") for a in step["arguments"]]
+            if "argument_files" in step:
+                safe["argument_files"] = {shown.argument(o, f"argument_files of {record.id}"): shown.line(r, f"argument_files of {record.id}", 200)
+                                          for o, r in sorted(step["argument_files"].items())}
     fields["id"] = record.id
     return fields
 

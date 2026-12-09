@@ -1,4 +1,4 @@
-# An invented loop that also carries the step keys the family's hub reads: id, phase, hand_in, arguments, doer, needs_back, ask, next.
+# An invented loop that also carries the step keys the family's hub reads: id, phase, hand_in, arguments, argument_files, doer, needs_back, ask, next.
 # A doer shape is a request to whoever runs the loop; LOADOUT starts nothing. No step here names a command or a path.
 schema = "loadout-record/1"
 kind = "loop"
@@ -24,6 +24,7 @@ name = "make the plan"
 id = "plans-1"
 phase = "plans"
 hand_in = ["own-latest", "latest:goals", "catalogues:*", "records:outcomes", "ledger:latest"]
+argument_files = { "--incorporate" = "latest:goals" }
 doer = { role = "role.triage-analyst", shape = "person" }
 needs_back = ["outcomes"]
 ask = { path = true }
