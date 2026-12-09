@@ -91,12 +91,15 @@ note for what is missing or odd; only a file that cannot be read at all is turne
 
 ## Loop steps the hub reads
 
-A loop step may carry `id`, `phase`, `hand_in`, `arguments`, `doer` (`{role, shape}`), `needs_back`, `ask` and `next`, the keys the
+A loop step may carry `id`, `phase`, `hand_in`, `arguments`, `argument_files` (option name to one `hand_in` rule), `doer` (`{role, shape}`), `needs_back`, `ask` and `next`, the keys the
 family's hub reads, beside LOADOUT's own: one loop format, and LOADOUT is its home. `add` keeps them, `get`, `list`, `catalogue` and
 `kit` show them, `loadout template loop` lists them and `loadout describe` names their words. The checker refuses an `arguments`
 entry that looks like a path or holds a shell character; an unknown `phase`, `hand_in` rule or `next` is a note, a `doer.role`
 that is not stored is a gap, and an unknown `doer.shape` is read as `person`. A doer shape is a request to whoever runs the loop:
-LOADOUT starts nothing, and a doer role never grants an action, an authority or a gate. See `docs/notes.md`.
+LOADOUT starts nothing, and a doer role never grants an action, an authority or a gate.
+The library is tolerant and the hub is strict: a word LOADOUT keeps with a note (an unknown `phase`, `hand_in` rule, `needs_back` word
+or `doer.shape`, an option the runner supplies itself, an `ask` that is not `path` on a `plans` step) is a word a hub will refuse to
+run, and the note says so; `loadout kit` lists such a step as a gap. See `docs/notes.md`.
 
 ## The private overlay
 

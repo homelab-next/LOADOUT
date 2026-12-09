@@ -292,7 +292,7 @@ skips words of the design and words a record holds); the checker takes the snaps
 ## Loop steps the hub reads
 
 One loop format exists: `loadout-record/1`, kind `loop`, and LOADOUT is its home. The hub (HUB, docs/slice-2.md section 3) reads
-that record and no second one; its eight step keys are LOADOUT's too: `id`, `phase`, `hand_in`, `arguments`, `doer`,
+that record and no second one; its nine step keys are LOADOUT's too: `id`, `phase`, `hand_in`, `arguments`, `argument_files`, `doer`,
 `needs_back`, `ask`, `next`, beside LOADOUT's own (`name`, `action`, `sop`, `item`, `inputs`, `outputs`, `waits_for`,
 `stop_condition`, `gate`). Value shapes are in docs/design.md 1.2 and in `loadout describe` (`vocab.loop_step_keys`, `phases`,
 `hand_in_forms`, `doer_shapes`, `needs_back`, `ask`). Every key is optional and kept as given by `add`, `get`, `list`,
@@ -304,11 +304,13 @@ What the checker does with them:
 |---|---|
 | a key of the wrong type, a `doer` that is not `{role, shape}`, an `ask` that is not a table of `true` | a problem (the write is refused) |
 | an `arguments` entry that looks like a path or holds a shell character (`/ \ ~ .. ; | & $ ` < > ( ) { } [ ] * ? ! " '` or a drive letter) | a problem, `ARGS`: a loop file never names a command or a path |
-| a `phase` that is no module token; a `hand_in` rule of no known form; a `needs_back` word not known | a note, kept as written |
+| an `argument_files` that is not a table of at most 10 option names, each with one rule text; an option that is not `--` and a plain token (letters, digits, `-`) | a problem (`ARGS` for the option name) |
+| a `phase` that is no module token; a `hand_in` rule of no known form; a `needs_back` word not known | a note, kept as written; the note says a hub will refuse to run a loop holding it |
+| an `arguments` entry or an `argument_files` option that the runner supplies itself (`--case`, `--made-at`, `--out`, `--context`, `--json`, `--ask`, `--help`, `-h`); an `argument_files` option also in `arguments`; an `argument_files` rule of no known form, or one that cannot name one file (`records:*`, `catalogues:*`, `ledger:blank`) | a note, with the same words |
 | a `next` naming no step of the loop (a step is its `id`, else its `name`); two steps with one `id` | a note |
 | a `doer.role` that names no stored role record (`role.x`, or the bare slug `x`) | a gap, never a refusal; the kit says so and is served incomplete (exit 3) |
-| a `doer.shape` that is not known | read as `person`, with a gap note (`add` stores `person`) |
-| an `ask` token other than `path`, or `path` on a step that is not `plans` | a note |
+| a `doer.shape` that is not known | read as `person`, with a gap note (`add` stores `person`) that says a hub will refuse the shape as given |
+| an `ask` token other than `path`, or `path` on a step that is not `plans` | a note, with the same words |
 
 A doer is a request. The kit shows each step's `doer` as `{role, shape, role_found}` and says plainly that the shape is a request to
 whoever runs the loop, that LOADOUT starts nothing, and that a doer role never grants an action, an authority or a gate (the rule
@@ -317,7 +319,22 @@ for a memory or a persona): the step's effective gate and mode come from its act
 A bare long option in `arguments` (`--period`) is shown as it is: by itself it names no command, and the danger screen would
 otherwise withhold every such argument as command-shaped. Any other text of an argument is screened as any text is.
 
+Tolerant library, strict runner. LOADOUT keeps what it cannot vouch for (an unknown `phase`, `hand_in` rule, `needs_back` word or
+`doer.shape`, a runner-owned option, an `ask` that is not `path` on a `plans` step) and notes it, so a loop file is never lost; each
+such note ends "a hub will refuse to run a loop holding it". `loadout check` gains no new problem from this, and `loadout kit` for a
+loop with such a step lists it as a gap, "step S of loop L: a hub will refuse this step: <why>" (a gap, not an incomplete kit:
+exit 0 unless another gap makes it incomplete). The hub is the strict one: it refuses the whole loop before it runs anything.
+
+`argument_files` is a table `{"--supersede": "latest:plans"}`: an option that must name a file of the case, with the one `hand_in`
+rule that says which. LOADOUT keeps it, shows it (`get`, `kit`) and checks the form; resolving the rule is the hub's.
+
+Two lists are copies, because LOADOUT must work with no sibling beside it. The module tokens (`model.PHASES`, `lint.PHASE_TOKENS`)
+are copied from HUB's `hublib/data/registry.toml`, which is the source: where HUB is beside this repository,
+`tests/test_loop_keys.py` compares the copies with the registry's tokens, and otherwise it skips with a printed reason. The
+runner-owned options (`model.RUNNER_OWNED`, `lint.RUNNER_OWNED`) are copied from `RUNNER_OWNED` of HUB's `hublib/loop.py` and are
+compared the same way.
+
 Where the hub's reader and LOADOUT differ: the hub refuses what LOADOUT keeps with a note (an unknown `phase`, a `hand_in` rule, a
 `needs_back` word, a `doer.shape`, a `next` that names no step) and the hub also refuses an argument that names a runner-owned
-flag (`--case`, `--out`, ...) which LOADOUT does not know; a loop LOADOUT accepts with notes may therefore still be refused by the
-hub. The hub requires `id` and `phase` on every step; LOADOUT does not (a step may be only LOADOUT's own keys).
+flag (`--case`, `--out`, ...); LOADOUT now notes that last one too. A loop LOADOUT accepts with notes may still be refused by the
+hub, and the notes say so; a `next` that names no step is the one such note that does not yet say it. The hub requires `id` and `phase` on every step; LOADOUT does not (a step may be only LOADOUT's own keys).

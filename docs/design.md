@@ -96,12 +96,12 @@ step's `item` is a `<token>:<id>` reference or null. `inputs` and `outputs` are 
 characters each. `waits_for` is text, max 1000 characters. `stop_condition` is text, max 1000 characters.
 `gate` is `none`, `approve`, `two-person`, or null (null means the step states no gate of its own).
 
-A step may also carry the eight keys the family's hub reads, each optional and stored only where given (a loop without them
+A step may also carry the nine keys the family's hub reads, each optional and stored only where given (a loop without them
 is stored and hashed as before): `id` (the step's name in the loop, one plain token of at most 60 characters), `phase` (a module
 token: hunt, clear, harden, assess, s2t, learn, asq, goals, loadout, detect, publish, plans, dissect, eval, path, case, hub,
 notes), `hand_in` (a list of at most 40 rules: `own-latest`, `latest:<token>`, `inputs:<name>`, `catalogues:<token>`,
 `catalogues:*`, `records:<kind>` of outcomes, issues, decisions, proposals, notices or ledgers, `ledger:latest`,
-`ledger:blank`, `earlier:<token>`), `arguments` (a list of at most 40 plain texts: never a path, never a shell character),
+`ledger:blank`, `earlier:<token>`), `arguments` (a list of at most 40 plain texts: never a path, never a shell character), `argument_files` (a table of at most 10 options, each `--` and a plain token, with one hand_in rule that names a file),
 `doer` (`{role, shape}`; shape `person`, `single-agent`, `curated-swarm` or `graph`), `needs_back` (a list of `outcomes`,
 `ledger`, `decisions`), `ask` (`{token = true}`; only a `plans` step asks `path`) and `next` (step ids of this loop). The
 step's id is its `id`, else its `name`. See docs/notes.md, "Loop steps the hub reads".
