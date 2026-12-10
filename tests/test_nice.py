@@ -6,10 +6,12 @@ import unittest
 from pathlib import Path
 
 from loadoutlib import nice, state, store
+from .test_personas import IDS as PERSONA_IDS
 from .support import EXAMPLES, REPO, inproc, run, tmp
 
 DATA = REPO / "loadoutlib" / "data" / "reference" / "nice"
 SHA256 = "3ad1d9d7e0d6b32895cb569f86c3bc05af2937a68e96eab4d1c9b3d9fa6e575e"
+NOT_MINE = ("role.nice-", "know.nice-", "role.persona-", "know.persona-") + tuple(f"persona.{i}" for i in PERSONA_IDS)
 EXISTING_RECORDS = 53          # what `loadout list` held before the NICE roles were added
 
 
@@ -96,12 +98,12 @@ class Shipped(unittest.TestCase):
         self.assertEqual((len(roles), len(knows)), (42, 42))
         self.assertTrue(all(r.fields["knowledge"] == ["know." + r.id[5:]] for r in roles))
 
-    def test_the_list_gained_the_84_records_and_nothing_else(self):
+    def test_the_list_gained_the_nice_and_persona_records_and_nothing_else(self):
         _, found, _ = inproc(["list", "--limit", "200"])
-        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84)
+        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84 + 42)
         self.assertEqual(found["data"]["more"], 0)
         ids = [row["id"] for row in found["data"]["items"]]
-        self.assertEqual(len([i for i in ids if not i.startswith(("role.nice-", "know.nice-"))]), EXISTING_RECORDS)
+        self.assertEqual(len([i for i in ids if not i.startswith(NOT_MINE)]), EXISTING_RECORDS)
 
     def test_the_group_example_now_resolves_the_work_role_it_named(self):
         _, found, _ = inproc(["kit", "--group", "group.incident-desk"])
@@ -137,7 +139,7 @@ class Shipped(unittest.TestCase):
 
     def test_the_work_roles_pass_the_checker_and_are_drafts_a_person_has_not_approved(self):
         derived = state.derive(self.store, "2026-12-01")
-        mine = [r for r in self.store.records.values() if r.id.startswith(("role.nice-", "know.nice-"))]
+        mine = [r for r in self.store.records.values() if r.id.startswith(NOT_MINE)]
         self.assertEqual({derived.state[r.rid] for r in mine}, {"draft"})
         code, found, _ = inproc(["check"])
         self.assertEqual(found["data"]["problems"], 0)

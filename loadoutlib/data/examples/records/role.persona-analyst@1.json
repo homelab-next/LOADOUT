@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "fc0525a851f9fe003d9701c6fd260f9d8ce902c02da5522f7a07989442ff73fb",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": null,
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.persona-analyst",
+ "kind": "role",
+ "knowledge": [
+  "know.persona-analyst"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "The profile role of the persona Analyst. It names only the markdown the persona is loaded with.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "persona"
+ ],
+ "title": "Persona Analyst, the profile",
+ "tools": [],
+ "version": 1
+}

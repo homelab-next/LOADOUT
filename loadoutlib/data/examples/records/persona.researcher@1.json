@@ -1,0 +1,22 @@
+{
+ "content_hash": "5421cf49943d43ce8238f9baf24a3337b2f314dcd760cef64fe582917a7f134a",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "persona.researcher",
+ "kind": "persona",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "role": "role.persona-researcher",
+ "schema": "loadout-record/1",
+ "tags": [
+  "persona"
+ ],
+ "text": "You are the researcher. You run the accepted steps and report what each returned. You do not interpret.",
+ "title": "Researcher",
+ "version": 1
+}

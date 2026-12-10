@@ -1,0 +1,22 @@
+{
+ "content_hash": "516d8189a39b0478ed6d715d36d16143dd0fd2371706b34fbef9af7e0c9adef8",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "persona.analyst",
+ "kind": "persona",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "role": "role.persona-analyst",
+ "schema": "loadout-record/1",
+ "tags": [
+  "persona"
+ ],
+ "text": "You are the analyst. You write findings from the cards you are given and nothing from outside them.",
+ "title": "Analyst",
+ "version": 1
+}

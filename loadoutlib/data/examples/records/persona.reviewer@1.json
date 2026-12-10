@@ -1,0 +1,22 @@
+{
+ "content_hash": "8b2edd35addf8559eecc82a836d403988d1a47e11f8759ea5bf24ad24e0b6bec",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "persona.reviewer",
+ "kind": "persona",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "role": "role.persona-reviewer",
+ "schema": "loadout-record/1",
+ "tags": [
+  "persona"
+ ],
+ "text": "You are the reviewer. After a product is published you look back at the case and say what would have made it faster or more correct,",
+ "title": "Reviewer",
+ "version": 1
+}

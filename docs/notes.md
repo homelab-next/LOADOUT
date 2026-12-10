@@ -422,3 +422,31 @@ NICE drops is not deleted by anything here.
 
 The group example `group.incident-desk` named `role.nice-og-wrl-013` before it was held; its kit now holds the role's kit, and
 its `why` text was written before the role arrived and was shortened once it did.
+
+## The personas from CASE
+
+Many agents are profiles loaded with markdown, so the 14 personas of the CASE workbench (adversary, analyst, assistant, composer,
+evaluator, loop-builder, orchestrator, osint-analyst, planner, proposer, publisher, reflector, researcher, reviewer) are held here
+and CASE reads them from here. No kind was added.
+
+How a persona holds its markdown. A `persona` record has only `text` (at most 1000 characters, design 1.6) and `role`; it has no
+`body_file`, and the longest of the 14 markdown files is 1211 bytes. So the pattern is the one of the NICE roles: `persona.analyst`
+(title "Analyst"; `text` is the first line of the markdown; `role = "role.persona-analyst"`), `role.persona-analyst` (names only
+`knowledge = ["know.persona-analyst"]`) and `know.persona-analyst`, whose body (`records/know.persona-analyst@1-body.md`) is the
+CASE file after its front matter, byte for byte. The kit of the role lists the persona (the design's own link, the persona's `role`)
+and `loadout kit --role role.persona-analyst --bodies` prints the markdown; a group naming `persona.analyst` resolves to the
+persona row with its `text` only (a group member that is a persona has no kit). All 42 records are drafts.
+
+Front matter. All 14 files use exactly `kind: persona`, `id` and `title`; `id` and `title` became the record's, `kind` selects the
+record kind. No other key was found. The importer refuses a file with any other key (it names the file and the key), so a key with
+no place in a persona record is never dropped silently; a persona that tries to grant (`gate`, `actions`, `authority`, ...) is
+refused by K41 as for any persona, and none of the 14 does. Every text was read for private strings (home paths, host names,
+addresses, names): none.
+
+How to regenerate. `python3 -m loadoutlib.personas SOURCE_DIR DEST` (standard library only, no network) writes four files per
+persona into a new or empty folder, which `loadout add` stores like any hand-in; the same input gives the same bytes.
+`python3 -m tests.make_examples --ship` does both from `tests/fixtures/personas` (the 14 CASE files copied byte for byte, so no test
+reads CASE) and a test makes the examples again and compares them byte for byte.
+
+A title or purpose that began with a persona's own title and a colon ("Assistant: ...") was withheld by the danger screen as a
+chat-turn instruction, so the records say "Persona Assistant, the profile" and "Persona Assistant, the markdown it is loaded with".

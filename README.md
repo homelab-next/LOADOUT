@@ -71,6 +71,13 @@ The 42 work roles of the NIST NICE Framework v2.2.0 are shipped as `role.nice-<c
 role.nice-og-wrl-013 --bodies` prints it. They are made from NIST's file (`loadoutlib/data/reference/nice/`) by
 `python3 -m loadoutlib.nice DEST`; see `docs/notes.md`, "The NICE work roles".
 
+## The personas from CASE
+
+The 14 personas of the CASE workbench (adversary to reviewer) are shipped as drafts: `persona.<id>` (its title, and as text the first
+line of its markdown), `role.persona-<id>` and `know.persona-<id>`, whose body is the markdown the agent is loaded with, byte for
+byte. `loadout kit --role role.persona-analyst --bodies` prints it; a group may name `persona.analyst`. They are made from a folder of
+markdown files with front matter by `python3 -m loadoutlib.personas SOURCE_DIR DEST`; see `docs/notes.md`, "The personas from CASE".
+
 ## Groups
 
 A `group` record names who works together: members (`{ref, count, why}`, normally a `role` or a `persona`), a `type` that is an open

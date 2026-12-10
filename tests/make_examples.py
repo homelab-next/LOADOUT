@@ -8,18 +8,20 @@ type: add the files in four calls (the first version of an action before its sec
 folder again and compares it with the shipped one byte for byte. It covers every kind and every state: action.notify-owner@1 is
 superseded; the actions, the loops, the roles, the objective, the SOP, the tool and the knowledge note the kit needs are
 approved-stated; action.bulk-close-tickets and action.mystery-step (approved, then rejected later) are rejected-stated; the rest
-are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) are drafts too. The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
+are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) are drafts too, and so are the 14 personas (persona.*, with a role.persona-* and a know.persona-* each). The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
 """
 
 import sys
 from pathlib import Path
 
-from loadoutlib import canon, nice
+from loadoutlib import canon, nice, personas
 from .support import CATALOGUES, INBOX, REPO, release, replace_tree, run, tmp
 
 SHIPPED = REPO / "loadoutlib" / "data" / "examples"
 SNAPS = [x for name in ("hunt", "harden", "scripts") for x in ("--catalogue", CATALOGUES / f"{name}-example.json")]
 NICE_DATE = "2026-12-09"
+PERSONA_DATE = "2026-12-09"
+PERSONA_SOURCE = REPO / "tests" / "fixtures" / "personas"
 HELD_BACK = ("action-review-queue.toml", "action-notify-owner-v1.json", "action-notify-owner-v2.json")
 
 
@@ -60,6 +62,10 @@ def build(dest):
         nice.write(work / "nice")
         hand = sorted((work / "nice").glob("*.json"))
         run_step(["add", *hand, "--date", NICE_DATE], dest)
+        # the 14 personas of the CASE workbench, each with the role and the knowledge record that hold its markdown
+        personas.write(PERSONA_SOURCE, work / "personas")
+        hand = sorted((work / "personas").glob("*.json"))
+        run_step(["add", *hand, "--date", PERSONA_DATE], dest)
     finally:
         release(work)
     return dest
