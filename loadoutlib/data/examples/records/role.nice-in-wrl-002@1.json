@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "25125e2200d8c16c8c41055cef239e68264b8a6ead4fe359702e18fa28ce023d",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 IN-WRL-002",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-in-wrl-002",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-in-wrl-002"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for identifying, collecting, examining, and preserving digital evidence using controlled and documented analytical and investigative techniques.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Digital Evidence Analysis",
+ "tools": [],
+ "version": 1
+}

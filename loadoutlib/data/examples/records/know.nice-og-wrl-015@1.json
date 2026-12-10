@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-015@1-body.md",
+ "body_sha256": "3ff8de24303721643b864bc8b42a6cbf626613493c8efcc9623c4fd11f9251b2",
+ "content_hash": "3bd2e1b2dd9dd949ec4d0f808c9f27d942c897e07b7128c9e15479f7d8648d5c",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-015",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Technology Portfolio Management (NICE OG-WRL-015): tasks, knowledge and skills",
+ "version": 1
+}

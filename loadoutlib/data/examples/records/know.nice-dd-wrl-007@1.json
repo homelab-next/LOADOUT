@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-dd-wrl-007@1-body.md",
+ "body_sha256": "50d861904c64a6eaeadeda3489be75e2fe562262de8d4e8a5c0f0318e1f04808",
+ "content_hash": "68b7a5898a9af0fa2c4724567a66c5183723765f8c4068784ee6e9d446bdcbb2",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-dd-wrl-007",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Systems Testing and Evaluation (NICE DD-WRL-007): tasks, knowledge and skills",
+ "version": 1
+}

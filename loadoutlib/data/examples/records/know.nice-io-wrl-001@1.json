@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-io-wrl-001@1-body.md",
+ "body_sha256": "bb491a2c6d4e74226420f9758f1db6fc0001912025dd8193ee05f3aae5047c31",
+ "content_hash": "2e97ae9020c3cea0b2d2b66380aa7d05f4e57396ad70af9391111f2405b88b2c",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-io-wrl-001",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Data Analysis (NICE IO-WRL-001): tasks, knowledge and skills",
+ "version": 1
+}

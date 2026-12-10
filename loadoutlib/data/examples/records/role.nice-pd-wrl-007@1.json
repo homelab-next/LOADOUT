@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "473a2b98b0f4b1591d34530a68e19766325b9c89d7e2cc8acc64999b4a118049",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 PD-WRL-007",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-pd-wrl-007",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-pd-wrl-007"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for assessing systems and networks to identify deviations from acceptable configurations, enclave policy, or local policy. Measure effectiveness of defense-in-depth architecture against known vulnerabilities.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Vulnerability Analysis",
+ "tools": [],
+ "version": 1
+}

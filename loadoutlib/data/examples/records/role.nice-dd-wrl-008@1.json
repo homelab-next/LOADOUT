@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "7d980037174186431e694ddc4e0f99d93d5bd2ed1b90a132dd511f2c31c6a778",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 DD-WRL-008",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-dd-wrl-008",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-dd-wrl-008"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for conducting software and systems engineering and software systems research to develop new capabilities with fully integrated cybersecurity. Conducts comprehensive technology research to evaluate potential vulnerabilities in cyberspace systems.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Technology Research and Development",
+ "tools": [],
+ "version": 1
+}

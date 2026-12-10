@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-011@1-body.md",
+ "body_sha256": "bfdbcca33b7a158089aab99527b9d295b325b8c90af3f95ce92bc4588ebb4ded",
+ "content_hash": "b25f4a250c2bbaae98e303429cb13152b25bc2de8497dff6b603ed6e16f385d6",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-011",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Secure Project Management (NICE OG-WRL-011): tasks, knowledge and skills",
+ "version": 1
+}

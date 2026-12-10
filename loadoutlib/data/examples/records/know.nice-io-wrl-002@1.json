@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-io-wrl-002@1-body.md",
+ "body_sha256": "d18d02446578faaae6efba4e3987b16cfb516b0f9a5e05afe17f50b8ed034cab",
+ "content_hash": "cc1044b9a50417d75c25a9f4612088333aa3af35b8d32123e11797de12c5f542",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-io-wrl-002",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Database Administration (NICE IO-WRL-002): tasks, knowledge and skills",
+ "version": 1
+}

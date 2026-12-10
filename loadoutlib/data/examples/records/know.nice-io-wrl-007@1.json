@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-io-wrl-007@1-body.md",
+ "body_sha256": "addf785824a47d04d8e3a5a92b5c5900615c69a4c28b3a8e211f0fc5b981f92c",
+ "content_hash": "0849312c2156c1f695cc2d775f631973a7745d689918f27f01194cbd3f64b33f",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-io-wrl-007",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Technical Support (NICE IO-WRL-007): tasks, knowledge and skills",
+ "version": 1
+}

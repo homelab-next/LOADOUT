@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "362d04d1efd06695db21f48684cc88a1037934af952f8429da362615d0c244aa",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 IO-WRL-001",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-io-wrl-001",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-io-wrl-001"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for analyzing data from multiple disparate sources to provide cybersecurity and privacy insight. Designs and implements custom algorithms, workflow processes, and layouts for complex, enterprise-scale data sets used for modeling, data mining, and research purposes.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Data Analysis",
+ "tools": [],
+ "version": 1
+}

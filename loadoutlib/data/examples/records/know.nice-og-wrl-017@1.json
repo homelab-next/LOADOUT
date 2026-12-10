@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-017@1-body.md",
+ "body_sha256": "e30d3b7fddfeaee3dfabdca34d16ce7e32b3c8a6247a9ddec867c25dcf973a7f",
+ "content_hash": "ffbdfe54b0228929b9d74afaad7631fb8fbe5fb672a2aaea7e3ae85d2ff4daf2",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-017",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Cybersecurity Supply Chain Risk Management (NICE OG-WRL-017): tasks, knowledge and skills",
+ "version": 1
+}

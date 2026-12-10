@@ -1807,7 +1807,8 @@ def check_answer(document, path, as_of=None, catalogues=()):
 KIT_KEYS = ("schema", "role", "loops", "sops", "actions", "skills", "tools", "knowledge", "memories", "personas", "gaps")
 KIT_EXTRA_OK = ("notes", "cut", "as_of", "private", "unchecked", "library", "version", "command", "complete", "holders",
                 "loop", "more")
-KNOWLEDGE_KEYS = ("id", "version", "title", "body_sha256", "state", "label", "private", "via_skills")
+# `body` (the lines of the Markdown body) is there only where `loadout kit --role ID --bodies` asked for it
+KNOWLEDGE_KEYS = ("id", "version", "title", "body_sha256", "state", "label", "private", "via_skills", "body")
 POINTER_FORBIDDEN = ("command", "cmd", "argv", "args", "run", "exec", "shell", "script", "code", "line", "commandline")
 
 
@@ -1953,6 +1954,8 @@ def check_kit(document, path, catalogues=(), overlay_gates=None, loop=None):
                 for k in e:
                     if k not in KNOWLEDGE_KEYS:
                         add(f"K12 knowledge {eid} carries `{k}`: title and hash only, the body on request")
+                if "body" in e and not (isinstance(e["body"], list) and all(_isstr(x) for x in e["body"])):
+                    add(f"K12 knowledge {eid} shows a body that is not a list of lines")
                 if e.get("body_sha256") is not None and not _ok_hex(e.get("body_sha256")):
                     add(f"K32 knowledge {eid} shows a body_sha256 that is not a hash")
                 elif d and e.get("body_sha256") != d["body_sha256"]:

@@ -8,17 +8,18 @@ type: add the files in four calls (the first version of an action before its sec
 folder again and compares it with the shipped one byte for byte. It covers every kind and every state: action.notify-owner@1 is
 superseded; the actions, the loops, the roles, the objective, the SOP, the tool and the knowledge note the kit needs are
 approved-stated; action.bulk-close-tickets and action.mystery-step (approved, then rejected later) are rejected-stated; the rest
-are drafts. The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
+are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) are drafts too. The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
 """
 
 import sys
 from pathlib import Path
 
-from loadoutlib import canon
+from loadoutlib import canon, nice
 from .support import CATALOGUES, INBOX, REPO, release, replace_tree, run, tmp
 
 SHIPPED = REPO / "loadoutlib" / "data" / "examples"
 SNAPS = [x for name in ("hunt", "harden", "scripts") for x in ("--catalogue", CATALOGUES / f"{name}-example.json")]
+NICE_DATE = "2026-12-09"
 HELD_BACK = ("action-review-queue.toml", "action-notify-owner-v1.json", "action-notify-owner-v2.json")
 
 
@@ -52,10 +53,22 @@ def build(dest):
     dest = Path(dest)
     dest.mkdir(exist_ok=True)
     for argv in steps():
-        code, out, err = run([*argv, "--data", dest])
-        if code not in (0, 3):
-            raise RuntimeError(f"{argv[0]} exited {code}: {out[:400]} {err[:300]}")
+        run_step(argv, dest)
+    # the 42 NICE work roles and the markdown each is loaded with, written from the shipped NICE file and stored like any hand-in
+    work = tmp()
+    try:
+        nice.write(work / "nice")
+        hand = sorted((work / "nice").glob("*.json"))
+        run_step(["add", *hand, "--date", NICE_DATE], dest)
+    finally:
+        release(work)
     return dest
+
+
+def run_step(argv, dest):
+    code, out, err = run([*argv, "--data", dest])
+    if code not in (0, 3):
+        raise RuntimeError(f"{argv[0]} exited {code}: {out[:400]} {err[:300]}")
 
 
 def main(argv):

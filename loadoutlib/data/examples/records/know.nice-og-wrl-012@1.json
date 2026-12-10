@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-012@1-body.md",
+ "body_sha256": "59ce5ec9c5c4735e0455974974bc02e190e468f17a306a3758463d38a0c4e4ef",
+ "content_hash": "d6eb3e7c02fb7b8a8f004ef22bba5ef39352015af68873451c80ca3b4c257e3b",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-012",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Security Control Assessment (NICE OG-WRL-012): tasks, knowledge and skills",
+ "version": 1
+}

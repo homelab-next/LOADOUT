@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "affd9e89bb7288e16c16f5f92b66bfe9e90d07e0c9b5830f0ae65c23d0585895",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 DD-WRL-003",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-dd-wrl-003",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-dd-wrl-003"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for developing, creating, modifying, and maintaining computer applications, software, or specialized utility programs.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Secure Software Development",
+ "tools": [],
+ "version": 1
+}

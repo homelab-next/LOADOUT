@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-pd-wrl-004@1-body.md",
+ "body_sha256": "d6d9f4e6a46988a1388bae864d852329493aed2a7691a7775237523a797c5455",
+ "content_hash": "4ab1e9411c5c646efd77f2185efa60fd2e63a58187ed49d92587b9bc91831e2c",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-pd-wrl-004",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Infrastructure Support (NICE PD-WRL-004): tasks, knowledge and skills",
+ "version": 1
+}

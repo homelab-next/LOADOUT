@@ -6,6 +6,7 @@ import unittest
 
 from .support import REPO
 
+NICE_DATA = "loadoutlib/data/reference/nice/"     # NIST's own file, kept byte for byte: it holds its URLs
 HOME = "/" + "home" + "/"
 USERS = "/" + "Users" + "/"
 PRIVATE_V4 = re.compile(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|127\.\d{1,3}|169\.254)\.\d{1,3}\.\d{1,3}\b")
@@ -53,7 +54,7 @@ class Privacy(unittest.TestCase):
 
     def test_the_shipped_data_holds_no_command_line_or_product_name(self):
         for name, text in tracked_text():
-            if "/data/" not in name:
+            if "/data/" not in name or name.startswith(NICE_DATA):
                 continue
             with self.subTest(name):
                 for pattern in (r"https?://", r"\bsudo\b", r"\bcurl\b", r"(^|\s)--[a-z]{2,}", r"\.(exe|ps1|bat)\b"):

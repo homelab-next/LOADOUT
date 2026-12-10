@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-014@1-body.md",
+ "body_sha256": "68f568d17b92452ce5c8a57d851773772d0191b8ed8b7fba1d27937840aa1991",
+ "content_hash": "39b57aaf5e79a915a292f6d231b3eb470ec109882e2486f79f9cec0f694e28af",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-014",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Systems Security Management (NICE OG-WRL-014): tasks, knowledge and skills",
+ "version": 1
+}

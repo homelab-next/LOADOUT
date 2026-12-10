@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-010@1-body.md",
+ "body_sha256": "1adf715f3e05a32096536e561d08db37e80f310c3e80224e9ecc3606ff201ff9",
+ "content_hash": "747ea3c1e89818f9a142484009e8b01697b2dad3aec8faa664b5b1076e893779",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-010",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Program Management (NICE OG-WRL-010): tasks, knowledge and skills",
+ "version": 1
+}

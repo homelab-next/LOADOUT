@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "bb99ebd36db3662d9bb097d73cf4c42f9ddc04498502d405afeda7da03b9350e",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 PD-WRL-002",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-pd-wrl-002",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-pd-wrl-002"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for analyzing digital evidence from computer security incidents to derive useful information in support of system and network vulnerability mitigation.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Digital Forensics",
+ "tools": [],
+ "version": 1
+}

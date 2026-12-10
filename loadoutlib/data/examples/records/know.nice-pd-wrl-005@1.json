@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-pd-wrl-005@1-body.md",
+ "body_sha256": "9e0ad3fa71d5f271819072c3467c037f146c30e3d5aab680425965ff9a271e59",
+ "content_hash": "2ba890f0c3b7afff4a10331b508a158954f98657cc2da6069406e40679ecea43",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-pd-wrl-005",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Insider Threat Analysis (NICE PD-WRL-005): tasks, knowledge and skills",
+ "version": 1
+}

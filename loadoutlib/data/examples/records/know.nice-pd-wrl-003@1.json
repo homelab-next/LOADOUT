@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-pd-wrl-003@1-body.md",
+ "body_sha256": "223575678b3a71e1b4ae64800b2d9b251aee8b3aa7958614d04985d0dce9c678",
+ "content_hash": "7deb3fa498e51c7e94d875474090044aa6ebc6a769ee47b0f5f060b0ed018192",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-pd-wrl-003",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Incident Response (NICE PD-WRL-003): tasks, knowledge and skills",
+ "version": 1
+}

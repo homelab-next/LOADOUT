@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-dd-wrl-003@1-body.md",
+ "body_sha256": "9ec828c8b1334aeba82e7066a523b617e46de45dc51e28c66ae3a5220c69159d",
+ "content_hash": "8258518bbd77f72a96839e5c1822db0422f13ff9faa8560af7c99d50b9169f4d",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-dd-wrl-003",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Secure Software Development (NICE DD-WRL-003): tasks, knowledge and skills",
+ "version": 1
+}

@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "ae909204b7d94679a744296b4368b6482592a07f4f3f245a8db59edcbe72a0a1",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 IO-WRL-005",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-io-wrl-005",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-io-wrl-005"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for setting up and maintaining a system or specific components of a system in adherence with organizational security policies and procedures. Includes hardware and software installation, configuration, and updates; user account management; backup and recovery management; and security control implementation.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Systems Administration",
+ "tools": [],
+ "version": 1
+}

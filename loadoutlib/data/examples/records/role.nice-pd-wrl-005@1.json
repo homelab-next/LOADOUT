@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "4bad597f59173d33994b285c5f4388264d1efbcd2a9b94eb1f46762e536019f2",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 PD-WRL-005",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-pd-wrl-005",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-pd-wrl-005"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for identifying and assessing the capabilities and activities of cybersecurity insider threats; produces findings to help initialize and support law enforcement and counterintelligence activities and investigations.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Insider Threat Analysis",
+ "tools": [],
+ "version": 1
+}

@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "23afb40442223da89e2648c5063c4f7466b70c3d94fdd2430afde3a1ba480d01",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 PD-WRL-001",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-pd-wrl-001",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-pd-wrl-001"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for analyzing data collected from various cybersecurity defense tools to mitigate risks.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Defensive Cybersecurity",
+ "tools": [],
+ "version": 1
+}

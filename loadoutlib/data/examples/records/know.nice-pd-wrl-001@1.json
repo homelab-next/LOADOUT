@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-pd-wrl-001@1-body.md",
+ "body_sha256": "a9feaf99c51a2812bfb9b92d77c15bda60f59c828742352eb9748c82023e045c",
+ "content_hash": "6c2f269934206d98f9bbdbb6a2f9600aa94d92456bb480e4edf5ab91004bebc0",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-pd-wrl-001",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Defensive Cybersecurity (NICE PD-WRL-001): tasks, knowledge and skills",
+ "version": 1
+}

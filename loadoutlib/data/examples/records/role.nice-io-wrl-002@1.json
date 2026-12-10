@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "7ea674cbe2fdc60a9eb2454c44288d85ac252e2df157cb88819d66d864f4bddf",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 IO-WRL-002",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-io-wrl-002",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-io-wrl-002"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for administering databases and data management systems that allow for the secure storage, query, protection, and utilization of data.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Database Administration",
+ "tools": [],
+ "version": 1
+}

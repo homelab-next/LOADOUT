@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-005@1-body.md",
+ "body_sha256": "5de5844457b99e556ab8156981af530182d012dca1db1e6695d5f56bb040fb43",
+ "content_hash": "dfc7e50d9e63b039e837e92e758c85168d88c4dab3ced54a91a6b118527446ba",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-005",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Cybersecurity Instruction (NICE OG-WRL-005): tasks, knowledge and skills",
+ "version": 1
+}

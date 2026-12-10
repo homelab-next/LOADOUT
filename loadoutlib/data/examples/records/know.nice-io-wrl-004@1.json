@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-io-wrl-004@1-body.md",
+ "body_sha256": "ca95d4c166f39e65a00caca712155d71230d03b454896c430d23f13c8b5a46fe",
+ "content_hash": "6159200fe5136b9ce15df749f72ddeb2417468533004761ef8e07ed25bcd59b6",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-io-wrl-004",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Network Operations (NICE IO-WRL-004): tasks, knowledge and skills",
+ "version": 1
+}

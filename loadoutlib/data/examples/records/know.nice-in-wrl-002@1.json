@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-in-wrl-002@1-body.md",
+ "body_sha256": "0d274835d9d44d07850a8e1d419fe025fc56e38c2a96adcbdf4be1003189b4e7",
+ "content_hash": "8c5a5f8e8e65055c80efb81e71be9dcafd8c4e221a0214dd2cb9a99f897aca87",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-in-wrl-002",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Digital Evidence Analysis (NICE IN-WRL-002): tasks, knowledge and skills",
+ "version": 1
+}

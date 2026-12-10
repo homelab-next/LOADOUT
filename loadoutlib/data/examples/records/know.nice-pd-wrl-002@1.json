@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-pd-wrl-002@1-body.md",
+ "body_sha256": "2ff96ae4e17c0564cadde1e426198595e365b2c5222371888b391c7c1850f638",
+ "content_hash": "1b07e0b5561546871e349f7959e3dd4b6161068f870ab9c5385a5f4608379fdd",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-pd-wrl-002",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Digital Forensics (NICE PD-WRL-002): tasks, knowledge and skills",
+ "version": 1
+}

@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "aef3e9fc65b8c7fd4c45a6aad60295c7185f419a2aab1d49afb89b074bd77350",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 OG-WRL-005",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-og-wrl-005",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-og-wrl-005"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for developing and conducting cybersecurity awareness, training, or education.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Cybersecurity Instruction",
+ "tools": [],
+ "version": 1
+}

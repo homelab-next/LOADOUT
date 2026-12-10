@@ -250,7 +250,7 @@ approved-stated record, `draft` for every other (a rejected or superseded record
 | `actions` | list of tables | the actions the ROLE NAMES, each entry plus `{action_effect, gate, reversible, authority}` |
 | `skills` | list of tables | each entry plus `{needs, tools, knowledge}` |
 | `tools` | list of tables | each entry plus `{action_effect, points_at, via_skills}`: a pointer, never a command line |
-| `knowledge` | list of tables | each entry plus `{body_sha256, via_skills}`: title and hash only; the body is on request |
+| `knowledge` | list of tables | each entry plus `{body_sha256, via_skills}`: title and hash only; the body is on request: `kit --role ID --bodies` adds `body`, the lines of the Markdown body |
 | `memories` | list of tables | each entry plus `{memory_kind, text}` |
 | `personas` | list of tables | the personas whose `role` is this role, each entry plus `{text}` |
 | `holders` | list of strings | the persons who hold the role, from the private overlay only; empty otherwise |

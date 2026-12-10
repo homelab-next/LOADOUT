@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-001@1-body.md",
+ "body_sha256": "c6b453514468f8ede9420fb1274642e08869aec688eb71201fba6a7ca9a92e5d",
+ "content_hash": "7c13f25ac7835a5bceb7552a24b03cfc6e345b81461d061bf1c3e1b40d3953a6",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-001",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Communications Security (COMSEC) Management (NICE OG-WRL-001): tasks, knowledge and skills",
+ "version": 1
+}

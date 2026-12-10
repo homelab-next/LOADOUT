@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-008@1-body.md",
+ "body_sha256": "0fc56777c82803bff8ffbc23aad521011eac0fb68dd12d30b4168727f4c862ea",
+ "content_hash": "1b1e002cf62265c903dd795d602f9644298ca33fe6dd98a206c882b111ca0764",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-008",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Privacy Compliance (NICE OG-WRL-008): tasks, knowledge and skills",
+ "version": 1
+}

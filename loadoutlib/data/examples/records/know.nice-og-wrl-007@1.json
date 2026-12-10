@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-007@1-body.md",
+ "body_sha256": "44af8adfee1d7e04b82f4f614b0e5d27d00ecaa1da5eb4a3c661f910058ec588",
+ "content_hash": "a318316adcc47727b3c12022bc6bca25f5de27447e557357f6001a43a75be87f",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-007",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Executive Cybersecurity Leadership (NICE OG-WRL-007): tasks, knowledge and skills",
+ "version": 1
+}

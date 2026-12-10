@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "87865859b8e0f8776cbf5a2b7980503be85f5f23a41cc68b2cd2ac2d665d70d7",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 DD-WRL-004",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-dd-wrl-004",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-dd-wrl-004"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for the secure design, development, and testing of systems and the evaluation of system security throughout the systems development life cycle.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Secure Systems Development",
+ "tools": [],
+ "version": 1
+}

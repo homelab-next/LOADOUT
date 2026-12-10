@@ -72,6 +72,8 @@ def parser():
     one_of.add_argument("--role", help="a role: the kit of everything the role carries")
     one_of.add_argument("--group", help="a group: the kit of each member LOADOUT holds, under the member's ref")
     kit.add_argument("--loop")
+    kit.add_argument("--bodies", action="store_true",
+                     help="with --role: also print the Markdown body of each knowledge record the kit names (the body is on request)")
     only = Parser(add_help=False)
     only.add_argument("--json", action="store_true", help="print the library-answer/1 document")
     sub.add_parser("scenarios", parents=[only], help="run the invented end-to-end scenarios")
@@ -129,7 +131,9 @@ def kit_text(kit):
                 out.append(f"    doer {doer['role']} ({doer['shape']}): a request to whoever runs the loop; LOADOUT starts nothing")
     for key, word in (("sops", "sop"), ("actions", "action"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
                       ("memories", "memory"), ("personas", "persona")):
-        out += [f"{word} {row['id']}  {row['label']}" for row in kit[key]]
+        for row in kit[key]:
+            out.append(f"{word} {row['id']}  {row['label']}")
+            out += ["  | " + line if line else "  |" for line in row.get("body", ())]
     out += [f"gap: {g}" for g in kit["gaps"]]
     return "\n".join(out) + "\n"
 
@@ -168,6 +172,18 @@ def group_kit_text(kit):
             out.append(f"    text: {member['persona']['text']}")
     out += [f"gap: {g}" for g in kit["gaps"]]
     return "\n".join(out) + "\n"
+
+
+def _add_bodies(library, kit, snaps):
+    """Put the screened lines of each knowledge body under its row of a role kit; a body that is withheld says why in the notes."""
+    for row in kit["knowledge"]:
+        found, _ = serve.run(library, "get", snaps=snaps, id=row["id"], section="body", kind=None, status=None, query=None,
+                             limit=None, role=None, loop=None, group=None)
+        text = found.get("data", {}).get("text") if found.get("ok", True) else None
+        if text:
+            row["body"] = text.split("\n")
+        kit["notes"] += [n for n in found.get("notes", ()) if n.startswith(("withheld: body", "cut: a line of the body"))
+                         and n not in kit["notes"]]
 
 
 def _print(document, as_json):
@@ -257,6 +273,8 @@ def main(argv=None):
                      "role": getattr(args, "role", None), "loop": getattr(args, "loop", None),
                      "group": getattr(args, "group", None)}
         document, code = serve.run(library, command, snaps=snaps, **arguments)
+        if command == "kit" and args.bodies and document.get("schema") == "loadout-kit/1":
+            _add_bodies(library, document, snaps)
         if document.get("ok", True) and document.get("schema") == contract.ANSWER:
             contract.add_notes(document, extra)
             code = 3 if code == 0 and overlay.problem else code

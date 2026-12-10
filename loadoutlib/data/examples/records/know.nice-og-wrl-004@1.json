@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-004@1-body.md",
+ "body_sha256": "3109f11c4c1bfc950fa92ea4933a4faeb79c910ce62523d39f58ba43f97b6a0d",
+ "content_hash": "35b9e18062c8b5fcbf1863aa72cc9f990e14c1ff38085042b336842a47fce82d",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-004",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Cybersecurity Curriculum Development (NICE OG-WRL-004): tasks, knowledge and skills",
+ "version": 1
+}

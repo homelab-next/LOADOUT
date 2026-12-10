@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-002@1-body.md",
+ "body_sha256": "21458a23cea17c35cf4147cc12e8b4ff522aa59c3b52cc3ee9b3c6a6c13a8393",
+ "content_hash": "311860df0d55fa49cd3a537292e0e5598c0f5ffa793e3c54e51c541c0de43d29",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-002",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Cybersecurity Policy and Planning (NICE OG-WRL-002): tasks, knowledge and skills",
+ "version": 1
+}

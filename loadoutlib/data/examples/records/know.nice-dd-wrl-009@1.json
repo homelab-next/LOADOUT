@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-dd-wrl-009@1-body.md",
+ "body_sha256": "1aea565ee265d6e43aacc89dd7506f3a388537bd37e2c8b7e92e48105250a29c",
+ "content_hash": "cb1ab08669eaa5afadfc2a5c22f77b61865ac0ddf8969bbd6e11f31b51d52532",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-dd-wrl-009",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Operational Technology (OT) Cybersecurity Engineering (NICE DD-WRL-009): tasks, knowledge and skills",
+ "version": 1
+}

@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-009@1-body.md",
+ "body_sha256": "dc26d28d4b4b01db840a7e4e6c956f677f9be8ccc59331a508f69874e57a5399",
+ "content_hash": "7b90fefa9c814ba0ebe6932927240f19aadee91b23e2aeec15b6cf737da36c29",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-009",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Product Support Management (NICE OG-WRL-009): tasks, knowledge and skills",
+ "version": 1
+}

@@ -319,8 +319,7 @@ class Shipped(unittest.TestCase):
     def test_the_two_examples_are_shipped_and_clean(self):
         problems, notes = lint.check_folder(str(EXAMPLES))
         self.assertEqual(problems, [])
-        text = "\n".join(notes)
-        self.assertIn(NOT_YET, text)
+        self.assertFalse([n for n in notes if "role.nice-og-wrl-013" in n and NOT_YET in n])    # the work role is held now
         code, found, _ = inproc(["get", "group.incident-desk"])
         self.assertEqual(found["data"]["record"]["type"], "team")
         self.assertEqual(len(found["data"]["record"]["members"]), 3)
@@ -332,4 +331,7 @@ class Shipped(unittest.TestCase):
     def test_the_team_example_kit_names_its_members(self):
         code, out, _ = run(["kit", "--group", "group.incident-desk"])
         self.assertEqual(out.splitlines()[0], "kit for group group.incident-desk (team)")
-        self.assertIn(NOT_YET, out)
+        self.assertNotIn(NOT_YET, out)
+        self.assertIn("member role.nice-og-wrl-013  x1  why: Owns the incident record", out)
+        self.assertIn("  kit for role.nice-og-wrl-013", out)
+        self.assertIn("  knowledge know.nice-og-wrl-013  ", out)

@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-in-wrl-001@1-body.md",
+ "body_sha256": "6940a7696bf86259103811b1658c2c47b5658092417b14a6444153b3e6e9d078",
+ "content_hash": "ee7be967ab1d9ed269a67369a9808e2e7ce27ac5d028f661990a731f5eca9440",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-in-wrl-001",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Cybercrime Investigation (NICE IN-WRL-001): tasks, knowledge and skills",
+ "version": 1
+}

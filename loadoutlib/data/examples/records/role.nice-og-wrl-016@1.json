@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "98e2f6f405201fa0ac96ab2dbd7c822ea16564e3d5f57d0b0077e9e72c594bc3",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 OG-WRL-016",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-og-wrl-016",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-og-wrl-016"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for conducting evaluations of technology programs or their individual components to determine compliance with published standards.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Technology Program Auditing",
+ "tools": [],
+ "version": 1
+}

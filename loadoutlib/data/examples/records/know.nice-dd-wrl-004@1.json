@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-dd-wrl-004@1-body.md",
+ "body_sha256": "67429ae5c6b5021230fe4634193f011b97cda8e86b0de16e2426fadffd358915",
+ "content_hash": "856495f6a7331399dc826cb1a1db488536bb1bd2fdf9e08f3f0098a41fcc94a1",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-dd-wrl-004",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Secure Systems Development (NICE DD-WRL-004): tasks, knowledge and skills",
+ "version": 1
+}

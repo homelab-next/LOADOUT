@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "57f6a0ceb27612197ea4d2c6756be535402d1a3d1ecb79e0b1214a4f6e30916c",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 DD-WRL-002",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-dd-wrl-002",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-dd-wrl-002"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for developing and maintaining business, systems, and information processes to support enterprise mission needs. Develops technology rules and requirements that describe baseline and target architectures.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Enterprise Architecture",
+ "tools": [],
+ "version": 1
+}

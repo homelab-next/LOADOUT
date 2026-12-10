@@ -1,0 +1,24 @@
+{
+ "body_file": "know.nice-og-wrl-016@1-body.md",
+ "body_sha256": "5e56604befe802b0ffebe0c4b73f5f8fab9ceea33425b34375e9e00da5845b48",
+ "content_hash": "f590525abdf4fda43ccd69f2a07649d691f8e7c77254a6526b5279fc0e1014f3",
+ "created": "2026-12-09",
+ "date": null,
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "know.nice-og-wrl-016",
+ "kind": "knowledge",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "source": "NIST NICE Framework (NIST SP 800-181 Rev. 1) components, a work of the United States Government",
+ "tags": [
+  "nice"
+ ],
+ "title": "Technology Program Auditing (NICE OG-WRL-016): tasks, knowledge and skills",
+ "version": 1
+}

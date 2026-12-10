@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "aad86393e09e9a260c3314a67df51b5c7e12658f826e6088a90198843293d9e1",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 IO-WRL-004",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-io-wrl-004",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-io-wrl-004"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for planning, implementing, and operating network services and systems, including hardware and virtual environments.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Network Operations",
+ "tools": [],
+ "version": 1
+}

@@ -1,0 +1,32 @@
+{
+ "actions": [],
+ "content_hash": "4d591f7b96d46d0cdcadcf25a07f079f838097644874f7c4db632dbcf854e416",
+ "created": "2026-12-09",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-09 (default, the date of the add)"
+ ],
+ "framework_ref": "NICE 2.2.0 IO-WRL-006",
+ "gap_notes": [
+  "role names no actions"
+ ],
+ "id": "role.nice-io-wrl-006",
+ "kind": "role",
+ "knowledge": [
+  "know.nice-io-wrl-006"
+ ],
+ "loops": [],
+ "memories": [],
+ "purpose": "Responsible for developing and analyzing the integration, testing, operations, and maintenance of systems security. Prepares, performs, and manages the security aspects of implementing and operating a system.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "skills": [],
+ "tags": [
+  "nice"
+ ],
+ "title": "Systems Security Analysis",
+ "tools": [],
+ "version": 1
+}
