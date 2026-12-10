@@ -152,6 +152,7 @@ their content.
 |---|---|---|
 | `text` | string | how an agent in a role speaks and decides, max 1000 characters; never grants an action |
 | `role` | string or null | the role ID this persona belongs to, or null |
+| `knowledge` | list of strings, optional | knowledge record IDs, at most 50: the markdown the agent is loaded with is the body of each. Held only where given, so a persona without it reads, hashes and prints as before. A list of IDs grants nothing |
 
 ### 1.7 `skill`
 
@@ -682,10 +683,18 @@ Every gap with its exact wording:
 
 The kit of a group is the group (`group`, `type`, `purpose`, `lead`, `state`, `label`) and, in the order the group lists them, one
 row per member: `ref`, `count`, `why`, `lead`, `held`, `kind`, `note`, and under the member's ref the thing LOADOUT holds: `kit` (the
-`loadout-kit/1` of a role member), `persona` (the row and text of a persona member), or `note` where there is none ("not yet in this
+`loadout-kit/1` of a role member, or the `loadout-persona-kit/1` of a persona member that names knowledge), `persona` (the row and text of a persona member), or `note` where there is none ("not yet in this
 loadout", or the kind that is neither a role nor a persona). A member not held makes `complete` false and exit 3; it is never an
 error. Every text is hostile data as in any kit, and the group kit holds no gate, no authority and no action of its own. `--role`
 and `--group` are one or the other.
+
+### 7.1b `loadout kit --persona ID`: `loadout-persona-kit/1`
+
+The kit of a persona is `persona` (the row, with `state`, `label` and the `text`) and `knowledge`, one row for each knowledge record
+the persona names, as in a role kit (`id`, `title`, `body_sha256`, `state`, `label`; the Markdown `body` only with `--bodies`), then
+`gaps`, `notes` and the fields every kit holds. A knowledge record the persona names but that is not stored is a gap (`"persona <id>
+names knowledge <id> but no knowledge record is stored"`, which leaves the kit incomplete). It holds no gate, no authority and no
+action: a persona grants nothing. `--role`, `--group` and `--persona` are one only; `--loop` belongs to a role.
 
 ### 7.2 Order
 
@@ -709,7 +718,7 @@ withholds is shown as its placeholder (listed once).
 | `add` | `FILE... [--catalogue FILE] [--json]` | `library-answer/1` | done | some files unreadable, or cuts | refused (all unreadable, or duplicate ID) | no file readable |
 | `approve` | `ID --by N --date D [--json]` | `library-answer/1` | done | — | refused (duplicate ID) | unknown ID |
 | `reject` | `ID --by N --date D --reason R [--json]` | `library-answer/1` | done | — | refused (duplicate ID) | unknown ID |
-| `kit` | `--role ROLE [--loop ID] [--as-of D] [--json]` or `--group ID [--as-of D] [--json]` | `loadout-kit/1`, or `loadout-group-kit/1` | done | gaps found | refused | unknown role |
+| `kit` | `--role ROLE [--loop ID] [--as-of D] [--json]`, `--group ID [--as-of D] [--json]` or `--persona ID [--as-of D] [--json]` | `loadout-kit/1`, `loadout-group-kit/1` or `loadout-persona-kit/1` | done | gaps found | refused | unknown role |
 | `action_effect` | `ID [--json]` | `library-answer/1` | done | — | refused | unknown ID |
 
 ### 8.2 Exit codes

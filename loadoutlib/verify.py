@@ -41,6 +41,8 @@ def problems(document, folder, as_of=None, catalogues=(), loop=None):
     if document.get("schema") == "loadout-kit/1":
         return sorted(set(lint.check_kit(document, folder, catalogues, loop=loop)
                           + kit_against_derived(document, folder, catalogues, loop)))
+    if document.get("schema") == "loadout-persona-kit/1":
+        return lint.check_persona_kit(document, folder)
     if document.get("schema") == "loadout-group-kit/1":
         # each member's kit is a role kit, and is checked as one
         out = []

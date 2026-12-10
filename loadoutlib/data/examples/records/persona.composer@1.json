@@ -1,5 +1,5 @@
 {
- "content_hash": "776a8d7eefde416a467f3a5363ffee3679ce128afd039cd700c7f2103552f47a",
+ "content_hash": "cca69a30d43bbea9a6a41df0bc3cf349e959284b3ada9c2e917eb59064ed27a2",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.composer",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-composer"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-composer",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

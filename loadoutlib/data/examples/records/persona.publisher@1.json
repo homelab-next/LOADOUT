@@ -1,5 +1,5 @@
 {
- "content_hash": "0e37dccc77af23f6bfa30cb454d1b02617f0849fa85e0226bf7279cef91fe768",
+ "content_hash": "141436179e354f10953f1c19f866ae1769dabbb9725d733bd3a67bc2d4e40978",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.publisher",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-publisher"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-publisher",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

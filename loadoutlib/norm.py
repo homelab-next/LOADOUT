@@ -63,6 +63,9 @@ class Reading:
             self.loop_tables(f)
         elif kind == "sop":
             f["steps"] = self.steps(self.row.get("steps"), "sop")
+        elif kind == "persona":
+            if "knowledge" in self.row:               # kept only where given, so a persona without it hashes as before
+                f["knowledge"] = self.list("knowledge", ROLE_LIST_CAP)
         elif kind == "group":
             f["type"] = self.group_type()
             f["members"] = self.members()

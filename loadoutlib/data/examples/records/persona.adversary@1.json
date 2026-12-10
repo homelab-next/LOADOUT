@@ -1,5 +1,5 @@
 {
- "content_hash": "b30e67f5397384110d1d44427c93b380d2602e2a0e07d70a9a5af575c4922098",
+ "content_hash": "89bc373e4221d09d735aa7d799ae14b92e1590af8ea39c8042cb438bf7ac2ebf",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.adversary",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-adversary"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-adversary",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

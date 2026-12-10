@@ -10,7 +10,8 @@ import re
 
 from . import __version__, answer as view, snapshot, text
 from .library import Refusal
-from .model import GAP, GROUP_KIT, GROUP_MEMBER_KINDS, GROUP_NOTE, GROUP_OF_ONE, HUB_NOTE, KIT, NOTES, NOT_YET, TOKEN, hub_refusals
+from .model import (GAP, GROUP_KIT, GROUP_MEMBER_KINDS, GROUP_NOTE, GROUP_OF_ONE, HUB_NOTE, KIT, NOTES, NOT_YET, PERSONA_KIT, TOKEN,
+                    hub_refusals)
 from .rules import effective_gate, effective_mode, read_effect, read_gate, read_mode
 
 LISTS = (("actions", "action"), ("loops", "loop"), ("skills", "skill"), ("tools", "tool"), ("knowledge", "knowledge"),
@@ -68,6 +69,9 @@ def computed_gaps(lib, record):
     elif kind == "persona":
         if f["role"] and lookup(lib, f["role"], "role") is None:
             out.append((f"persona {ident} names role {_id(f['role'])} but no role record is stored", True))
+        for entry in f.get("knowledge", ()):
+            if lookup(lib, entry, "knowledge") is None:
+                out.append((f"persona {ident} names knowledge {_id(entry)} but no knowledge record is stored", True))
     elif kind == "group":
         for m in f["members"]:
             held = lib.store.find(m["ref"])
@@ -326,6 +330,51 @@ def build(lib, role_id, loop_id=None, snaps=None):
     return kit, incomplete or snaps.problem or lib.incomplete() or lib.overlay.problem or kit["cut"]
 
 
+def build_persona(lib, persona_id, snaps=None):
+    """(the persona kit document, whether it is served incomplete): the persona, with its text, and the knowledge records it names
+    (the Markdown body is on request, as in a role kit). A persona grants nothing, and nothing here reads it for a permission."""
+    snaps = snaps or snapshot.load([])
+    if not isinstance(persona_id, str) or not text.TOKEN.fullmatch(persona_id):
+        raise Refusal("bad-input", "persona must be a plain token: letters, digits and . _ : @ - (at most 100)")
+    persona = lookup(lib, persona_id, "persona") or (lookup(lib, "persona." + persona_id, "persona") if "." not in persona_id else None)
+    if persona is None:
+        near = [i for i in lib.nearest(persona_id) if i.startswith("persona.")]
+        raise Refusal("unknown-id", f"unknown persona {text.safe_id(persona_id)}"
+                      + (f"; nearest valid IDs: {', '.join(near)}" if near else ""), near)
+    f = persona.fields
+    shown = view.Shown()
+    gaps = computed_gaps(lib, persona) + _not_approved(lib, persona) + stale_gaps(lib, persona, snaps)
+    kit = {"schema": PERSONA_KIT, "library": TOKEN, "version": __version__,
+           "persona": {**_row(lib, persona, shown), "text": shown.line(f["text"], f"text of {persona.id}")}}
+    included = [persona]
+    rows = []
+    for record in sorted({r.id: r for r in (lookup(lib, e, "knowledge") for e in f.get("knowledge", ())) if r is not None}.values(),
+                         key=lambda r: r.id):
+        rows.append({**_row(lib, record, shown), "body_sha256": record.fields["body_sha256"]})
+        included.append(record)
+        gaps += computed_gaps(lib, record) + _not_approved(lib, record) + stale_gaps(lib, record, snaps)
+    kit["knowledge"] = rows
+    incomplete, ordered, seen = False, [], set()
+    for said, bad in gaps:
+        line = shown.line(said, "a gap", 1000)
+        if line not in seen:
+            seen.add(line)
+            ordered.append(line)
+        incomplete = incomplete or bad
+    kit["gaps"] = ordered
+    kit["as_of"] = lib.as_of
+    notes = [STANDARD_NOTE] + snaps.notes + lib.folder_notes() + lib.overlay.notes + shown.notes
+    if lib.derived.state[persona.rid] == "approved-stated" or any(r["state"] == "approved-stated" for r in rows):
+        notes.append(STATED_NOTE)
+    if lib.as_of is None:
+        notes.append(NOT_CHECKED)
+    kit["notes"] = list(dict.fromkeys(notes))
+    kit["cut"] = any(n.startswith("cut:") for n in kit["notes"])
+    kit["private"] = lib.private or any(r.private for r in included)
+    kit["complete"] = not incomplete
+    return kit, incomplete or snaps.problem or lib.incomplete() or lib.overlay.problem or kit["cut"]
+
+
 def _member(lib, group, entry, shown, snaps):
     """(the row of one member of a group, its gaps, the records it brings): the kit of a role, the text of a persona, or what is
     wrong with the ref; each text through `shown`."""
@@ -344,6 +393,10 @@ def _member(lib, group, entry, shown, snaps):
         return row, [], [], incomplete
     if held.kind == "persona":
         row["persona"] = {**_row(lib, held, shown), "text": shown.line(held.fields["text"], f"text of {held.id}")}
+        if held.fields.get("knowledge"):
+            kit, incomplete = build_persona(lib, held.id, snaps)
+            row["kit"] = kit
+            return row, [], [], incomplete
         return row, _not_approved(lib, held) + stale_gaps(lib, held, snaps), [held], False
     row["note"] = f"a {held.kind} record, not a role or a persona"
     return row, [(f"member {row['ref']} is a {held.kind} record, not a role or a persona", True)], [], False
@@ -388,7 +441,7 @@ def build_group(lib, group_id, snaps=None):
             ordered.append(line)
     for member_kit in member_kits:
         for said in member_kit["gaps"]:
-            line = f"member {member_kit['role']}: {said}"
+            line = f"member {member_kit.get('role') or member_kit['persona']['id']}: {said}"
             if line not in seen:
                 seen.add(line)
                 ordered.append(line)

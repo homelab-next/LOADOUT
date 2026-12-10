@@ -71,9 +71,10 @@ def parser():
     one_of = kit.add_mutually_exclusive_group(required=True)
     one_of.add_argument("--role", help="a role: the kit of everything the role carries")
     one_of.add_argument("--group", help="a group: the kit of each member LOADOUT holds, under the member's ref")
+    one_of.add_argument("--persona", help="a persona: its text and the knowledge it names")
     kit.add_argument("--loop")
     kit.add_argument("--bodies", action="store_true",
-                     help="with --role: also print the Markdown body of each knowledge record the kit names (the body is on request)")
+                     help="with --role or --persona (and a group, for its personas): also print the Markdown body of each knowledge record the kit names (the body is on request)")
     only = Parser(add_help=False)
     only.add_argument("--json", action="store_true", help="print the library-answer/1 document")
     sub.add_parser("scenarios", parents=[only], help="run the invented end-to-end scenarios")
@@ -117,7 +118,20 @@ def text_of(document):
     return "\n".join(out) + "\n"
 
 
+def persona_kit_text(kit):
+    persona = kit["persona"]
+    out = [f"kit for {persona['id']}"] + [f"note: {n}" for n in kit["notes"]]
+    out += [f"persona {persona['id']}  {persona['label']}", f"  text: {persona['text']}"]
+    for row in kit["knowledge"]:
+        out.append(f"knowledge {row['id']}  {row['label']}")
+        out += ["  | " + line if line else "  |" for line in row.get("body", ())]
+    out += [f"gap: {g}" for g in kit["gaps"]]
+    return "\n".join(out) + "\n"
+
+
 def kit_text(kit):
+    if kit["schema"] == "loadout-persona-kit/1":
+        return persona_kit_text(kit)
     out = [f"kit for {kit['role']}"] + [f"note: {n}" for n in kit["notes"]]
     for loop in kit["loops"]:
         out.append(f"loop {loop['id']}  {loop['label']}  requested mode: {loop['automation_mode']}")
@@ -192,7 +206,7 @@ def _print(document, as_json):
     elif document.get("ok") is False:
         for said in [document["error"]["message"], *document["error"].get("problems", [])]:
             print(f"{TOKEN}: {said}", file=sys.stderr)
-    elif document.get("schema") == "loadout-kit/1":
+    elif document.get("schema") in ("loadout-kit/1", "loadout-persona-kit/1"):
         _emit(kit_text(document))
     elif document.get("schema") == "loadout-group-kit/1":
         _emit(group_kit_text(document))
@@ -271,10 +285,15 @@ def main(argv=None):
                      "kind": getattr(args, "kind", None), "status": getattr(args, "status", None),
                      "query": getattr(args, "query", None), "limit": _limit(getattr(args, "limit", None)),
                      "role": getattr(args, "role", None), "loop": getattr(args, "loop", None),
-                     "group": getattr(args, "group", None)}
+                     "group": getattr(args, "group", None), "persona": getattr(args, "persona", None)}
         document, code = serve.run(library, command, snaps=snaps, **arguments)
-        if command == "kit" and args.bodies and document.get("schema") == "loadout-kit/1":
-            _add_bodies(library, document, snaps)
+        if command == "kit" and args.bodies:
+            if document.get("schema") in ("loadout-kit/1", "loadout-persona-kit/1"):
+                _add_bodies(library, document, snaps)
+            elif document.get("schema") == "loadout-group-kit/1":
+                for member in document["members"]:
+                    if member["kit"] is not None and member["kit"]["schema"] == "loadout-persona-kit/1":
+                        _add_bodies(library, member["kit"], snaps)
         if document.get("ok", True) and document.get("schema") == contract.ANSWER:
             contract.add_notes(document, extra)
             code = 3 if code == 0 and overlay.problem else code

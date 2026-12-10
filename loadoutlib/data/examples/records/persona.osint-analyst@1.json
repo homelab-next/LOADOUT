@@ -1,5 +1,5 @@
 {
- "content_hash": "cd5dfb93d00d45b5abe69f5c3961ec5f16761ace3feb70bc6113655020a95199",
+ "content_hash": "b5f9a8b07c03f4ac6748d436c6ed89f737a6c324be5a6d9fa974b990ee90fdb9",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.osint-analyst",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-osint-analyst"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-osint-analyst",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

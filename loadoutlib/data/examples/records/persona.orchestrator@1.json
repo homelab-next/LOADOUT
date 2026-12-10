@@ -1,5 +1,5 @@
 {
- "content_hash": "e1b8239832212fa9c0021bb61b4996e5322010a0dc331604dbe1031b108725bf",
+ "content_hash": "483a51a474741913bb2f1dbb842852ea234f6fa0ae3cd126108834a561b335ee",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.orchestrator",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-orchestrator"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-orchestrator",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

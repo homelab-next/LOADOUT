@@ -54,6 +54,7 @@ RECORD = "loadout-record/1"
 DECISION = "loadout-decision/1"
 KIT = "loadout-kit/1"
 GROUP_KIT = "loadout-group-kit/1"
+PERSONA_KIT = "loadout-persona-kit/1"
 
 COMMON = ("schema", "id", "kind", "title", "version", "replaces", "tags", "defaults", "gap_notes", "created", "review_date",
           "reference_checks", "content_hash")
@@ -63,7 +64,7 @@ OWN = {
     "sop": ("steps",),
     "action": ("action_effect", "reversible", "gate", "authority", "prerequisites", "valid_until"),
     "role": ("purpose", "actions", "loops", "skills", "tools", "knowledge", "memories", "framework_ref"),
-    "persona": ("text", "role"),
+    "persona": ("text", "role", "knowledge"),
     "skill": ("needs", "tools", "knowledge"),
     "knowledge": ("body_file", "body_sha256", "source", "date"),
     "objective": ("statement", "goals_ref"),

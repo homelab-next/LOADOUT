@@ -11,7 +11,7 @@ from .support import EXAMPLES, REPO, inproc, run, tmp
 
 DATA = REPO / "loadoutlib" / "data" / "reference" / "nice"
 SHA256 = "3ad1d9d7e0d6b32895cb569f86c3bc05af2937a68e96eab4d1c9b3d9fa6e575e"
-NOT_MINE = ("role.nice-", "know.nice-", "role.persona-", "know.persona-") + tuple(f"persona.{i}" for i in PERSONA_IDS)
+NOT_MINE = ("role.nice-", "know.nice-", "know.persona-") + tuple(f"persona.{i}" for i in PERSONA_IDS)
 EXISTING_RECORDS = 53          # what `loadout list` held before the NICE roles were added
 
 
@@ -100,7 +100,7 @@ class Shipped(unittest.TestCase):
 
     def test_the_list_gained_the_nice_and_persona_records_and_nothing_else(self):
         _, found, _ = inproc(["list", "--limit", "200"])
-        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84 + 42)
+        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84 + 28)
         self.assertEqual(found["data"]["more"], 0)
         ids = [row["id"] for row in found["data"]["items"]]
         self.assertEqual(len([i for i in ids if not i.startswith(NOT_MINE)]), EXISTING_RECORDS)

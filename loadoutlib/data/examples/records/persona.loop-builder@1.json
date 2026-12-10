@@ -1,5 +1,5 @@
 {
- "content_hash": "9c724bd5b7c9c913976228415bf4a26709bfcec8c844d525a0f0bfe4d0f5461f",
+ "content_hash": "467631dfd48ea377e820683ff42cf872079db29ddb5b99dd030110eac3ce1e2b",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.loop-builder",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-loop-builder"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-loop-builder",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

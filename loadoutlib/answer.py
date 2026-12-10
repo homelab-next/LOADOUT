@@ -19,7 +19,7 @@ SECTIONS = {
     "sop": ("summary", "steps", "references", "gaps"),
     "action": ("summary", "prerequisites", "references", "gaps"),
     "role": ("summary", "purpose", "equipment", "gaps"),
-    "persona": ("summary", "text", "gaps"),
+    "persona": ("summary", "text", "equipment", "gaps"),
     "skill": ("summary", "needs", "equipment", "gaps"),
     "knowledge": ("summary", "source", "body", "gaps"),
     "objective": ("summary", "statement", "references", "gaps"),
@@ -255,10 +255,11 @@ def sections(record, derived, shown):
             out[name] = [shown.line(f[key], f"{key} of {ident}")]
     if kind in ("loop", "sop") and f["steps"]:
         out["steps"] = step_lines(shown, ident, f["steps"], kind)
-    if kind in ("role", "skill"):
-        lists = ("actions", "loops", "skills", "tools", "knowledge", "memories") if kind == "role" else ("tools", "knowledge")
+    if kind in ("role", "skill", "persona"):
+        lists = {"role": ("actions", "loops", "skills", "tools", "knowledge", "memories"), "skill": ("tools", "knowledge"),
+                 "persona": ("knowledge",)}[kind]
         for key in lists:
-            for item in shown.lines(f[key], f"{key} of {ident}"):
+            for item in shown.lines(f.get(key, []), f"{key} of {ident}"):
                 out.setdefault("equipment", []).append(f"{key}: {item}")
     if kind == "group" and f["members"]:
         out["members"] = [f"{shown.line(m['ref'], f'members of {ident}', 100)}  x{m['count']}"

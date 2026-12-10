@@ -1,5 +1,5 @@
 {
- "content_hash": "0b357a043670453b528dba0efd84827f120147601100c11652ba7c9ae0816bf1",
+ "content_hash": "1cfcfe7b89aa7b0bd48ed82adcf8767d48dc66638f833e7a1272b97ccaef87fd",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.reflector",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-reflector"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-reflector",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

@@ -78,7 +78,7 @@ KIND_FIELDS = {
     "sop": ("steps",),
     "action": ("action_effect", "reversible", "gate", "authority", "prerequisites", "valid_until"),
     "role": ("purpose", "actions", "loops", "skills", "tools", "knowledge", "memories", "framework_ref"),
-    "persona": ("text", "role"),
+    "persona": ("text", "role", "knowledge"),
     "skill": ("needs", "tools", "knowledge"),
     "knowledge": ("body_file", "body_sha256", "source", "date"),
     "objective": ("statement", "goals_ref"),
@@ -598,7 +598,7 @@ KIND_SPEC = {
     "role": {"purpose": _isstr, "actions": _ok_liststr(50), "loops": _ok_liststr(50), "skills": _ok_liststr(50),
              "tools": _ok_liststr(50), "knowledge": _ok_liststr(50), "memories": _ok_liststr(50),
              "framework_ref": _ok_strn},
-    "persona": {"text": _isstr, "role": _ok_strn},
+    "persona": {"text": _isstr, "role": _ok_strn, "knowledge": _ok_liststr(50)},
     "group": {"purpose": _isstr, "type": _isstr, "members": _ok_members, "lead": _ok_strn, "notes": _ok_strn},
     "skill": {"needs": _isstr, "tools": _ok_liststr(20), "knowledge": _ok_liststr(20)},
     "knowledge": {"body_file": _ok_strn, "body_sha256": _ok_hexn, "source": _isstr, "date": _ok_datn},
@@ -1368,6 +1368,12 @@ def check_folder(path, catalogues=(), as_of=None, view=None):
                                  "NOTE")
             if kind == "persona" and _isstr(rec.get("role")) and rec["role"] not in live_ids:
                 rep.soft(file, f"names {rec['role']}, but no record of that ID is stored", "GAP")
+            if kind == "persona":
+                for i in _list(rec.get("knowledge")):
+                    if _isstr(i) and i not in live_ids:
+                        rep.soft(file, f"names {i}, but no record of that ID is stored", "GAP")
+                    elif _isstr(i) and not i.startswith("know."):
+                        rep.soft(file, f"`knowledge` names {_short(i)}, which is not an ID of that kind", "NOTE")
             if kind == "memory":
                 for i in _list(rec.get("scope")):
                     if _isstr(i) and i not in live_ids:
@@ -2025,6 +2031,89 @@ def check_kit(document, path, catalogues=(), overlay_gates=None, loop=None):
         for n in names:
             if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", t, re.I):
                 add("NAME the kit names a person who decided a record: roles only")
+    _text_problems(document, path, add)
+    return sorted(set(problems))
+
+
+PERSONA_KIT_KEYS = ("schema", "persona", "knowledge", "gaps")
+
+
+def check_persona_kit(document, path):
+    """Problems in one `loadout-persona-kit/1` document against the folder it was made from: the persona is stored; each knowledge
+    record is one the persona names and is a stored knowledge record; states, labels and hashes are the derived ones; every
+    unapproved record is a listed gap; nothing grants (a persona and its knowledge grant no action, authority or gate)."""
+    problems = []
+    add = problems.append
+    if not isinstance(document, dict):
+        return ["KIT the persona kit is not an object"]
+    for k in document:
+        if k not in PERSONA_KIT_KEYS and k not in KIT_EXTRA_OK:
+            add(f"K41 the persona kit holds `{_short(k)}`, which the persona kit schema does not define (nothing may grant beyond it)")
+    for k in PERSONA_KIT_KEYS[2:]:
+        if not isinstance(document.get(k), list):
+            add(f"KIT `{k}` is missing or not a list")
+    entry = document.get("persona")
+    fold = _Folder(path)
+    states = _states(fold)
+    hit = fold.live(entry.get("id")) if isinstance(entry, dict) and _isstr(entry.get("id")) else None
+    if hit is None or hit[1].get("kind") != "persona":
+        add("KIT the persona is not a stored persona")
+        _text_problems(document, path, add)
+        return sorted(set(problems))
+    pid, rec = entry["id"], hit[1]
+    want_gaps = []
+    real = states[(pid, hit[0])]
+    if entry.get("state") != real:
+        add(f"K04 {pid} is shown as {_short(entry.get('state'))}, derived {real}")
+    if (entry.get("label") == "approved-stated") != (real == "approved-stated") or entry.get("label") not in ("draft", "approved-stated"):
+        add(f"K06 {pid} is labelled {_short(entry.get('label'))}, but its state is {real}")
+    if real != "approved-stated":
+        want_gaps.append(f"persona {pid} is not approved-stated (state: {real})")
+    for k in entry:
+        if _isstr(k) and k.lower() in GRANT_KEYS:
+            add(f"K41 persona {pid} carries `{k}` in the kit: a persona grants nothing")
+    named = set(_named(rec, "knowledge"))
+    ids = []
+    for e in _list(document.get("knowledge")):
+        if not isinstance(e, dict) or not _isstr(e.get("id")):
+            add("KIT an entry of `knowledge` has no id")
+            continue
+        eid = e["id"]
+        ids.append(eid)
+        khit = fold.live(eid)
+        if eid not in named:
+            add(f"K41 {eid} is in the persona kit's knowledge but the persona's record does not name it")
+            continue
+        if not khit or khit[1].get("kind") != "knowledge":
+            add(f"K41 {eid} is in the persona kit's knowledge but no knowledge record is stored")
+            continue
+        kreal = states[(eid, khit[0])]
+        if e.get("state") != kreal:
+            add(f"K04 {eid} is shown as {_short(e.get('state'))}, derived {kreal}")
+        if (e.get("label") == "approved-stated") != (kreal == "approved-stated") or e.get("label") not in ("draft", "approved-stated"):
+            add(f"K06 {eid} is labelled {_short(e.get('label'))}, but its state is {kreal}")
+        for k in e:
+            if k not in KNOWLEDGE_KEYS:
+                add(f"K12 knowledge {eid} carries `{k}`: title and hash only, the body on request")
+        if "body" in e and not (isinstance(e["body"], list) and all(_isstr(x) for x in e["body"])):
+            add(f"K12 knowledge {eid} shows a body that is not a list of lines")
+        if e.get("body_sha256") != (khit[1].get("body_sha256") if _ok_hex(khit[1].get("body_sha256")) else None):
+            add(f"K32 knowledge {eid} shows a body_sha256 other than the record's")
+        if kreal != "approved-stated":
+            want_gaps.append(f"knowledge {eid} is not approved-stated (state: {kreal})")
+    if ids != sorted(ids):
+        add("KIT the entries of `knowledge` are not sorted by ID")
+    for i in sorted(named):
+        if _lookup(fold, states, i, "knowledge") is None:
+            want_gaps.append(f"persona {pid} names knowledge {i} but no knowledge record is stored")
+        elif i not in ids:
+            add(f"KIT knowledge {i} is named by the persona but not shown")
+    gaps = document.get("gaps")
+    if isinstance(gaps, list):
+        withheld = any(_isstr(g) and re.fullmatch(r"\[withheld: [a-z-]+\]", g) for g in gaps)
+        for g in want_gaps:
+            if g not in gaps and not withheld and ID_RE.match(g.split()[1] if len(g.split()) > 1 else ""):
+                add(f"KIT a gap is not listed: {g}")
     _text_problems(document, path, add)
     return sorted(set(problems))
 

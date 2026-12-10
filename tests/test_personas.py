@@ -1,13 +1,14 @@
 """The 14 personas of the CASE workbench: the importer that writes them from markdown files with front matter, the shipped records it
-makes, and the kit that prints the markdown a persona is loaded with. The source files are copied under tests/fixtures/personas
+makes (a persona and a knowledge record each, no role), and `loadout kit --persona`, which prints the markdown a persona is loaded with. The source files are copied under tests/fixtures/personas
 (from the CASE sample context), so no test reads CASE."""
 import json
+import shutil
 import subprocess
 import sys
 import unittest
 
 from loadoutlib import personas, store
-from .support import EXAMPLES, REPO, inproc, tmp
+from .support import EXAMPLES, REPO, inproc, run, tmp
 
 SOURCE = REPO / "tests" / "fixtures" / "personas"
 IDS = ["adversary", "analyst", "assistant", "composer", "evaluator", "loop-builder", "orchestrator", "osint-analyst", "planner",
@@ -32,7 +33,7 @@ class Importer(unittest.TestCase):
         self.assertEqual(personas.write(SOURCE, a / "x"), 14)
         personas.write(SOURCE, b / "x")
         names = sorted(p.name for p in (a / "x").iterdir())
-        self.assertEqual((len(names), names), (56, sorted(p.name for p in (b / "x").iterdir())))
+        self.assertEqual((len(names), names), (42, sorted(p.name for p in (b / "x").iterdir())))
         for name in names:
             self.assertEqual((a / "x" / name).read_bytes(), (b / "x" / name).read_bytes())
         for ident in IDS:
@@ -72,50 +73,85 @@ class Shipped(unittest.TestCase):
             shipped = EXAMPLES / "records" / f"know.persona-{ident}@1-body.md"
             self.assertEqual(shipped.read_bytes(), source_body(ident), ident)
         rec = self.store.records
-        for kind, prefix in (("persona", "persona."), ("role", "role.persona-"), ("knowledge", "know.persona-")):
-            self.assertEqual(sorted(r.id for r in rec.values() if r.id.startswith(prefix) and r.id != "persona.calm-triager"),
-                             sorted(prefix + i for i in IDS))
-            self.assertTrue(all(r.kind == kind for r in rec.values() if r.id.startswith(prefix) and r.id != "persona.calm-triager"))
+        self.assertEqual(sorted(r.id for r in rec.values() if r.id.startswith("persona.") and r.id != "persona.calm-triager"),
+                         sorted("persona." + i for i in IDS))
+        self.assertEqual(sorted(r.id for r in rec.values() if r.id.startswith("know.persona-")),
+                         sorted("know.persona-" + i for i in IDS))
+        self.assertEqual([r.id for r in rec.values() if r.id.startswith("role.persona-")], [])    # no role is made for a persona
 
-    def test_a_persona_grants_nothing_and_none_of_the_fourteen_hits_k41(self):
+    def test_a_persona_names_its_knowledge_and_grants_nothing(self):
         for ident in IDS:
             fields = self.store.live(f"persona.{ident}").fields
-            self.assertEqual(fields["role"], f"role.persona-{ident}")
-            role = self.store.live(f"role.persona-{ident}").fields
-            self.assertEqual((role["actions"], role["loops"], role["tools"], role["memories"], role["skills"]), ([], [], [], [], []))
-            self.assertEqual(role["knowledge"], [f"know.persona-{ident}"])
+            self.assertEqual((fields["knowledge"], fields["role"]), ([f"know.persona-{ident}"], None))
         out = tmp(self)
         personas.write(SOURCE, out / "x")
-        for p in (out / "x").glob("*.json"):
-            self.assertFalse({"gate", "actions", "authority", "tools", "loops"} & set(json.loads(p.read_text(encoding="utf-8")))
-                             - ({"actions", "tools", "loops"} if p.name.startswith("role-") else set()), p.name)
+        for p in (out / "x").glob("persona-*.json"):
+            self.assertFalse({"gate", "actions", "authority", "tools", "loops"} & set(json.loads(p.read_text(encoding="utf-8"))), p.name)
 
-    def test_the_kit_of_the_profile_role_lists_the_persona_and_prints_the_markdown_on_request(self):
-        _, kit, _ = inproc(["kit", "--role", "role.persona-analyst"])
+    def test_a_persona_without_knowledge_reads_hashes_and_prints_as_before(self):
+        fields = self.store.live("persona.calm-triager").fields
+        self.assertNotIn("knowledge", fields)
+        shipped = json.loads((EXAMPLES / "records" / "persona.calm-triager@1.json").read_text(encoding="utf-8"))
+        self.assertNotIn("knowledge", shipped)
+        self.assertEqual(shipped["content_hash"], "c2c1093dd3398e2b37b66e466b94b792e74d7d4b7c066b3b8b4334597d64a4a5")
+        _, got, _ = inproc(["get", "persona.calm-triager"])
+        self.assertNotIn("equipment", json.dumps(got))
+
+    def test_the_persona_kit_lists_the_persona_and_prints_the_markdown_on_request(self):
+        code, kit, _ = inproc(["kit", "--persona", "persona.analyst"])
+        self.assertEqual(kit["schema"], "loadout-persona-kit/1")
+        self.assertEqual(kit["persona"]["id"], "persona.analyst")
         self.assertEqual([k["id"] for k in kit["knowledge"]], ["know.persona-analyst"])
-        self.assertEqual([p["id"] for p in kit["personas"]], ["persona.analyst"])
         self.assertNotIn("body", kit["knowledge"][0])
-        _, kit, _ = inproc(["kit", "--role", "role.persona-analyst", "--bodies"])
+        _, kit, _ = inproc(["kit", "--persona", "persona.analyst", "--bodies"])
         self.assertEqual("\n".join(kit["knowledge"][0]["body"]) + "\n", source_body("analyst").decode("utf-8"))
+        out = run(["kit", "--persona", "persona.analyst", "--bodies"])[1]
+        self.assertIn("  | You are the analyst.", out)
 
-    def test_a_group_naming_a_persona_resolves(self):
-        from .support import run
+    def test_role_group_and_persona_are_mutually_exclusive(self):
+        for argv in (["--role", "role.triage-analyst", "--persona", "persona.analyst"],
+                     ["--group", "group.incident-desk", "--persona", "persona.analyst"]):
+            code, _, err = run(["kit", *argv])
+            self.assertEqual(code, 2, err)
+
+    def test_a_persona_that_names_no_knowledge_has_an_empty_kit_and_an_unknown_persona_is_refused(self):
+        code, kit, _ = inproc(["kit", "--persona", "persona.calm-triager"])
+        self.assertEqual((kit["knowledge"], kit["persona"]["id"]), ([], "persona.calm-triager"))
+        code, found, _ = inproc(["kit", "--persona", "persona.nobody"])
+        self.assertEqual((code, found["ok"]), (2, False))
+
+    def test_a_group_naming_a_persona_shows_its_kit_and_with_bodies_its_markdown(self):
         data = tmp(self)
-        code, _, err = run(["add", str(EXAMPLES.parent.parent / "data" / "inbox" / "persona-calm-triager.toml"), "--data", data])
+        shutil.copytree(EXAMPLES, data / "d")
         group = data / "group.json"
         group.write_text(json.dumps({"schema": "loadout-record/1", "kind": "group", "id": "group.pair", "title": "Pair", "type": "team",
-                                     "purpose": "p", "members": [{"ref": "persona.analyst", "count": 1, "why": "writes findings"}]}),
+                                     "purpose": "p", "members": [{"ref": "persona.analyst", "count": 1, "why": "writes findings"},
+                                                                 {"ref": "persona.calm-triager", "count": 1, "why": "triage"}]}),
                          encoding="utf-8")
-        shown = tmp(self)
-        # a group stored beside the shipped records: copy them
-        import shutil
-        shutil.copytree(EXAMPLES, shown / "d")
-        code, out, err = run(["add", str(group), "--data", shown / "d", "--date", "2026-12-09"])
+        code, out, err = run(["add", str(group), "--data", data / "d", "--date", "2026-12-09"])
         self.assertEqual(code, 0, out + err)
-        code, found, _ = inproc(["kit", "--group", "group.pair", "--data", str(shown / "d")])
-        member = found["members"][0]
-        self.assertEqual((member["ref"], member["held"], member["note"]), ("persona.analyst", True, None))
-        self.assertIn("You are the analyst", member["persona"]["text"])
+        _, found, _ = inproc(["kit", "--group", "group.pair", "--data", str(data / "d")])
+        first, second = found["members"]
+        self.assertEqual((first["ref"], first["held"], first["note"]), ("persona.analyst", True, None))
+        self.assertEqual(first["kit"]["schema"], "loadout-persona-kit/1")
+        self.assertIn("You are the analyst", first["persona"]["text"])
+        self.assertIsNone(second["kit"])                       # a persona without knowledge shows as before
+        _, found, _ = inproc(["kit", "--group", "group.pair", "--bodies", "--data", str(data / "d")])
+        self.assertEqual("\n".join(found["members"][0]["kit"]["knowledge"][0]["body"]) + "\n", source_body("analyst").decode("utf-8"))
+
+    def test_a_persona_holding_a_grant_key_is_refused_by_k41_and_knowledge_is_not_one(self):
+        data = tmp(self)
+        shutil.copytree(EXAMPLES, data / "d")
+        code, found, _ = inproc(["check", "--data", str(data / "d")])
+        self.assertEqual(found["data"]["problems"], 0)         # knowledge on a persona is no grant
+        path = data / "d" / "records" / "persona.analyst@1.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["gate"] = "none"
+        path.write_text(json.dumps(record), encoding="utf-8")
+        run_code, out, _ = run(["check", "--data", data / "d", "--json"])
+        self.assertNotEqual(run_code, 0)
+        self.assertIn("K41", out)
+        self.assertIn("a persona holds `gate`", out)
 
 
 if __name__ == "__main__":

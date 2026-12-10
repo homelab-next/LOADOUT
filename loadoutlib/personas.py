@@ -5,16 +5,16 @@
 SOURCE_DIR holds one `*.md` file to a persona. Each starts with front matter between two `---` lines, holding exactly the keys
 `kind` (the word persona), `id` (a lowercase slug) and `title`, then the markdown an agent is loaded with. A file with another key,
 another kind, or no front matter is refused with its name: nothing is dropped silently. DEST must be a new or empty folder. For
-each persona it writes four files, which `loadout add` then stores like any other hand-in:
+each persona it writes three files, which `loadout add` then stores like any other hand-in:
 
-    persona-<id>.json        a `persona` record, persona.<id>: the title, a text (the first line of the markdown) and the role below
-    role-persona-<id>.json   a `role` record, role.persona-<id>: names only the knowledge record below
+    persona-<id>.json        a `persona` record, persona.<id>: the title, a text (the first line of the markdown) and `knowledge`,
+                             the one knowledge record below
     know-persona-<id>.json   a `knowledge` record, know.persona-<id>, whose body_file is the markdown
     persona-<id>.md          the markdown, byte for byte as the source holds it after its front matter
 
-A persona record has no field for a body (its text is capped at 1000 characters), so the markdown is held as a role's knowledge
-does it (see loadoutlib/nice.py): `loadout kit --role role.persona-<id> --bodies` prints it, with the persona listed in that kit.
-Nothing grants anything: the role names no action, loop, tool or memory. The same input gives the same bytes.
+A persona has no field for a body (its text is capped at 1000 characters), so it names the knowledge record that holds the markdown,
+as a role does (see loadoutlib/nice.py): `loadout kit --persona persona.<id> --bodies` prints it. No role is made: a role is what is
+done, a persona is how an agent speaks. Nothing grants anything. The same input gives the same bytes.
 """
 
 import json
@@ -90,10 +90,6 @@ def handins(source):
         name = f"persona-{ident}"
         out[f"{name}.json"] = _json({
             "schema": SCHEMA, "kind": "persona", "id": f"persona.{ident}", "title": title, "text": first,
-            "role": f"role.{name}", "tags": ["persona"]})
-        out[f"role-{name}.json"] = _json({
-            "schema": SCHEMA, "kind": "role", "id": f"role.{name}", "title": f"Persona {title}, the profile",
-            "purpose": f"The profile role of the persona {title}. It names only the markdown the persona is loaded with.",
             "knowledge": [f"know.{name}"], "tags": ["persona"]})
         out[f"know-{name}.json"] = _json({
             "schema": SCHEMA, "kind": "knowledge", "id": f"know.{name}", "title": f"Persona {title}, the markdown it is loaded with",
@@ -111,7 +107,7 @@ def write(source, dest):
     for name, data in files.items():
         with open(os.path.join(dest, name), "wb") as handle:
             handle.write(data)
-    return len(files) // 4
+    return len(files) // 3
 
 
 def main(argv):

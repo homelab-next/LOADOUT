@@ -1,5 +1,5 @@
 {
- "content_hash": "5421cf49943d43ce8238f9baf24a3337b2f314dcd760cef64fe582917a7f134a",
+ "content_hash": "dd74109d781b8516de10877927b772482f5be1acffe5bddee97987b6039db1fc",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.researcher",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-researcher"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-researcher",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

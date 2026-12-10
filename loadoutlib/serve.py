@@ -280,12 +280,19 @@ def run(lib, command, snaps=None, **arguments):
         elif command == "action_effect":
             document, incomplete = action_effect(lib, arguments.get("id"), snaps)
         elif command == "kit":
+            given = [k for k in ("role", "group", "persona") if arguments.get(k) is not None]
+            if len(given) > 1:
+                raise Refusal("bad-input", "a kit is of a role (with an optional loop), of a group or of a persona, only one")
             if arguments.get("group") is not None:
-                if arguments.get("role") is not None or arguments.get("loop") is not None:
+                if arguments.get("loop") is not None:
                     raise Refusal("bad-input", "a kit is of a role (with an optional loop) or of a group, not both")
                 document, incomplete = kits.build_group(lib, arguments["group"], snaps)
+            elif arguments.get("persona") is not None:
+                if arguments.get("loop") is not None:
+                    raise Refusal("bad-input", "a loop belongs to a role's kit, not a persona's")
+                document, incomplete = kits.build_persona(lib, arguments["persona"], snaps)
             elif arguments.get("role") is None:
-                raise Refusal("bad-input", "a kit needs a role or a group")
+                raise Refusal("bad-input", "a kit needs a role, a group or a persona")
             else:
                 document, incomplete = kits.build(lib, arguments.get("role"), arguments.get("loop"), snaps)
             return document, contract.exit_of(document, incomplete) if "ok" in document else (3 if incomplete else 0)

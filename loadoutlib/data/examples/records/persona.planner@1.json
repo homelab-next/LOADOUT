@@ -1,5 +1,5 @@
 {
- "content_hash": "ced26bdd8645bf9376caceb1452d48d934bda99d5e7db9307006ae140c5b2883",
+ "content_hash": "5a7fe8e28726653370edae82fd3a9a57f221a60add13e1d9330636163dc2f2c2",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.planner",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-planner"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-planner",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

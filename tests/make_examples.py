@@ -8,7 +8,7 @@ type: add the files in four calls (the first version of an action before its sec
 folder again and compares it with the shipped one byte for byte. It covers every kind and every state: action.notify-owner@1 is
 superseded; the actions, the loops, the roles, the objective, the SOP, the tool and the knowledge note the kit needs are
 approved-stated; action.bulk-close-tickets and action.mystery-step (approved, then rejected later) are rejected-stated; the rest
-are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) are drafts too, and so are the 14 personas (persona.*, with a role.persona-* and a know.persona-* each). The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
+are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) are drafts too, and so are the 14 personas (persona.*, with a know.persona-* record that holds its markdown each). The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
 """
 
 import sys

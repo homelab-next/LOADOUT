@@ -427,26 +427,32 @@ its `why` text was written before the role arrived and was shortened once it did
 
 Many agents are profiles loaded with markdown, so the 14 personas of the CASE workbench (adversary, analyst, assistant, composer,
 evaluator, loop-builder, orchestrator, osint-analyst, planner, proposer, publisher, reflector, researcher, reviewer) are held here
-and CASE reads them from here. No kind was added.
+and CASE reads them from here.
 
-How a persona holds its markdown. A `persona` record has only `text` (at most 1000 characters, design 1.6) and `role`; it has no
-`body_file`, and the longest of the 14 markdown files is 1211 bytes. So the pattern is the one of the NICE roles: `persona.analyst`
-(title "Analyst"; `text` is the first line of the markdown; `role = "role.persona-analyst"`), `role.persona-analyst` (names only
-`knowledge = ["know.persona-analyst"]`) and `know.persona-analyst`, whose body (`records/know.persona-analyst@1-body.md`) is the
-CASE file after its front matter, byte for byte. The kit of the role lists the persona (the design's own link, the persona's `role`)
-and `loadout kit --role role.persona-analyst --bodies` prints the markdown; a group naming `persona.analyst` resolves to the
-persona row with its `text` only (a group member that is a persona has no kit). All 42 records are drafts.
+How a persona holds its markdown. A role is what is done and a persona is how an agent speaks, so a persona gets no role of its own.
+The `persona` kind gained one optional key, `knowledge`: a list of knowledge record IDs, as a role's, and a knowledge record
+holds a Markdown body (design 1.8). It is held only where given, so a persona without it reads, hashes and prints as before (a
+test compares the shipped `persona.calm-triager`, whose hash did not change). `persona.analyst` has the title "Analyst", as `text`
+the first line of the markdown, and `knowledge = ["know.persona-analyst"]`; `know.persona-analyst` has as its body
+(`records/know.persona-analyst@1-body.md`) the CASE file after its front matter, byte for byte. 28 records, all drafts.
+
+`loadout kit --persona persona.analyst [--bodies]` prints `loadout-persona-kit/1`: the persona and its text, the knowledge row, and with
+`--bodies` the markdown under it (JSON: `body`, a list of lines). `--role`, `--group` and `--persona` are one only. A group member that
+is a persona naming knowledge shows that kit under its ref (`kit`; with `--bodies` its markdown), and one that names none shows as
+before. `loadout get persona.analyst` lists the knowledge under `equipment`. The independent checker has a check for the persona kit
+(`lint.check_persona_kit`): only knowledge the persona names, the derived state and label, the body hash, every gap listed.
+The MCP tool `loadout_kit` still takes a role only.
 
 Front matter. All 14 files use exactly `kind: persona`, `id` and `title`; `id` and `title` became the record's, `kind` selects the
 record kind. No other key was found. The importer refuses a file with any other key (it names the file and the key), so a key with
-no place in a persona record is never dropped silently; a persona that tries to grant (`gate`, `actions`, `authority`, ...) is
-refused by K41 as for any persona, and none of the 14 does. Every text was read for private strings (home paths, host names,
-addresses, names): none.
+no place in a persona record is never dropped silently. K41 still refuses any grant key (`gate`, `actions`, `authority`, ...) on a
+persona, and `knowledge` is not one; none of the 14 holds a grant. Every text was read for private strings (home paths, host
+names, addresses, names): none.
 
-How to regenerate. `python3 -m loadoutlib.personas SOURCE_DIR DEST` (standard library only, no network) writes four files per
+How to regenerate. `python3 -m loadoutlib.personas SOURCE_DIR DEST` (standard library only, no network) writes three files per
 persona into a new or empty folder, which `loadout add` stores like any hand-in; the same input gives the same bytes.
 `python3 -m tests.make_examples --ship` does both from `tests/fixtures/personas` (the 14 CASE files copied byte for byte, so no test
 reads CASE) and a test makes the examples again and compares them byte for byte.
 
-A title or purpose that began with a persona's own title and a colon ("Assistant: ...") was withheld by the danger screen as a
-chat-turn instruction, so the records say "Persona Assistant, the profile" and "Persona Assistant, the markdown it is loaded with".
+A title that began with a persona's own title and a colon ("Assistant: ...") was withheld by the danger screen as a chat-turn
+instruction, so the knowledge title reads "Persona Assistant, the markdown it is loaded with".

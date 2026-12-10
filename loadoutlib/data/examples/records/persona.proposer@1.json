@@ -1,5 +1,5 @@
 {
- "content_hash": "e088272940a8a30217fa6d1d7bc3759f4745b3d496df2160c90a623f82353dee",
+ "content_hash": "1ab7cbeb2ff06e327aade8538c3a36c70b9654021f07c451c0d6c6cf0b84ff6d",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.proposer",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-proposer"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-proposer",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"

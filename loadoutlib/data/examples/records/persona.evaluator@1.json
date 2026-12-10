@@ -1,5 +1,5 @@
 {
- "content_hash": "fed65286925d61aa83931eea9402d5287ce8c0d47c0c7fb7665c29e07fec2907",
+ "content_hash": "ff20ef37bac305eaeb5a8f4dc0b22e43a964d6ab2ada9becc85935608a22b03b",
  "created": "2026-12-09",
  "defaults": [
   "version: 1 (default)",
@@ -8,10 +8,13 @@
  "gap_notes": [],
  "id": "persona.evaluator",
  "kind": "persona",
+ "knowledge": [
+  "know.persona-evaluator"
+ ],
  "reference_checks": [],
  "replaces": null,
  "review_date": null,
- "role": "role.persona-evaluator",
+ "role": null,
  "schema": "loadout-record/1",
  "tags": [
   "persona"
