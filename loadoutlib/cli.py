@@ -292,7 +292,7 @@ def main(argv=None):
                 _add_bodies(library, document, snaps)
             elif document.get("schema") == "loadout-group-kit/1":
                 for member in document["members"]:
-                    if member["kit"] is not None and member["kit"]["schema"] == "loadout-persona-kit/1":
+                    if member["kit"] is not None:
                         _add_bodies(library, member["kit"], snaps)
         if document.get("ok", True) and document.get("schema") == contract.ANSWER:
             contract.add_notes(document, extra)

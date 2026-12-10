@@ -139,6 +139,14 @@ class Shipped(unittest.TestCase):
         _, found, _ = inproc(["kit", "--group", "group.pair", "--bodies", "--data", str(data / "d")])
         self.assertEqual("\n".join(found["members"][0]["kit"]["knowledge"][0]["body"]) + "\n", source_body("analyst").decode("utf-8"))
 
+    def test_a_group_with_bodies_prints_the_markdown_of_every_member_that_has_some(self):
+        _, found, _ = inproc(["kit", "--group", "group.incident-desk"])
+        member = {m["ref"]: m for m in found["members"]}["role.nice-og-wrl-013"]
+        self.assertNotIn("body", member["kit"]["knowledge"][0])
+        _, found, _ = inproc(["kit", "--group", "group.incident-desk", "--bodies"])
+        member = {m["ref"]: m for m in found["members"]}["role.nice-og-wrl-013"]
+        self.assertTrue(member["kit"]["knowledge"][0]["body"][0].startswith("You work in the NICE Framework"))
+
     def test_a_persona_holding_a_grant_key_is_refused_by_k41_and_knowledge_is_not_one(self):
         data = tmp(self)
         shutil.copytree(EXAMPLES, data / "d")

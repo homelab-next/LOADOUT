@@ -438,7 +438,7 @@ the first line of the markdown, and `knowledge = ["know.persona-analyst"]`; `kno
 
 `loadout kit --persona persona.analyst [--bodies]` prints `loadout-persona-kit/1`: the persona and its text, the knowledge row, and with
 `--bodies` the markdown under it (JSON: `body`, a list of lines). `--role`, `--group` and `--persona` are one only. A group member that
-is a persona naming knowledge shows that kit under its ref (`kit`; with `--bodies` its markdown), and one that names none shows as
+is a persona naming knowledge shows that kit under its ref (`kit`; with `--bodies`, as for every member that has knowledge, role members too, its markdown), and one that names none shows as
 before. `loadout get persona.analyst` lists the knowledge under `equipment`. The independent checker has a check for the persona kit
 (`lint.check_persona_kit`): only knowledge the persona names, the derived state and label, the body hash, every gap listed.
 The MCP tool `loadout_kit` still takes a role only.
