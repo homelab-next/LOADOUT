@@ -388,7 +388,37 @@ member is only a note that it may be one.
 `loadout kit --group ID` prints `loadout-group-kit/1`: under each member's ref, the kit of the member where LOADOUT holds it (a role's
 `loadout-kit/1`, a persona's text), else "not yet in this loadout". Every text is hostile data, as in every record. The library was
 not given a version bump for this: it has none that changes (`0.1.0` is the release of every output), so no existing record or
-output changed; the shipped examples gained two groups, `group.incident-desk` (a team of three roles, one of them a work role this loadout
-does not hold yet) and `group.sweep-cell` (a swarm with a lead and counts).
+output changed; the shipped examples gained two groups, `group.incident-desk` (a team of three roles, one of them the NICE work role
+`role.nice-og-wrl-013`, held since "The NICE work roles" below) and `group.sweep-cell` (a swarm with a lead and counts).
 
 A loop step's `doer` may also name a `group` (`doer = { role = "role.triage-analyst", shape = "curated-swarm", group = "group.sweep-cell" }`); `role` stays required and is the role that answers for the step. The reader keeps the key only where given. A group not held is a note ("not yet in this loadout"), a record of another kind is a problem, and a group on a step whose shape is `person` or `single-agent` is a note ("a group on a step done by one doer"). `loop.hub-weekly-plan` carries one on its swarm step.
+
+## The NICE work roles
+
+Many agents are profiles loaded with markdown files, so each of the 42 work roles of the NIST NICE Framework v2.2.0 is stored as a
+`role` record and a `knowledge` record that holds the markdown. No kind was added: a `role` names its knowledge, and a `knowledge`
+record holds a Markdown body (design 1.8). For `OG-WRL-013` they are `role.nice-og-wrl-013` (title, the NICE description as its
+purpose, `framework_ref` "NICE 2.2.0 OG-WRL-013", `knowledge = ["know.nice-og-wrl-013"]`) and `know.nice-og-wrl-013`, whose body
+(`records/know.nice-og-wrl-013@1-body.md`) starts "You work in the NICE Framework v2.2.0 role OG-WRL-013, ..." and lists the role's
+tasks, knowledge and skills, one statement to a line. A work role names no action, loop, tool or memory, so it grants no authority
+and no gate (its gap note says "role names no actions"); all 84 records are drafts, because a person has not approved them.
+`loadout kit --role role.nice-og-wrl-013` lists the knowledge row, and `--bodies` prints the body under it (JSON: `body`, a list of
+lines); without the flag no kit changes, as the body is on request.
+
+Where it came from. `loadoutlib/data/reference/nice/v2-2-0_nf_components.json` is NIST's file, byte for byte (source, download date,
+SHA-256 and the note that it is a work of the United States Government are in the README beside it). It is read by
+`loadoutlib/nice.py` alone, with no network. The markdown is the text of the NICE skill files of the CASE workbench, without their
+front matter (the record holds the id and title); the 42 were compared and are equal in substance and in bytes after that front matter.
+
+How to regenerate. `python3 -m loadoutlib.nice DEST` writes, into a new or empty folder, three files per role (a role and a
+knowledge JSON hand-in, and the `.md`); `loadout add` stores them like any hand-in. `python3 -m tests.make_examples --ship` does both
+and replaces the shipped examples, which a test makes again and compares byte for byte: the same input gives the same bytes.
+The shipped records are those, so a change of `nice.py` or of the file shows as a changed record.
+
+To move to a newer NICE release. Put the new file beside the old one, name it with `--file` (or change `NICE_FILE` in `nice.py`), update
+the pinned hash in `tests/test_nice.py` and the README, and ship again. A record is written once: the new roles are new versions
+(`replaces` is not set by the generator), so decide with the data folder in hand whether old drafts are replaced. A role that
+NICE drops is not deleted by anything here.
+
+The group example `group.incident-desk` named `role.nice-og-wrl-013` before it was held; its kit now holds the role's kit, and
+its `why` text ("Not yet written here.") is as it was, so the group record did not change.

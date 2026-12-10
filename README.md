@@ -64,6 +64,13 @@ it would be before `add`, `approve` or `reject` keeps a write, and a write that 
 written). It is also `python3 -m loadoutlib.lint --data DIR`. A traceback never
 reaches standard output.
 
+## The NICE work roles
+
+The 42 work roles of the NIST NICE Framework v2.2.0 are shipped as `role.nice-<cat>-wrl-<nnn>` records, each naming a
+`know.nice-<cat>-wrl-<nnn>` knowledge record whose Markdown body is the text a profile is loaded with. `loadout kit --role
+role.nice-og-wrl-013 --bodies` prints it. They are made from NIST's file (`loadoutlib/data/reference/nice/`) by
+`python3 -m loadoutlib.nice DEST`; see `docs/notes.md`, "The NICE work roles".
+
 ## Groups
 
 A `group` record names who works together: members (`{ref, count, why}`, normally a `role` or a `persona`), a `type` that is an open
