@@ -16,4 +16,4 @@ why = "Collects what the analyst asks for."
 # a work role of a framework that this loadout does not hold yet: only a note, never an error
 [[members]]
 ref = "role.nice-og-wrl-013"
-why = "Owns the incident record. Not yet written here."
+why = "Owns the incident record."

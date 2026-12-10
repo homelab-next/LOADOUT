@@ -421,4 +421,4 @@ the pinned hash in `tests/test_nice.py` and the README, and ship again. A record
 NICE drops is not deleted by anything here.
 
 The group example `group.incident-desk` named `role.nice-og-wrl-013` before it was held; its kit now holds the role's kit, and
-its `why` text ("Not yet written here.") is as it was, so the group record did not change.
+its `why` text was written before the role arrived and was shortened once it did.
