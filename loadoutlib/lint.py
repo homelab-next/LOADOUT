@@ -1285,8 +1285,8 @@ def _check_decisions(fold, rep, as_of):
                 rep.soft(file, f"decision word `{_short(word)}` is not approve or reject: it counts for nothing", "NOTE")
         if word == "reject" and not (_isstr(d.get("reason")) and d["reason"].strip()):
             rep.hard("SCHEMA", file, "a rejection without a reason")
-        if word == "approve" and d.get("reason") is not None:
-            rep.hard("SCHEMA", file, "an approval holds a reason (null for approve)")
+        if word == "approve" and d.get("reason") is not None and not (_isstr(d["reason"]) and d["reason"].strip()):
+            rep.hard("SCHEMA", file, "an approval's reason is null or a non-blank string")
         tgt, ver = d.get("target"), d.get("target_version")
         if _isstr(tgt) and _isint(ver):
             if (tgt, ver) not in fold.recs:

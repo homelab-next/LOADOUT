@@ -8,7 +8,7 @@ type: add the files in four calls (the first version of an action before its sec
 folder again and compares it with the shipped one byte for byte. It covers every kind and every state: action.notify-owner@1 is
 superseded; the actions, the loops, the roles, the objective, the SOP, the tool and the knowledge note the kit needs are
 approved-stated; action.bulk-close-tickets and action.mystery-step (approved, then rejected later) are rejected-stated; the rest
-are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) are drafts too, and so are the 14 personas (persona.*, with a know.persona-* record that holds its markdown each). The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
+are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) and the 14 imported personas (persona.*, with a know.persona-* record that holds its markdown each) were imported as drafts and then approved by the owner as imported: 112 stated decisions, by "owner", on 2026-12-11 (approved-stated; a typed name proves nothing, and approving a role or persona grants no action). The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
 """
 
 import sys
@@ -21,6 +21,8 @@ SHIPPED = REPO / "loadoutlib" / "data" / "examples"
 SNAPS = [x for name in ("hunt", "harden", "scripts") for x in ("--catalogue", CATALOGUES / f"{name}-example.json")]
 NICE_DATE = "2026-12-09"
 PERSONA_DATE = "2026-12-09"
+OWNER_DATE = "2026-12-11"
+OWNER_REASON = "imported from CASE (NIST NICE roles / CASE personas) and approved by the owner as imported"
 PERSONA_SOURCE = REPO / "tests" / "fixtures" / "personas"
 HELD_BACK = ("action-review-queue.toml", "action-notify-owner-v1.json", "action-notify-owner-v2.json")
 
@@ -68,7 +70,18 @@ def build(dest):
         run_step(["add", *hand, "--date", PERSONA_DATE], dest)
     finally:
         release(work)
+    # the owner approved, as imported, each NICE role and imported persona and the knowledge record each names (DEC after the others)
+    for rid in owner_approved(dest):
+        run_step(["approve", rid, "--by", "owner", "--date", OWNER_DATE, "--reason", OWNER_REASON], dest)
     return dest
+
+
+def owner_approved(dest):
+    """The IDs the owner approved as imported, sorted: role.nice-*, know.nice-*, persona.* (not the hand-in persona), know.persona-*."""
+    names = {p.name.split("@")[0] for p in (Path(dest) / "records").glob("*.json")}
+    keep = [n for n in names if n.startswith(("role.nice-", "know.nice-", "know.persona-"))
+            or (n.startswith("persona.") and n != "persona.calm-triager")]
+    return sorted(keep)
 
 
 def run_step(argv, dest):

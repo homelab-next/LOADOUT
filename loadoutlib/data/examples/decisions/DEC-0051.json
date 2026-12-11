@@ -1,0 +1,11 @@
+{
+ "by": "owner",
+ "date": "2026-12-11",
+ "decision": "approve",
+ "id": "DEC-0051",
+ "reason": "imported from CASE (NIST NICE roles / CASE personas) and approved by the owner as imported",
+ "schema": "loadout-decision/1",
+ "target": "know.nice-og-wrl-013",
+ "target_sha256": "b329084eba1fd26c0f1cc674aa43f289e03fdfbb50829c358c14202e64f25db4",
+ "target_version": 1
+}

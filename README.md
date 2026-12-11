@@ -73,7 +73,7 @@ role.nice-og-wrl-013 --bodies` prints it. They are made from NIST's file (`loado
 
 ## The personas from CASE
 
-The 14 personas of the CASE workbench (adversary to reviewer) are shipped as drafts: `persona.<id>` (its title, as text the first
+The 14 personas of the CASE workbench (adversary to reviewer) are shipped approved-stated (the owner approved them as imported, 2026-12-11; a typed name proves nothing, and a persona never grants an action): `persona.<id>` (its title, as text the first
 line of its markdown, and `knowledge = ["know.persona-<id>"]`) and `know.persona-<id>`, whose body is the markdown the agent is
 loaded with, byte for byte. No role is made for a persona. `loadout kit --persona persona.analyst --bodies` prints it; a group may
 name `persona.analyst` and shows the same kit. They are made from a folder of markdown files with front matter by

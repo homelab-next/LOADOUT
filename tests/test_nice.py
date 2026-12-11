@@ -100,10 +100,11 @@ class Shipped(unittest.TestCase):
 
     def test_the_list_gained_the_nice_and_persona_records_and_nothing_else(self):
         _, found, _ = inproc(["list", "--limit", "200"])
-        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84 + 28)
-        self.assertEqual(found["data"]["more"], 0)
-        ids = [row["id"] for row in found["data"]["items"]]
-        self.assertEqual(len([i for i in ids if not i.startswith(NOT_MINE)]), EXISTING_RECORDS)
+        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84 + 28 + 112)
+        # the 112 owner decisions (DEC-0021 to DEC-0132) are listed too; a page holds 200, so the rest is `more`
+        self.assertEqual(found["data"]["more"], EXISTING_RECORDS + 84 + 28 + 112 - 200)
+        _, found, _ = inproc(["list", "--kind", "decision"])
+        self.assertEqual(found["data"]["total"], 20 + 112)
 
     def test_the_group_example_now_resolves_the_work_role_it_named(self):
         _, found, _ = inproc(["kit", "--group", "group.incident-desk"])
@@ -125,7 +126,7 @@ class Shipped(unittest.TestCase):
         code, out, _ = run(["kit", "--role", "role.nice-og-wrl-013", "--bodies"])
         lines = out.splitlines()
         self.assertEqual(lines[0], "kit for role.nice-og-wrl-013")
-        self.assertIn("knowledge know.nice-og-wrl-013  draft", lines)
+        self.assertIn("knowledge know.nice-og-wrl-013  approved-stated", lines)
         self.assertIn("  | You work in the NICE Framework v2.2.0 role OG-WRL-013, Systems Authorization. Responsible for operating", out)
 
     def test_a_kit_without_the_flag_is_as_it_was(self):
@@ -137,10 +138,10 @@ class Shipped(unittest.TestCase):
         row = [k for k in kit["knowledge"] if k["id"] == "know.alert-fatigue"][0]
         self.assertEqual(row["body"][0], "# Alert fatigue")
 
-    def test_the_work_roles_pass_the_checker_and_are_drafts_a_person_has_not_approved(self):
+    def test_the_work_roles_pass_the_checker_and_are_approved_stated_by_the_owner_as_imported(self):
         derived = state.derive(self.store, "2026-12-01")
         mine = [r for r in self.store.records.values() if r.id.startswith(NOT_MINE)]
-        self.assertEqual({derived.state[r.rid] for r in mine}, {"draft"})
+        self.assertEqual({derived.state[r.rid] for r in mine}, {"approved-stated"})
         code, found, _ = inproc(["check"])
         self.assertEqual(found["data"]["problems"], 0)
 

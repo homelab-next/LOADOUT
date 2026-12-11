@@ -222,7 +222,7 @@ reject`.
 | `decision` | string | `"approve"` or `"reject"` |
 | `by` | string | the person who decided |
 | `date` | string | `YYYY-MM-DD` |
-| `reason` | string or null | required for reject; null for approve |
+| `reason` | string or null | required for reject; for approve null or a one-line string |
 
 A decision whose `target_sha256` does not match the current target's hash counts for nothing. It is reported
 as stale: the target carries a note `"stale: the decision was written against a different version of the
@@ -351,7 +351,7 @@ These are the three unreadable cases. A file that fails any other check (unknown
 type, unknown kind) is **kept** with a stated default or gap note.
 
 A file of the schema `loadout-decision/1` is stored as the next `DEC-NNNN` only when it names a stored (or just staged) record
-version and that version's exact hash, says `approve` or `reject`, names who and a date, and gives a reason for a reject;
+version and that version's exact hash, says `approve` or `reject`, names who and a date, and gives a reason for a reject (an approve may carry one);
 otherwise it is left out with the reason (exit 3). Its own `id` is not used.
 
 When intake receives several files and some are unreadable, the readable ones are stored, each unreadable

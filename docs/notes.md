@@ -198,7 +198,7 @@ family ruling clearly says so; otherwise the reading yields a note.
    approve gives `approved-stated`, reject `rejected-stated`, none `draft`. A decision binds ONE stored version
    (`target` + `target_version`) and the binding hash of that stored version; one that names a version not stored is hard (ruling
    4); one that does not match is a stale note. A decision word other than `approve` or `reject` is a note and counts for nothing,
-   except `approved` and `rejected`, which are reserved (K08) and hard. An approval holding a reason, a rejection without one, a
+   except `approved` and `rejected`, which are reserved (K08) and hard. An approval whose reason is neither null nor a non-blank string (a reason on an approval is allowed, 2026-12-11), a rejection without one, a
    blank `by` and a bad `date` are hard (1.13). DEC numbers with a gap are a note (design says "sequential", not why).
 6. **`reversible`.** Settled by R9: `true`, `false`, `unknown`; the checker notes any other word.
 7. **Unknown kind.** Intake keeps it as `unknown` with the gap note `kind not in the known list, kept as unknown`. `unknown` with
@@ -401,7 +401,7 @@ record holds a Markdown body (design 1.8). For `OG-WRL-013` they are `role.nice-
 purpose, `framework_ref` "NICE 2.2.0 OG-WRL-013", `knowledge = ["know.nice-og-wrl-013"]`) and `know.nice-og-wrl-013`, whose body
 (`records/know.nice-og-wrl-013@1-body.md`) starts "You work in the NICE Framework v2.2.0 role OG-WRL-013, ..." and lists the role's
 tasks, knowledge and skills, one statement to a line. A work role names no action, loop, tool or memory, so it grants no authority
-and no gate (its gap note says "role names no actions"); all 84 records are drafts, because a person has not approved them.
+and no gate (its gap note says "role names no actions"); all 84 records were imported as drafts and the owner approved them as imported on 2026-12-11 (stated decisions, state `approved-stated`; a typed name proves nothing). Approving a role grants nothing: a role that names no action still grants none.
 `loadout kit --role role.nice-og-wrl-013` lists the knowledge row, and `--bodies` prints the body under it (JSON: `body`, a list of
 lines); without the flag no kit changes, as the body is on request.
 
@@ -434,7 +434,7 @@ The `persona` kind gained one optional key, `knowledge`: a list of knowledge rec
 holds a Markdown body (design 1.8). It is held only where given, so a persona without it reads, hashes and prints as before (a
 test compares the shipped `persona.calm-triager`, whose hash did not change). `persona.analyst` has the title "Analyst", as `text`
 the first line of the markdown, and `knowledge = ["know.persona-analyst"]`; `know.persona-analyst` has as its body
-(`records/know.persona-analyst@1-body.md`) the CASE file after its front matter, byte for byte. 28 records, all drafts.
+(`records/know.persona-analyst@1-body.md`) the CASE file after its front matter, byte for byte. 28 records, imported as drafts and approved by the owner as imported on 2026-12-11 (`approved-stated`; a persona never grants an action).
 
 `loadout kit --persona persona.analyst [--bodies]` prints `loadout-persona-kit/1`: the persona and its text, the knowledge row, and with
 `--bodies` the markdown under it (JSON: `body`, a list of lines). `--role`, `--group` and `--persona` are one only. A group member that

@@ -159,7 +159,8 @@ def _cases():
     add("reject without a reason", mut("decisions", "DEC-0017", setkey("reason", None),
                                        rehash=False), "SCHEMA")
     add("reject with a blank reason", mut("decisions", "DEC-0017", setkey("reason", " "), rehash=False), "SCHEMA")
-    add("approve with a reason", mut("decisions", "DEC-0001", setkey("reason", "why"), rehash=False), "SCHEMA")
+    add("approve with a non-string reason", mut("decisions", "DEC-0001", setkey("reason", 5), rehash=False), "SCHEMA")
+    add("approve with a blank reason", mut("decisions", "DEC-0001", setkey("reason", " "), rehash=False), "SCHEMA")
     add("decision names a record not stored", mut("decisions", "DEC-0001", setkey("target", "action.nothing"),
                                                   rehash=False), "REF")
     add("decision names a version not stored", mut("decisions", "DEC-0001", setkey("target_version", 7), rehash=False),

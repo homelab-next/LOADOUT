@@ -78,7 +78,7 @@ class List(unittest.TestCase):
         _, found, _ = inproc(["list", "--status", "skeleton"])
         self.assertEqual([r["id"] for r in found["data"]["items"]], ["util.empty@1"])
         _, found, _ = inproc(["list", "--kind", "decision"])
-        self.assertEqual(found["data"]["total"], 20)
+        self.assertEqual(found["data"]["total"], 132)
         _, found, _ = inproc(["list", "--query", "weekend spring"])
         self.assertEqual([r["id"] for r in found["data"]["items"]], ["mem.weekend-rota@1"])
         self.assertEqual(found["data"]["items"][0]["matched"], ["spring", "weekend"])
