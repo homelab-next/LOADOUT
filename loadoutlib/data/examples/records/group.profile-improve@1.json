@@ -1,0 +1,41 @@
+{
+ "content_hash": "21caaca9a323f6967a01f1f5ce80ba7bc78fd369ee62edbfb60f33c3cb9ebbec",
+ "created": "2026-12-11",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-11 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "group.profile-improve",
+ "kind": "group",
+ "lead": null,
+ "members": [
+  {
+   "count": 1,
+   "ref": "persona.proposer",
+   "why": "Stage propose, agent proposer: Propose changes to the loop that would make its cases more correct, each as one builder proposal. References shared-lessons (memory, not held here)."
+  },
+  {
+   "count": 1,
+   "ref": "persona.composer",
+   "why": "Stage compose, agent composer: Choose the one change whose outputs are most worth a person's look, or none, and say why."
+  },
+  {
+   "count": 1,
+   "ref": "persona.reflector",
+   "why": "Stage reflect, agent reflector: Say what the run's scores teach about cases of this type, as lessons for later cases."
+  }
+ ],
+ "notes": "Rules know.rules-base-rules. Standard know.standard-icd203. Framework intel-cycle (not held here).",
+ "purpose": "The profile Improve of the CASE workbench: for each stage the persona, its goal and what the stage is given.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [
+  "profile"
+ ],
+ "title": "Profile Improve",
+ "type": "profile",
+ "version": 1
+}

@@ -1,0 +1,71 @@
+{
+ "content_hash": "4a84c448996fa84edf21f635c600c52cf2f58c29a3f14a9e4cb54d50aedc54c7",
+ "created": "2026-12-11",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-11 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "group.profile-unknown-device",
+ "kind": "group",
+ "lead": null,
+ "members": [
+  {
+   "count": 1,
+   "ref": "persona.orchestrator",
+   "why": "Stage frame, agent orchestrator: Turn the question into goals, a time window and limits on how far to reach."
+  },
+  {
+   "count": 1,
+   "ref": "persona.planner",
+   "why": "Stage plan, agent planner: Break each goal into sub-goals and choose a route of pivots for each. Skills skill.ask-the-person. References shared-lessons (memory, not held here)."
+  },
+  {
+   "count": 1,
+   "ref": "persona.researcher",
+   "why": "Stage research, agent researcher: Run the accepted steps, collect what each returns and say what was not found. Procedure know.procedure-research-sop. Skills skill.ask-the-person. References shared-lessons, case-notes (memory, not held here)."
+  },
+  {
+   "count": 1,
+   "ref": "persona.analyst",
+   "why": "Stage assemble, agent analyst: Write the findings from the cards, with likelihood and confidence, and name the gaps. Procedure know.procedure-assemble-sop. Skills skill.ask-the-person. References shared-lessons, case-notes (memory, not held here)."
+  },
+  {
+   "count": 1,
+   "ref": "persona.evaluator",
+   "why": "Stage evaluate, agent evaluator: Check the draft against its cards and report what does not hold."
+  },
+  {
+   "count": 1,
+   "ref": "persona.adversary",
+   "why": "Stage challenge, agent adversary: Argue against the draft and raise the objections that must be answered."
+  },
+  {
+   "count": 1,
+   "ref": "persona.publisher",
+   "why": "Stage publish, agent publisher: Give the reviewed product a title and a short note for its bundle."
+  },
+  {
+   "count": 1,
+   "ref": "persona.reviewer",
+   "why": "Stage feedback, agent reviewer: Say what would have made this case faster or more correct, as lessons for later cases of its type."
+  },
+  {
+   "count": 1,
+   "ref": "persona.assistant",
+   "why": "Stage agent, agent assistant: Answer the analyst's questions from the case as it stands. Cite cards as [c1]. Say what is not known. You propose; the analyst decides."
+  }
+ ],
+ "notes": "Rules know.rules-base-rules. Standard know.standard-icd203. Framework intel-cycle (not held here).",
+ "purpose": "The profile Unknown device of the CASE workbench: for each stage the persona, its goal and what the stage is given.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [
+  "profile"
+ ],
+ "title": "Profile Unknown device",
+ "type": "profile",
+ "version": 1
+}

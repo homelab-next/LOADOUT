@@ -8,22 +8,24 @@ type: add the files in four calls (the first version of an action before its sec
 folder again and compares it with the shipped one byte for byte. It covers every kind and every state: action.notify-owner@1 is
 superseded; the actions, the loops, the roles, the objective, the SOP, the tool and the knowledge note the kit needs are
 approved-stated; action.bulk-close-tickets and action.mystery-step (approved, then rejected later) are rejected-stated; the rest
-are drafts. The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) and the 14 imported personas (persona.*, with a know.persona-* record that holds its markdown each) were imported as drafts and then approved by the owner as imported: 112 stated decisions, by "owner", on 2026-12-11 (approved-stated; a typed name proves nothing, and approving a role or persona grants no action). The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
+are drafts, and so are the 20 records imported from the rest of CASE's context (6 profile groups, 5 skills, their 5 knowledge records, 2 procedures, the rules and the standard, as knowledge). The 42 NICE work roles (role.nice-*, each with a know.nice-* record that holds its markdown) and the 14 imported personas (persona.*, with a know.persona-* record that holds its markdown each) were imported as drafts and then approved by the owner as imported: 112 stated decisions, by "owner", on 2026-12-11 (approved-stated; a typed name proves nothing, and approving a role or persona grants no action). The kit of role.triage-analyst shows every row of the caution tables and every gap of design 7.1.
 """
 
 import sys
 from pathlib import Path
 
-from loadoutlib import canon, nice, personas
+from loadoutlib import canon, casecontext, nice, personas
 from .support import CATALOGUES, INBOX, REPO, release, replace_tree, run, tmp
 
 SHIPPED = REPO / "loadoutlib" / "data" / "examples"
 SNAPS = [x for name in ("hunt", "harden", "scripts") for x in ("--catalogue", CATALOGUES / f"{name}-example.json")]
 NICE_DATE = "2026-12-09"
 PERSONA_DATE = "2026-12-09"
+CONTEXT_DATE = "2026-12-11"
 OWNER_DATE = "2026-12-11"
 OWNER_REASON = "imported from CASE (NIST NICE roles / CASE personas) and approved by the owner as imported"
 PERSONA_SOURCE = REPO / "tests" / "fixtures" / "personas"
+CONTEXT_SOURCE = REPO / "tests" / "fixtures" / "case-context"
 HELD_BACK = ("action-review-queue.toml", "action-notify-owner-v1.json", "action-notify-owner-v2.json")
 
 
@@ -68,6 +70,10 @@ def build(dest):
         personas.write(PERSONA_SOURCE, work / "personas")
         hand = sorted((work / "personas").glob("*.json"))
         run_step(["add", *hand, "--date", PERSONA_DATE], dest)
+        # the rest of CASE's context (rules, skills, procedures, a standard, the profiles as groups): left as drafts
+        casecontext.write(CONTEXT_SOURCE, work / "context")
+        hand = sorted((work / "context").glob("*.json"))
+        run_step(["add", *hand, "--date", CONTEXT_DATE], dest)
     finally:
         release(work)
     # the owner approved, as imported, each NICE role and imported persona and the knowledge record each names (DEC after the others)

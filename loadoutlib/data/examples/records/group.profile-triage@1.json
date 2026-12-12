@@ -1,0 +1,31 @@
+{
+ "content_hash": "dcefbd2e4963e67584723dff0cf2b200ba854325a3928bcd40051b3556130ac0",
+ "created": "2026-12-11",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-11 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "group.profile-triage",
+ "kind": "group",
+ "lead": null,
+ "members": [
+  {
+   "count": 1,
+   "ref": "persona.orchestrator",
+   "why": "Stage sort, agent orchestrator: Sort the report into one question worth an investigation, with the window to look in."
+  }
+ ],
+ "notes": "Rules know.rules-base-rules. Standard know.standard-icd203. Framework intel-cycle (not held here).",
+ "purpose": "The profile Triage of the CASE workbench: for each stage the persona, its goal and what the stage is given.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [
+  "profile"
+ ],
+ "title": "Profile Triage",
+ "type": "profile",
+ "version": 1
+}

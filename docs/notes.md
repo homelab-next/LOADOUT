@@ -456,3 +456,44 @@ reads CASE) and a test makes the examples again and compares them byte for byte.
 
 A title that began with a persona's own title and a colon ("Assistant: ...") was withheld by the danger screen as a chat-turn
 instruction, so the knowledge title reads "Persona Assistant, the markdown it is loaded with".
+
+## The rest of CASE's context
+
+What was in CASE's `sample/context` besides the 42 roles and 14 personas, and where it went. 20 records, imported as drafts (nobody
+approved them), by `python3 -m loadoutlib.casecontext SOURCE_DIR DEST` (`loadoutlib.context` is the private overlay, so the importer
+has another name). The 15 source files it reads are copied under `tests/fixtures/case-context` (README there); `python3 -m
+tests.make_examples --ship` imports them with the others, and a test compares the shipped records with a fresh import.
+
+Mapped, with the judgement calls:
+
+- `rules.md` (`base-rules`) becomes `know.rules-base-rules`, the markdown as body. Rules are text an agent is loaded with, so knowledge.
+- Each skill (`ask-the-person`, `building-loops`, `find-the-device`, `sat-ach`, `writing-guide`) becomes `skill.<id>` naming
+  `know.skill-<id>`, whose body is the markdown after the front matter, byte for byte (5 + 5). A skill states no `needs` or tools: none is invented.
+- Each procedure (`assemble-sop`, `research-sop`) becomes knowledge `know.procedure-<id>`, NOT an `sop` record: a procedure is free
+  text and an sop needs steps, which would be made up. Knowledge keeps the text whole.
+- The standard `icd203` becomes `know.standard-icd203`; its body is the YAML file whole (it has no front matter), so the terms and ranges are as CASE has them.
+- Each profile becomes `group.profile-<id>`, type `profile` (an open word), one member per stage: `persona.<persona>`, with as why
+  "Stage S, agent A: <goal>. Procedure know.procedure-X. Skills skill.Y. References Z (memory, not held here)." The rules and the
+  standard are named in the group's notes; the framework is named but not held. A group grants nothing, which is right for a profile.
+  The one-stage profiles (`triage`, `loop-builder`) are groups of one, with the library's own note that this may be a profile rather
+  than a group. A stage's `agent` word (it differs from the persona for `loop-builder`, whose agent is `builder`) is kept in the why only.
+  The kit of a group shows its personas; the skills and knowledge a why names are read with `loadout get`, because a group's kit
+  follows only roles and personas.
+- The why of the persona `assistant` is withheld in a kit by the danger screen as an instruction ("You propose; the analyst decides."
+  in the goal). The same screen withholds the body of `know.skill-building-loops` (command-shape: it quotes SQL for the builder to use). The records hold both whole; nothing was cut or reworded to get past the screen, and the test that the invented examples are never withheld exempts these imports by name.
+
+Left in CASE, and why:
+
+- `objective.yaml` (`sample-objective`): CASE reads its chain and its measures with their targets as data. The `objective` kind holds a
+  statement only, so an import would drop the measures or invent a rendering of them. Left.
+- `framework.yaml` (`intel-cycle`, the six phases) and `schemas/*.yaml` (13 JSON Schemas the run checks replies against): data the code
+  reads and enforces, not text an agent is loaded with. Not agent material, left.
+- The 14 personas (`personas/`) and the 42 roles: already here.
+
+How CASE uses it (grep of `src/agents/context.ts`, `src/cli/loops.ts`): every profile, rules, skill, procedure and standard is
+loaded by id at run time (`partOf`, `loadProfile`), so CASE must keep its copies as it does for the personas; none can be dropped
+like the NICE role texts. Refused with the file's name: a front matter key other than `kind`, `id`
+and `title`, a profile key other than `kind`, `id`, `title`, `rules`, `framework`, `standard`, `stages`, and a stage key other than
+`agent`, `persona`, `goal`, `procedure`, `skills`, `references` (CASE also reads a stage `gates` list; no
+file here has one, so it is refused until one does). Every text was read for host names, addresses, home paths and people's names: none.
+

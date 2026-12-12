@@ -100,9 +100,9 @@ class Shipped(unittest.TestCase):
 
     def test_the_list_gained_the_nice_and_persona_records_and_nothing_else(self):
         _, found, _ = inproc(["list", "--limit", "200"])
-        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84 + 28 + 112)
+        self.assertEqual(found["data"]["total"], EXISTING_RECORDS + 84 + 28 + 112 + 20)  # +20: the rest of CASE's context
         # the 112 owner decisions (DEC-0021 to DEC-0132) are listed too; a page holds 200, so the rest is `more`
-        self.assertEqual(found["data"]["more"], EXISTING_RECORDS + 84 + 28 + 112 - 200)
+        self.assertEqual(found["data"]["more"], EXISTING_RECORDS + 84 + 28 + 112 + 20 - 200)
         _, found, _ = inproc(["list", "--kind", "decision"])
         self.assertEqual(found["data"]["total"], 20 + 112)
 

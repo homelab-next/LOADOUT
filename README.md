@@ -147,3 +147,11 @@ or a folder: the private folder comes from the server's environment.
 that could not be built as written, are in `docs/notes.md`. The shared contract of the family's libraries is `docs/contract.md`.
 
 Licence: Apache-2.0.
+
+## The rest of CASE's context
+
+CASE's rules, 5 skills, 2 procedures, the likelihood standard and 6 profiles are shipped as drafts (20 records): `know.rules-<id>`,
+`skill.<id>` with `know.skill-<id>` (the markdown it is loaded with), `know.procedure-<id>`, `know.standard-<id>`, and one
+`group.profile-<id>` per profile (type `profile`, a member per stage naming its persona; the stage's goal, procedure and skills are the
+member's why). None grants anything. `loadout kit --group group.profile-device-check` shows them. They are made by
+`python3 -m loadoutlib.casecontext SOURCE_DIR DEST`; see `docs/notes.md`, "The rest of CASE's context".

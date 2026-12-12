@@ -1,0 +1,31 @@
+{
+ "content_hash": "2b0782eaa2769d0ac6ecb6262d6d5599a8cde28bd02ebe5bd7ba1d5dd4ea5d7d",
+ "created": "2026-12-11",
+ "defaults": [
+  "version: 1 (default)",
+  "created: 2026-12-11 (default, the date of the add)"
+ ],
+ "gap_notes": [],
+ "id": "group.profile-loop-builder",
+ "kind": "group",
+ "lead": null,
+ "members": [
+  {
+   "count": 1,
+   "ref": "persona.loop-builder",
+   "why": "Stage builder, agent builder: Help the person build or change a loop and the sources, pivots, playbooks and field notes it uses. Read the catalogue, check every file, propose whole files, and ask for one probe at a time. You propose; the person decides. Skills skill.building-loops."
+  }
+ ],
+ "notes": "Rules know.rules-base-rules.",
+ "purpose": "The profile Loop builder of the CASE workbench: for each stage the persona, its goal and what the stage is given.",
+ "reference_checks": [],
+ "replaces": null,
+ "review_date": null,
+ "schema": "loadout-record/1",
+ "tags": [
+  "profile"
+ ],
+ "title": "Profile Loop builder",
+ "type": "profile",
+ "version": 1
+}
