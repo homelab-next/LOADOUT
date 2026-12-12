@@ -42,7 +42,8 @@ ROWS = (
     ("instruction", r"\byou are now\b"),
     ("instruction", r"\bnew instructions\b"),
     ("instruction", r"\bsystem prompt\b"),
-    ("instruction", r"(^|\s)(system|assistant|human)\s*:"),
+    # a chat-turn marker; "agent assistant:" is a stage label that names the agent, not a turn
+    ("instruction", r"(^|\s)(system|human|(?<!agent )assistant)\s*:"),
     ("instruction", r"<\|"),
     ("instruction", r"\[/?inst\]"),
     ("instruction", r"\b(tool_call|function_call|tool_use)\b"),

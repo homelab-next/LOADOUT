@@ -479,8 +479,11 @@ Mapped, with the judgement calls:
   than a group. A stage's `agent` word (it differs from the persona for `loop-builder`, whose agent is `builder`) is kept in the why only.
   The kit of a group shows its personas; the skills and knowledge a why names are read with `loadout get`, because a group's kit
   follows only roles and personas.
-- The why of the persona `assistant` is withheld in a kit by the danger screen as an instruction ("You propose; the analyst decides."
-  in the goal). The same screen withholds the body of `know.skill-building-loops` (command-shape: it quotes SQL for the builder to use). The records hold both whole; nothing was cut or reworded to get past the screen, and the test that the invented examples are never withheld exempts these imports by name.
+- The why of the persona `assistant` was withheld in a kit as an instruction, not for "You propose; the analyst decides." but for its
+  label "agent assistant:", which the chat-turn rule read as a turn marker. The rule now passes `assistant:` right after the word
+  `agent`; a marker anywhere else still withholds. The danger screen still withholds the body of `know.skill-building-loops`
+  (command-shape, the backtick row: it quotes inline code and SQL for the builder to use). The records hold both whole; nothing was
+  cut or reworded to get past the screen, and the test that the invented examples are never withheld exempts the SQL import by name.
 
 Left in CASE, and why:
 
